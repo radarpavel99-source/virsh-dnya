@@ -11,7 +11,7 @@ Android app and web page for making vertical 9:16 TikTok videos of Bible verses,
 
 Every push to `main` builds a signed APK and publishes it as a GitHub release tagged `v<versionCode>`. The app checks the latest release on start and offers to install a newer one. The repository must be public for the app to see releases.
 
-Signing uses the `KEYSTORE_BASE64` Actions secret (a base64-encoded keystore, password `android`, alias `androiddebugkey`). Keep the same key: Android refuses updates signed with a different one.
+Signing uses the `ANDROID_KEYSTORE_B64` (or `KEYSTORE_BASE64`) Actions secret (a base64-encoded keystore, password `android`, alias `androiddebugkey`). Keep the same key: Android refuses updates signed with a different one.
 
 ## Local build
 
