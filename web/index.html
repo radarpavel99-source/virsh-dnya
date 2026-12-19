@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Біблійні вірші для TikTok</title>
-<meta name="claude:search" content="Студія для створення вертикальних відео 9:16 з біблійними віршами та анімацією тексту. Оберіть вірш або введіть свій, виберіть фон, стиль анімації і фонову музику. Є вбудована Біблія чотирма мовами (українська, російська, англійська, польська) з пошуком, перегляньте і запишіть відео для TikTok, Reels чи Shorts. Темний екран з сяючим текстом і частинками світла.">
+<meta name="claude:search" content="Студія для створення вертикальних відео 9:16 з біблійними віршами та анімацією тексту. Оберіть вірш або введіть свій, виберіть фон, стиль анімації і фонову музику. Є вбудована Біблія чотирма мовами (українська, російська, англійська, польська) з пошуком, 12 фонів зі світловими ефектами або власна картинка, налаштування, перегляньте і запишіть відео для TikTok, Reels чи Shorts. Темний екран з сяючим текстом і частинками світла.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -51,6 +51,17 @@ nav button{flex:1;max-width:200px}
 .pickbar{position:fixed;left:0;right:0;bottom:0;background:#1a1626f2;border-top:1px solid #2e2840;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center}
 .pickbar span{flex:1;max-width:420px;font-size:14px;color:var(--mut)}
 [hidden]{display:none!important}
+#tSet{flex:none;max-width:none;width:52px;font-size:20px;margin-left:auto}
+.ov{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:#15121f;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:20px}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:20px}}
+.sheet h2{font:600 30px/1.1 "Cormorant Garamond",serif;margin:0;display:flex;justify-content:space-between;align-items:center}
+.sheet h3{font:700 15px Manrope,sans-serif;margin:0 0 8px;color:var(--acc)}
+.bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.bgs button{height:auto;aspect-ratio:9/14;padding:6px;display:flex;align-items:flex-end;justify-content:center;font-size:12px;line-height:1.2;text-shadow:0 1px 3px #000;border-width:2px;background-size:cover;background-position:center}
+.bgs button.on{border-color:var(--acc);color:#fff}
+#webPics button{background:#222 center/cover;font-size:0}
+#webPics button.more{font-size:14px;background:var(--card)}
 </style>
 </head>
 <body>
@@ -58,7 +69,7 @@ nav button{flex:1;max-width:200px}
 <h1>Вірш дня — студія відео</h1>
 <p>Біблія чотирма мовами, анімація і музика — вертикальне відео 9:16 для TikTok.</p>
 </header>
-<nav><button id="tStudio" class="on">Студія</button><button id="tBible">Біблія</button></nav>
+<nav><button id="tStudio" class="on">Студія</button><button id="tBible">Біблія</button><button id="tSet" aria-label="Налаштування">⚙</button></nav>
 <main id="studio">
 <section class="stage">
 <canvas id="cv" width="1080" height="1920"></canvas>
@@ -82,7 +93,7 @@ nav button{flex:1;max-width:200px}
 </div>
 <div class="row">
 <div><label for="ref">Посилання</label><input id="ref"></div>
-<div><label for="tag">Підпис / нік</label><input id="tag" value="@vira.shchodnia"></div>
+<div><label for="tag">Підпис / нік</label><input id="tag" value="дорога до мрії"></div>
 </div>
 <div>
 <label>Анімація</label>
@@ -120,6 +131,30 @@ nav button{flex:1;max-width:200px}
 <form class="nav2" id="sf"><input id="q" type="search" placeholder="Пошук у цьому перекладі…" aria-label="Пошук"><button>Знайти</button></form>
 <div id="verses"><p class="note">Завантажую Біблію…</p></div>
 </section>
+<div class="ov" id="set" hidden>
+<div class="sheet" role="dialog" aria-label="Налаштування">
+<h2>Налаштування <button id="setX" aria-label="Закрити">✕</button></h2>
+<div><h3>Переклад Біблії</h3>
+<select id="sTr"><option value="uk">Українська · Огієнко</option><option value="ru">Русский · Синодальный</option><option value="en">English · King James</option><option value="pl">Polski · Biblia Gdańska</option></select>
+<p class="note">Цей переклад відкриватиметься у вкладці «Біблія».</p></div>
+<div><h3>Підпис під віршем</h3><input id="sTag" placeholder="наприклад, дорога до мрії"></div>
+<div><h3>Фон відео</h3>
+<div class="bgs" id="sBgs"></div>
+<input type="file" id="photoIn" accept="image/*" style="display:none">
+<div class="row" style="margin-top:10px">
+<button id="photoBtn">🖼 Своя картинка з телефону</button>
+<button id="photoDel" hidden>Прибрати картинку</button>
+</div>
+<h3 style="margin-top:18px">Фото з інтернету</h3>
+<div class="chips" id="webTopics"></div>
+<div class="bgs" id="webPics" style="margin-top:10px"></div>
+<p class="note" id="webNote">Вільні фото з Вікісховища (Wikimedia Commons). Виберіть тему.</p>
+<div id="dimBox" hidden style="margin-top:10px"><label for="dim">Затемнення картинки</label><input type="range" id="dim" min="0" max="80" value="45" style="padding:0;min-height:44px;accent-color:var(--acc)"></div>
+</div>
+<div><h3>Оновлення програми</h3>
+<p class="note" id="verTxt">Оновлення працюють у застосунку для Android.</p>
+<button id="updBtn" hidden>Перевірити оновлення</button></div>
+</div></div>
 <div class="pickbar" id="pickbar" hidden><span id="pickinfo"></span><button id="unpick">✕</button><button id="mk" class="main">Створити відео</button></div>
 
 <script>
@@ -139,11 +174,22 @@ const V=[
 ["Будь сильний та відважний! Не лякайся й не страхайся, бо з тобою Господь, Бог твій.","Ісуса Навина 1:9"]
 ];
 const ANIM=[["words","Слово за словом"],["type","Друкарська машинка"],["glow","Сяйво"],["rise","Рядки знизу"]];
-const BG=[["night","Нічне небо",["#0b0a1f","#2a1b4d","#f2c14e"]],["dawn","Світанок",["#2b1055","#d16ba5","#ffd27f"]],["sea","Море",["#021b2e","#0e6b8a","#bff3ff"]],["gold","Золото",["#1a0f00","#6b4300","#ffe08a"]],["forest","Ліс",["#06140d","#1d4a34","#d8ffb0"]]];
-const MUS=[["calm","Спокій"],["hope","Надія"],["prayer","Молитва"],["own","Своя пісня"],["none","Без музики"]];
+const BG=[["night","Нічне небо",["#0b0a1f","#2a1b4d","#f2c14e"],"dust"],["dawn","Світанок",["#2b1055","#d16ba5","#ffd27f"],"dust"],["sea","Море",["#021b2e","#0e6b8a","#bff3ff"],"waves"],["gold","Золото",["#1a0f00","#6b4300","#ffe08a"],"dust"],["forest","Ліс",["#06140d","#1d4a34","#d8ffb0"],"dust"],
+["heaven","Небесне світло",["#071a33","#3d7fc4","#fff6d6"],"rays"],["desert","Пустеля",["#2a1406","#b5652a","#ffd9a0"],"rays"],["lavender","Лаванда",["#1d1330","#7a5ca8","#f3e6ff"],"bokeh"],["rose","Троянда",["#1f0610","#8a1c3d","#ffd1dc"],"bokeh"],["candle","Свічка",["#0a0603","#3b1d08","#ffb347"],"embers"],["winter","Зима",["#0b1726","#4a6a8a","#ffffff"],"snow"],["stars","Зорепад",["#02030a","#131a3a","#e8f0ff"],"meteors"]];
+const MUS=[["calm","Спокій"],["hope","Надія"],["prayer","Молитва"],["piano","Піаніно"],["choir","Хорал"],["strings","Струни"],["musicbox","Скринька"],["harp","Арфа"],["own","Своя пісня"],["none","Без музики"]];
 const $=i=>document.getElementById(i),cv=$("cv"),x=cv.getContext("2d"),W=1080,H=1920;
 let anim="words",bg="night",mus="calm",ownBuf=null,t0=performance.now(),parts=[];
-for(let i=0;i<70;i++)parts.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,s:.2+Math.random()*.6,p:Math.random()*6});
+for(let i=0;i<70;i++)parts.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,s:.2+Math.random()*.6,p:Math.random()*6,q:Math.random()});
+/* background effects: each draws over the gradient using the background's light colour */
+const FX={
+dust(t,c){for(const p of parts){const y=(p.y-t*p.s*40+H*10)%H;x.globalAlpha=.25+.35*Math.sin(t*1.5+p.p)**2;x.fillStyle=c;x.beginPath();x.arc(p.x,y,p.r,0,7);x.fill()}},
+rays(t,c){x.save();x.translate(W/2,-H*.08);for(let i=0;i<9;i++){const a=-.55+i*.1375+Math.sin(t*.25+i)*.03,w=.035+.02*Math.sin(t*.6+i*2);x.globalAlpha=.07+.05*Math.sin(t*.8+i*1.7)**2;const g=x.createLinearGradient(0,0,0,H*1.1);g.addColorStop(0,c);g.addColorStop(1,"transparent");x.fillStyle=g;x.beginPath();x.moveTo(0,0);x.lineTo(Math.sin(a-w)*H*1.3,Math.cos(a-w)*H*1.3);x.lineTo(Math.sin(a+w)*H*1.3,Math.cos(a+w)*H*1.3);x.fill()}x.restore();FX.dust(t,c)},
+bokeh(t,c){for(const p of parts.slice(0,26)){const r=40+p.q*110,yy=(p.y-t*p.s*18+H*10)%(H+300)-150,xx=p.x+Math.sin(t*.4+p.p)*40;x.globalAlpha=.06+.08*Math.sin(t*.7+p.p)**2;const g=x.createRadialGradient(xx,yy,0,xx,yy,r);g.addColorStop(0,c);g.addColorStop(.7,c);g.addColorStop(1,"transparent");x.fillStyle=g;x.beginPath();x.arc(xx,yy,r,0,7);x.fill()}},
+embers(t,c){const g=x.createRadialGradient(W/2,H*1.05,0,W/2,H*1.05,H*.7);x.globalAlpha=.35+.08*Math.sin(t*7)*Math.sin(t*3.1);g.addColorStop(0,c);g.addColorStop(1,"transparent");x.fillStyle=g;x.fillRect(0,0,W,H);
+for(const p of parts){const life=(t*p.s*.35+p.q)%1,yy=H-life*H*1.1,xx=p.x+Math.sin(t*1.3+p.p)*30*life;x.globalAlpha=(1-life)*.8;x.fillStyle=c;x.beginPath();x.arc(xx,yy,p.r*1.3,0,7);x.fill()}},
+snow(t,c){x.fillStyle=c;for(const p of parts){const yy=(p.y+t*p.s*90)%H,xx=(p.x+Math.sin(t*.8+p.p)*35+W)%W;x.globalAlpha=.45+.4*p.q;x.beginPath();x.arc(xx,yy,p.r*1.6,0,7);x.fill()}},
+waves(t,c){FX.dust(t,c);x.strokeStyle=c;x.lineWidth=3;for(let k=0;k<6;k++){x.globalAlpha=.06+k*.02;x.beginPath();for(let xx=0;xx<=W;xx+=20){const yy=H*.78+k*55+Math.sin(xx/170+t*(.8+k*.15)+k)*22;xx?x.lineTo(xx,yy):x.moveTo(xx,yy)}x.stroke()}},
+meteors(t,c){FX.dust(t,c);for(let i=0;i<4;i++){const per=3.5+i,ph=((t+i*1.9)%per)/per;if(ph>.35)continue;const k=ph/.35,sx=W*(.2+.25*i)+k*W*.5,sy=H*(.05+.08*i)+k*H*.3;const g=x.createLinearGradient(sx,sy,sx-260,sy-160);g.addColorStop(0,c);g.addColorStop(1,"transparent");x.globalAlpha=Math.sin(k*Math.PI);x.strokeStyle=g;x.lineWidth=4;x.beginPath();x.moveTo(sx,sy);x.lineTo(sx-260,sy-160);x.stroke()}}};
 $("vlist").innerHTML=V.map((v,i)=>`<button data-i="${i}"><b>${v[1]}</b>${v[0]}</button>`).join("");
 $("anims").innerHTML=ANIM.map(a=>`<button data-a="${a[0]}">${a[1]}</button>`).join("");
 $("mus").innerHTML=MUS.map(m=>`<button data-m="${m[0]}">${m[1]}</button>`).join("");
@@ -152,7 +198,7 @@ const mark=()=>{document.querySelectorAll("[data-a]").forEach(b=>b.classList.tog
 const pick=i=>{$("txt").value=V[i][0];$("ref").value=V[i][1];restart()};
 $("vlist").onclick=e=>{const b=e.target.closest("button");if(b)pick(+b.dataset.i)};
 $("anims").onclick=e=>{const b=e.target.closest("button");if(b){anim=b.dataset.a;mark();restart()}};
-$("bgs").onclick=e=>{const b=e.target.closest("button");if(b){bg=b.dataset.b;mark();restart()}};
+$("bgs").onclick=e=>{const b=e.target.closest("button");if(b){bg=b.dataset.b;set.bg=bg;saveSet();mark();restart()}};
 ["txt","ref","tag","font","dur"].forEach(id=>$(id).addEventListener("input",restart));
 function restart(){t0=performance.now()}
 /* ---------- bible ---------- */
@@ -192,6 +238,54 @@ $("tStudio").onclick=()=>tab("studio");$("tBible").onclick=()=>tab("bible");
 
 $("play").onclick=()=>{restart();playMusic(+$("dur").value)};
 
+/* ---------- settings ---------- */
+let photo=null;const set={tr:"uk",tag:"дорога до мрії",dim:45,bg:"night",mus:"calm"};
+try{Object.assign(set,JSON.parse(localStorage.getItem("settings")||"{}"))}catch(e){}
+const saveSet=()=>{try{localStorage.setItem("settings",JSON.stringify(set))}catch(e){}};
+const PHOTO=["photo","Моє фото",["#000000","#000000","#ffffff"],"dust"];
+function setPhoto(url,save,select=true){const im=new Image();im.onload=()=>{photo=im;if(!BG.find(b=>b[0]=="photo"))BG.push(PHOTO);
+$("bgs").innerHTML=BG.map(b=>`<button data-b="${b[0]}">${b[1]}</button>`).join("");if(select){bg="photo";set.bg="photo";saveSet()}
+if(save){try{localStorage.setItem("photo",url)}catch(e){}}mark();drawBgs();restart()};im.src=url}
+function drawBgs(){$("sBgs").innerHTML=BG.map(b=>`<button data-b="${b[0]}" class="${b[0]==bg?"on":""}" style="background:${b[0]=="photo"?"#000 url("+photo.src+") center/cover":`linear-gradient(160deg,${b[2][0]},${b[2][1]})`}">${b[1]}</button>`).join("");$("photoDel").hidden=!photo;$("dimBox").hidden=!photo}
+$("sBgs").onclick=e=>{const b=e.target.closest("button");if(!b)return;bg=b.dataset.b;set.bg=bg;saveSet();mark();drawBgs();restart()};
+$("photoBtn").onclick=()=>$("photoIn").click();
+$("photoIn").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1920/Math.max(im.width,im.height)),cv2=document.createElement("canvas");cv2.width=Math.round(im.width*k);cv2.height=Math.round(im.height*k);cv2.getContext("2d").drawImage(im,0,0,cv2.width,cv2.height);URL.revokeObjectURL(u);set.credit="";setPhoto(cv2.toDataURL("image/jpeg",.85),true)};im.src=u};
+$("photoDel").onclick=()=>{photo=null;try{localStorage.removeItem("photo")}catch(e){}const i=BG.findIndex(b=>b[0]=="photo");if(i>=0)BG.splice(i,1);$("bgs").innerHTML=BG.map(b=>`<button data-b="${b[0]}">${b[1]}</button>`).join("");bg="night";set.bg=bg;saveSet();mark();drawBgs();restart()};
+/* free photos from Wikimedia Commons (featured & quality pictures; CORS allowed) */
+const TOPICS=[["Небо","sky clouds"],["Захід сонця","sunset"],["Схід сонця","sunrise"],["Море","sea coast"],["Гори","mountains"],["Ліс","forest"],["Квіти","flowers"],["Поле","meadow field"],["Озеро","lake"],["Зорі","night sky stars milky way"],["Водоспад","waterfall"],["Зима","winter snow landscape"]];
+let webTopic=null,webOff=0;
+$("webTopics").innerHTML=TOPICS.map((t,i)=>`<button data-w="${i}">${t[0]}</button>`).join("");
+const plain=h=>{try{return new DOMParser().parseFromString(h||"","text/html").body.textContent.trim()}catch(e){return""}};
+async function webLoad(more){const t=TOPICS[webTopic];if(!more)webOff=0;$("webNote").textContent="Шукаю фото…";
+const q=`${t[1]} filetype:bitmap incategory:Featured_pictures_on_Wikimedia_Commons`;
+const u="https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=24&gsroffset="+webOff+"&gsrsearch="+encodeURIComponent(q)+"&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1080&iiextmetadatafilter=Artist|LicenseShortName";
+try{const r=await fetch(u);const d=await r.json();const pg=Object.values(d.query?.pages||{}).sort((a,b)=>a.index-b.index).map(p=>p.imageinfo?.[0]).filter(i=>i&&i.thumburl&&/\.(jpe?g|png|webp)$/i.test(i.url));
+webOff=d.continue?.gsroffset||0;
+const html=pg.map(i=>{const m=i.extmetadata||{};const who=plain(m.Artist?.value).slice(0,60),lic=plain(m.LicenseShortName?.value);return`<button data-src="${esc(i.thumburl)}" data-cr="${esc((who?who+", ":"")+lic+" · Wikimedia Commons")}" style="background-image:url('${esc(i.thumburl.replace(/\/\d+px-/,"/240px-"))}')" aria-label="Фото"></button>`}).join("");
+$("webPics").innerHTML=(more?$("webPics").innerHTML.replace(/<button class="more"[^]*$/,""):"")+html+(webOff?'<button class="more">Ще фото</button>':"");
+$("webNote").textContent=pg.length?"Торкніться фото, щоб поставити його фоном.":"Нічого не знайшлося. Спробуйте іншу тему."}
+catch(e){$("webNote").textContent="Не вдалося завантажити фото. Перевірте інтернет."}}
+$("webTopics").onclick=e=>{const b=e.target.closest("button");if(!b)return;webTopic=+b.dataset.w;document.querySelectorAll("[data-w]").forEach(x=>x.classList.toggle("on",x===b));webLoad(false)};
+$("webPics").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.classList.contains("more"))return webLoad(true);
+$("webNote").textContent="Завантажую фото…";const im=new Image();im.crossOrigin="anonymous";
+im.onload=()=>{const k=Math.min(1,1920/Math.max(im.width,im.height)),c2=document.createElement("canvas");c2.width=Math.round(im.width*k);c2.height=Math.round(im.height*k);c2.getContext("2d").drawImage(im,0,0,c2.width,c2.height);
+try{setPhoto(c2.toDataURL("image/jpeg",.85),true);set.credit=b.dataset.cr;saveSet();$("webNote").textContent="Фон змінено. Автор фото: "+b.dataset.cr+". Вкажіть автора в описі до відео в TikTok."}catch(err){$("webNote").textContent="Це фото не вдалося використати. Виберіть інше."}};
+im.onerror=()=>{$("webNote").textContent="Не вдалося завантажити фото."};im.src=b.dataset.src};
+$("dim").oninput=()=>{set.dim=+$("dim").value;saveSet()};
+$("sTr").onchange=()=>{set.tr=$("sTr").value;saveSet();pos.tr=set.tr;sel.clear();$("tr").value=pos.tr;if(!$("bible").hidden)showChap(null);else $("verses").innerHTML=""};
+$("sTag").oninput=()=>{set.tag=$("sTag").value;$("tag").value=set.tag;saveSet()};
+$("tag").addEventListener("input",()=>{set.tag=$("tag").value;saveSet()});
+function openSet(){$("sTr").value=set.tr;$("sTag").value=set.tag;$("dim").value=set.dim;drawBgs();
+const AB=window.AndroidBridge;if(AB&&AB.version){$("verTxt").textContent="Встановлена версія "+AB.version()+". Нові версії перевіряються під час кожного запуску.";$("updBtn").hidden=false}
+$("set").hidden=false}
+$("tSet").onclick=openSet;$("setX").onclick=()=>$("set").hidden=true;$("set").onclick=e=>{if(e.target.id=="set")$("set").hidden=true};
+$("updBtn").onclick=()=>window.AndroidBridge&&window.AndroidBridge.checkUpdates();
+addEventListener("keydown",e=>{if(e.key=="Escape")$("set").hidden=true});
+/* apply saved settings */
+$("tag").value=set.tag;$("dim").value=set.dim;
+if(set.bg&&BG.find(b=>b[0]==set.bg))bg=set.bg;if(set.mus&&MUS.find(m=>m[0]==set.mus&&m[0]!="own"))mus=set.mus;
+try{const p0=localStorage.getItem("photo");if(p0)setPhoto(p0,false,set.bg=="photo");if(!localStorage.getItem("bpos"))pos.tr=set.tr}catch(e){}
+
 /* ---------- music ---------- */
 let ac=null,dest=null,master=null,stopMusic=()=>{};
 function audio(){if(ac)return ac;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();dest=ac.createMediaStreamDestination();
@@ -204,10 +298,20 @@ for(const d of[-7,7]){const s=c.createOscillator();s.type="sawtooth";s.frequency
 function pluck(c,o,m,t,lv){const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lv,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+2.2);g.connect(o);
 [[1,"triangle",1],[2,"sine",.35],[3,"sine",.12]].forEach(([r,ty,a])=>{const s=c.createOscillator(),sg=c.createGain();s.type=ty;s.frequency.value=hz(m)*r;sg.gain.value=a;s.connect(sg);sg.connect(g);s.start(t);s.stop(t+2.3)})}
 function bell(c,o,m,t,lv){[[1,1,4],[2.76,.4,2.5],[5.4,.18,1.4]].forEach(([r,a,d])=>{const s=c.createOscillator(),g=c.createGain();s.type="sine";s.frequency.value=hz(m)*r;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lv*a,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(g);g.connect(o);s.start(t);s.stop(t+d+.1)})}
+function voice(c,o,m,t,len,lv){const f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=800;f.Q.value=.7;const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lv,t+1.4);g.gain.setValueAtTime(lv,t+len-1.4);g.gain.linearRampToValueAtTime(0,t+len);f.connect(g);g.connect(o);
+const vib=c.createOscillator(),vg=c.createGain();vib.frequency.value=5;vg.gain.value=4;vib.connect(vg);for(const d of[-9,0,9]){const s=c.createOscillator();s.type="triangle";s.frequency.value=hz(m);s.detune.value=d;vg.connect(s.detune);s.connect(f);s.start(t);s.stop(t+len+.1)}vib.start(t);vib.stop(t+len+.1)}
+function bow(c,o,m,t,len,lv){const f=c.createBiquadFilter();f.type="lowpass";f.frequency.setValueAtTime(500,t);f.frequency.linearRampToValueAtTime(1600,t+len/2);f.frequency.linearRampToValueAtTime(700,t+len);const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lv,t+1.8);g.gain.setValueAtTime(lv,t+len-1.5);g.gain.linearRampToValueAtTime(0,t+len);f.connect(g);g.connect(o);
+const vib=c.createOscillator(),vg=c.createGain();vib.frequency.value=5.5;vg.gain.value=6;vib.connect(vg);for(const d of[-6,6]){const s=c.createOscillator();s.type="sawtooth";s.frequency.value=hz(m);s.detune.value=d;vg.connect(s.detune);s.connect(f);s.start(t);s.stop(t+len+.1)}vib.start(t);vib.stop(t+len+.1)}
 function compose(c,o,kind,t0,D){
 if(kind=="calm"){const ch=[[48,55,64,71],[45,52,60,67],[41,48,57,64],[43,50,59,62]],bar=4;for(let i=0;i*bar<D;i++){const t=t0+i*bar;ch[i%4].forEach(m=>pad(c,o,m,t,bar+.4,.028));pluck(c,o,ch[i%4][3]+12,t+.5,.05);pluck(c,o,ch[i%4][2]+12,t+2.5,.04)}}
 if(kind=="hope"){const ch=[[43,55,59,62],[38,50,54,57],[40,52,55,59],[36,48,52,55]],bar=3.2,step=bar/8;for(let i=0;i*bar<D;i++){const t=t0+i*bar,c4=ch[i%4];pad(c,o,c4[0],t,bar,.03);pad(c,o,c4[0]+12,t,bar,.018);
 const arp=[c4[1],c4[2],c4[3],c4[2]+12,c4[3]+12,c4[2]+12,c4[3],c4[2]];arp.forEach((m,k)=>pluck(c,o,m+12,t+k*step,k%4?.045:.07))}}
+if(kind=="piano"){const ch=[[45,57,60,64],[41,53,57,60],[36,48,52,55],[43,55,59,62]],bar=3.6;let last=72;for(let i=0;i*bar<D;i++){const t=t0+i*bar,c4=ch[i%4];pluck(c,o,c4[0],t,.07);pluck(c,o,c4[0]+7,t+bar/2,.04);
+for(let k=0;k<3;k++){const opts=c4.slice(1).flatMap(m=>[m+12,m+24]).filter(m=>Math.abs(m-last)<=7);last=opts[Math.floor(Math.random()*opts.length)]||c4[2]+12;pluck(c,o,last,t+.15+k*bar/3+(k==2?Math.random()*.3:0),.06)}}}
+if(kind=="choir"){const ch=[[41,53,57,60,65],[46,53,58,62,65],[48,52,55,60,64],[41,53,57,60,65]],bar=5;for(let i=0;i*bar<D;i++){const t=t0+i*bar;ch[i%4].forEach((m,k)=>voice(c,o,m+(k?0:0),t,bar+.5,k?.03:.035))}}
+if(kind=="strings"){const ch=[[38,50,57,62,65],[34,46,53,58,62],[41,48,57,60,65],[36,48,55,60,64]],bar=4.4;for(let i=0;i*bar<D;i++){const t=t0+i*bar;ch[i%4].forEach((m,k)=>bow(c,o,m,t,bar+.6,k?.016:.024))}}
+if(kind=="musicbox"){const ch=[[74,78,81,86],[71,74,78,83],[67,71,74,79],[69,73,76,81]],step=.3;for(let i=0;i*step*8<D-.5;i++){const c4=ch[Math.floor(i/2)%4],t=t0+i*step*8;[0,1,2,3,2,1,3,2].forEach((n,k)=>bell(c,o,c4[n]+(k==6?12:0),t+k*step,.035))}pad(c,o,50,t0,D,.012)}
+if(kind=="harp"){const ch=[[48,55,60,64,67,72],[45,52,57,60,64,69],[41,48,53,57,60,65],[43,50,55,59,62,67]],bar=3.6;for(let i=0;i*bar<D;i++){const t=t0+i*bar,c6=ch[i%4];c6.forEach((m,k)=>pluck(c,o,m+12,t+k*.11,.05));[...c6].reverse().slice(1,5).forEach((m,k)=>pluck(c,o,m+12,t+bar/2+k*.16,.035));pad(c,o,c6[0],t,bar,.015)}}
 if(kind=="prayer"){const sc=[62,64,66,69,71,74,76];pad(c,o,38,t0,D,.035);pad(c,o,45,t0,D,.022);let t=t0+.6,k=3;while(t<t0+D-1.5){k=Math.max(0,Math.min(6,k+[-2,-1,1,2,0][Math.floor(Math.random()*5)]));bell(c,o,sc[k],t,.07);t+=[1.6,2.4,3.2][Math.floor(Math.random()*3)]}}}
 function playMusic(D){stopMusic();stopMusic=()=>{};if(mus=="none")return;const c=audio();if(!c)return;c.resume();
 if(mus=="own"&&!ownBuf){$("own").click();return}
@@ -215,7 +319,7 @@ const t0=c.currentTime+.05,g=c.createGain(),v=$("vol").value/100;g.gain.setValue
 let src=null;if(mus=="own"){src=c.createBufferSource();src.buffer=ownBuf;src.connect(g);src.start(t0);src.stop(t0+D+.1)}
 else{const dry=c.createGain();dry.connect(g);const rv=reverb(c,g);dry.connect(rv);compose(c,dry,mus,t0,D)}
 stopMusic=()=>{try{g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(0,c.currentTime,.08);src&&src.stop(c.currentTime+.4);setTimeout(()=>g.disconnect(),600)}catch(e){}}}
-$("mus").onclick=e=>{const b=e.target.closest("button");if(!b)return;mus=b.dataset.m;mark();if(mus=="own"&&!ownBuf)$("own").click();else playMusic(Math.min(8,+$("dur").value))};
+$("mus").onclick=e=>{const b=e.target.closest("button");if(!b)return;mus=b.dataset.m;if(mus!="own"){set.mus=mus;saveSet()}mark();if(mus=="own"&&!ownBuf)$("own").click();else playMusic(Math.min(8,+$("dur").value))};
 $("hear").onclick=()=>{restart();playMusic(+$("dur").value)};
 $("own").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("musnote").textContent="Завантажую пісню…";try{const c=audio();ownBuf=await c.decodeAudioData(await f.arrayBuffer());mus="own";mark();$("musnote").textContent="Своя пісня: "+f.name+". Пам'ятайте: TikTok може заглушити чужу пісню через авторські права.";playMusic(Math.min(8,+$("dur").value))}catch(err){$("musnote").textContent="Не вдалося відкрити цей файл. Спробуйте MP3."}};
 
@@ -223,10 +327,11 @@ function wrap(text,maxW){const w=text.split(/\s+/).filter(Boolean),L=[];let line
 const ease=v=>1-(1-Math.min(1,Math.max(0,v)))**3;
 
 function draw(now){
-const t=(now-t0)/1000,D=+$("dur").value,c=BG.find(b=>b[0]==bg)[2],serif=$("font").value=="serif";
-const g=x.createLinearGradient(0,0,W*.3,H);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
-const rg=x.createRadialGradient(W/2,H*.42,0,W/2,H*.42,W*.9);rg.addColorStop(0,c[2]+"33");rg.addColorStop(1,"transparent");x.fillStyle=rg;x.fillRect(0,0,W,H);
-for(const p of parts){const y=(p.y-t*p.s*40+H*10)%H;x.globalAlpha=.25+.35*Math.sin(t*1.5+p.p)**2;x.fillStyle=c[2];x.beginPath();x.arc(p.x,y,p.r,0,7);x.fill()}
+const t=(now-t0)/1000,D=+$("dur").value,B0=BG.find(b=>b[0]==bg)||BG[0],c=B0[2],serif=$("font").value=="serif";
+if(bg!="photo"||!photo){const g=x.createLinearGradient(0,0,W*.3,H);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
+const rg=x.createRadialGradient(W/2,H*.42,0,W/2,H*.42,W*.9);rg.addColorStop(0,c[2]+"33");rg.addColorStop(1,"transparent");x.fillStyle=rg;x.fillRect(0,0,W,H)}
+if(bg=="photo"&&photo){const k=Math.max(W/photo.width,H/photo.height)*(1+.05*Math.min(1,t/D)),pw=photo.width*k,ph=photo.height*k;x.drawImage(photo,(W-pw)/2,(H-ph)/2,pw,ph);x.globalAlpha=set.dim/100;x.fillStyle="#000";x.fillRect(0,0,W,H);x.globalAlpha=1}
+(FX[B0[3]]||FX.dust)(t,c[2]);
 x.globalAlpha=1;
 const fade=Math.min(1,(D-t)/.8,t/.4);const out=Math.max(0,Math.min(1,fade));
 const txt=$("txt").value.trim(),len=txt.length;

@@ -16,9 +16,6 @@ s=s.replace('let dl=null;\nwindow.claude?.use?.("downloads").then(d=>dl=d).catch
 window.claude?.use?.("downloads").then(d=>{if(d)dl=d}).catch(()=>{});''')
 s=s.replace('''$("status").textContent="Збережено."}''','''$("status").textContent=AB?"Збережено в Галерею (Movies/BibleVerses). Відкриваю «Поділитися»…":"Збережено.";AB&&AB.shareLast()}''')
 s=s.replace('<button id="save" class="main" style="display:none">Зберегти файл</button>','<button id="save" class="main" style="display:none">Зберегти й поділитися в TikTok</button>')
-upd='<p class="note" style="text-align:center;padding:0 16px 32px">Версія <span id="appver"></span> · <button id="upd" style="min-height:36px">Перевірити оновлення</button></p>\n<script>{const AB=window.AndroidBridge;if(AB){document.getElementById("appver").textContent=AB.version();document.getElementById("upd").onclick=()=>AB.checkUpdates()}}</script>\n</body>'
-assert s.count('</body>')==1
-s=s.replace('</body>',upd)
 open(os.path.join(A,'index.html'),'w').write(s)
 shutil.copytree(os.path.join(ROOT,'bible'),os.path.join(A,'bible'),dirs_exist_ok=True)
 print('assets ready')

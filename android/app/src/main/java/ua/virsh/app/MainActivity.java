@@ -50,8 +50,9 @@ public class MainActivity extends Activity {
                 pick = cb;
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
-                i.setType("audio/*");
-                try { startActivityForResult(Intent.createChooser(i, "Оберіть пісню"), 7); }
+                String[] t = p.getAcceptTypes();
+                i.setType(t != null && t.length > 0 && !t[0].isEmpty() ? t[0] : "*/*");
+                try { startActivityForResult(Intent.createChooser(i, "Оберіть файл"), 7); }
                 catch (Exception e) { pick = null; return false; }
                 return true;
             }
