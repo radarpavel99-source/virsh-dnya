@@ -127,6 +127,7 @@ nav button{flex:1;max-width:200px}
 <div>
 <label>Фон</label>
 <div class="chips" id="bgs"></div>
+<div id="webSlot" hidden style="margin-top:12px;padding:12px;border:1px solid #2e2840;border-radius:14px"><p class="note" style="margin:0 0 8px">Фото з Вікісховища (Wikimedia Commons) — виберіть тему і торкніться фото.</p></div>
 </div>
 <div class="row">
 <div><label for="dur">Тривалість, с</label>
@@ -196,10 +197,10 @@ nav button{flex:1;max-width:200px}
 <button id="photoBtn">🖼 Своя картинка з телефону</button>
 <button id="photoDel" hidden>Прибрати картинку</button>
 </div>
-<h3 style="margin-top:18px">Фото з інтернету</h3>
-<div class="chips" id="webTopics"></div>
+<h3 style="margin-top:18px" id="webH">Фото з інтернету</h3>
+<div id="webBox"><div class="chips" id="webTopics"></div>
 <div class="bgs" id="webPics" style="margin-top:10px"></div>
-<p class="note" id="webNote">Вільні фото з Вікісховища (Wikimedia Commons). Виберіть тему.</p>
+<p class="note" id="webNote">Вільні фото з Вікісховища (Wikimedia Commons). Виберіть тему.</p></div>
 <div id="dimBox" hidden style="margin-top:10px"><label for="dim">Затемнення картинки</label><input type="range" id="dim" min="0" max="80" value="45" style="padding:0;min-height:44px;accent-color:var(--acc)"></div>
 </div>
 <div><h3>Оновлення програми</h3>
@@ -426,10 +427,12 @@ $("avaBtn").onclick=()=>$("avaIn").click();
 $("avaIn").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const z=Math.min(im.width,im.height),c2=document.createElement("canvas");c2.width=c2.height=320;c2.getContext("2d").drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,320,320);URL.revokeObjectURL(u);const d=c2.toDataURL("image/jpeg",.9);avaImg.src=d;$("avaPrev").src=d;set.ava=true;$("sAva").checked=true;saveSet();try{localStorage.setItem("avatar",d)}catch(err){}restart()};im.src=u};
 $("avaReset").onclick=()=>{try{localStorage.removeItem("avatar")}catch(e){}avaImg.src=AVA0;$("avaPrev").src=AVA0;restart()};
 $("tag").addEventListener("input",()=>{set.tag=$("tag").value;saveSet()});
-function openSet(){$("sTr").value=set.tr;$("sTag").value=set.tag;$("sHandle").value=set.handle;$("sAva").checked=set.ava;$("avaPrev").src=avaImg.src;$("dim").value=set.dim;drawBgs();
+function openSet(){$("webH").after($("webBox"));$("webSlot").hidden=true;$("sTr").value=set.tr;$("sTag").value=set.tag;$("sHandle").value=set.handle;$("sAva").checked=set.ava;$("avaPrev").src=avaImg.src;$("dim").value=set.dim;drawBgs();
 const AB=window.AndroidBridge;if(AB&&AB.version){$("verTxt").textContent="Встановлена версія "+AB.version()+". Нові версії перевіряються під час кожного запуску.";$("updBtn").hidden=false}
 $("set").hidden=false}
-function openWeb(){openSet();$("webTopics").scrollIntoView({block:"start"});if(webTopic==null)$("webTopics").querySelector("button").click()}
+/* the Wikimedia photo picker lives in Settings and moves into the studio under "Фон" when the 🌐 button is pressed */
+function openWeb(){const sl=$("webSlot"),wb=$("webBox");if(wb.parentNode===sl&&!sl.hidden){sl.hidden=true;return}sl.appendChild(wb);sl.hidden=false;$("bgs").querySelector('[data-b="__web"]').classList.add("on");
+if(webTopic==null)$("webTopics").querySelector("button").click();sl.scrollIntoView({block:"nearest",behavior:"smooth"})}
 $("tSet").onclick=openSet;$("setX").onclick=()=>$("set").hidden=true;$("set").onclick=e=>{if(e.target.id=="set")$("set").hidden=true};
 $("updBtn").onclick=()=>window.AndroidBridge&&window.AndroidBridge.checkUpdates();
 addEventListener("keydown",e=>{if(e.key=="Escape"){$("set").hidden=true;$("par").hidden=true}});
