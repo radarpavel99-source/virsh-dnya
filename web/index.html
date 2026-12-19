@@ -94,7 +94,8 @@ nav button{flex:1;max-width:200px}
 </div>
 <div class="row">
 <div><label for="ref">Посилання</label><input id="ref"></div>
-<div><label for="tag">Підпис / нік</label><input id="tag" value="дорога до мрії"></div>
+<div><label for="tag">Назва сторінки</label><input id="tag" value="дорога до мрії"></div>
+<div><label for="handle">Нік у TikTok</label><input id="handle" value="@road__to__dream"></div>
 </div>
 <div>
 <label>Анімація</label>
@@ -138,7 +139,16 @@ nav button{flex:1;max-width:200px}
 <div><h3>Переклад Біблії</h3>
 <select id="sTr"><option value="uk">Українська · Огієнко</option><option value="ru">Русский · Синодальный</option><option value="en">English · King James</option><option value="pl">Polski · Biblia Gdańska</option></select>
 <p class="note">Цей переклад відкриватиметься у вкладці «Біблія».</p></div>
-<div><h3>Підпис під віршем</h3><input id="sTag" placeholder="наприклад, дорога до мрії"></div>
+<div><h3>Підпис під віршем</h3>
+<label for="sTag">Назва сторінки</label><input id="sTag" placeholder="наприклад, дорога до мрії">
+<label for="sHandle" style="margin-top:10px">Нік у TikTok</label><input id="sHandle" placeholder="@road__to__dream">
+<div class="row" style="margin-top:12px;align-items:center">
+<img id="avaPrev" alt="Аватарка" style="flex:none;width:64px;height:64px;border-radius:50%;border:2px solid var(--acc);object-fit:cover">
+<label style="display:flex;gap:8px;align-items:center;margin:0;color:var(--ink)"><input type="checkbox" id="sAva" style="width:22px;height:22px;accent-color:var(--acc)"> Показувати аватарку</label>
+</div>
+<input type="file" id="avaIn" accept="image/*" style="display:none">
+<div class="row" style="margin-top:8px"><button id="avaBtn">Змінити аватарку</button><button id="avaReset">Стандартна</button></div>
+</div>
 <div><h3>Фон відео</h3>
 <div class="bgs" id="sBgs"></div>
 <input type="file" id="photoIn" accept="image/*" style="display:none">
@@ -200,7 +210,7 @@ const pick=i=>{$("txt").value=V[i][0];$("ref").value=V[i][1];restart()};
 $("vlist").onclick=e=>{const b=e.target.closest("button");if(b)pick(+b.dataset.i)};
 $("anims").onclick=e=>{const b=e.target.closest("button");if(b){anim=b.dataset.a;mark();restart()}};
 $("bgs").onclick=e=>{const b=e.target.closest("button");if(b){bg=b.dataset.b;set.bg=bg;saveSet();mark();restart()}};
-["txt","ref","tag","font","dur"].forEach(id=>$(id).addEventListener("input",restart));
+["txt","ref","tag","handle","font","dur"].forEach(id=>$(id).addEventListener("input",restart));
 function restart(){t0=performance.now()}
 /* ---------- bible ---------- */
 const BN={
@@ -240,8 +250,11 @@ $("tStudio").onclick=()=>tab("studio");$("tBible").onclick=()=>tab("bible");
 $("play").onclick=()=>{restart();playMusic(+$("dur").value)};
 
 /* ---------- settings ---------- */
-let photo=null;const set={tr:"uk",tag:"дорога до мрії",dim:45,bg:"night",mus:"calm"};
+let photo=null;const set={tr:"uk",tag:"дорога до мрії",handle:"@road__to__dream",ava:true,dim:45,bg:"night",mus:"calm"};
 try{Object.assign(set,JSON.parse(localStorage.getItem("settings")||"{}"))}catch(e){}
+if(set.tag=="@vira.shchodnia")set.tag="дорога до мрії";
+const avaImg=new Image();const AVA0="img/avatar.png";
+try{avaImg.src=localStorage.getItem("avatar")||AVA0}catch(e){avaImg.src=AVA0}
 const saveSet=()=>{try{localStorage.setItem("settings",JSON.stringify(set))}catch(e){}};
 const PHOTO=["photo","Моє фото",["#000000","#000000","#ffffff"],"dust"];
 function setPhoto(url,save,select=true){const im=new Image();im.onload=()=>{photo=im;if(!BG.find(b=>b[0]=="photo"))BG.push(PHOTO);
@@ -285,15 +298,21 @@ im.onerror=()=>{$("webNote").textContent="Не вдалося завантажи
 $("dim").oninput=()=>{set.dim=+$("dim").value;saveSet()};
 $("sTr").onchange=()=>{set.tr=$("sTr").value;saveSet();pos.tr=set.tr;sel.clear();$("tr").value=pos.tr;if(!$("bible").hidden)showChap(null);else $("verses").innerHTML=""};
 $("sTag").oninput=()=>{set.tag=$("sTag").value;$("tag").value=set.tag;saveSet()};
+$("sHandle").oninput=()=>{set.handle=$("sHandle").value;$("handle").value=set.handle;saveSet()};
+$("handle").addEventListener("input",()=>{set.handle=$("handle").value;saveSet()});
+$("sAva").onchange=()=>{set.ava=$("sAva").checked;saveSet();restart()};
+$("avaBtn").onclick=()=>$("avaIn").click();
+$("avaIn").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const z=Math.min(im.width,im.height),c2=document.createElement("canvas");c2.width=c2.height=320;c2.getContext("2d").drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,320,320);URL.revokeObjectURL(u);const d=c2.toDataURL("image/jpeg",.9);avaImg.src=d;$("avaPrev").src=d;set.ava=true;$("sAva").checked=true;saveSet();try{localStorage.setItem("avatar",d)}catch(err){}restart()};im.src=u};
+$("avaReset").onclick=()=>{try{localStorage.removeItem("avatar")}catch(e){}avaImg.src=AVA0;$("avaPrev").src=AVA0;restart()};
 $("tag").addEventListener("input",()=>{set.tag=$("tag").value;saveSet()});
-function openSet(){$("sTr").value=set.tr;$("sTag").value=set.tag;$("dim").value=set.dim;drawBgs();
+function openSet(){$("sTr").value=set.tr;$("sTag").value=set.tag;$("sHandle").value=set.handle;$("sAva").checked=set.ava;$("avaPrev").src=avaImg.src;$("dim").value=set.dim;drawBgs();
 const AB=window.AndroidBridge;if(AB&&AB.version){$("verTxt").textContent="Встановлена версія "+AB.version()+". Нові версії перевіряються під час кожного запуску.";$("updBtn").hidden=false}
 $("set").hidden=false}
 $("tSet").onclick=openSet;$("setX").onclick=()=>$("set").hidden=true;$("set").onclick=e=>{if(e.target.id=="set")$("set").hidden=true};
 $("updBtn").onclick=()=>window.AndroidBridge&&window.AndroidBridge.checkUpdates();
 addEventListener("keydown",e=>{if(e.key=="Escape")$("set").hidden=true});
 /* apply saved settings */
-$("tag").value=set.tag;$("dim").value=set.dim;
+$("tag").value=set.tag;$("handle").value=set.handle;$("dim").value=set.dim;
 if(set.bg&&BG.find(b=>b[0]==set.bg))bg=set.bg;if(set.mus&&MUS.find(m=>m[0]==set.mus&&m[0]!="own"))mus=set.mus;
 try{const p0=localStorage.getItem("photo");if(p0)setPhoto(p0,false,set.bg=="photo");if(!localStorage.getItem("bpos"))pos.tr=set.tr}catch(e){}
 
@@ -366,7 +385,16 @@ x.fillText(w,cx+ww/2,y+(anim=="words"?(1-a)*30:0));x.shadowBlur=0;cx+=ww+sp;k++}
 const ra=ease((t-.6-span)/.8)*out,ry=top+L.length*lh+40;
 x.globalAlpha=ra;x.strokeStyle=c[2];x.lineWidth=3;x.beginPath();x.moveTo(W/2-ra*90,ry);x.lineTo(W/2+ra*90,ry);x.stroke();
 x.fillStyle=c[2];x.font=`600 52px Manrope,sans-serif`;x.fillText($("ref").value,W/2,ry+70);
-x.globalAlpha=.7*out;x.fillStyle="#fff";x.font="500 38px Manrope,sans-serif";x.fillText($("tag").value,W/2,H-260);
+/* signature: avatar + page name + TikTok handle, fades in after the reference */
+{const name=$("tag").value.trim(),hd=$("handle").value.trim(),sa=Math.min(out,ease((t-.9-span)/1));const showA=set.ava&&avaImg.complete&&avaImg.naturalWidth;
+if(name||hd||showA){x.save();x.globalAlpha=sa;x.textAlign="left";const R=62,cyy=H-300;
+x.font="700 46px Manrope,sans-serif";const nw=name?x.measureText(name).width+(name?54:0):0;x.font="400 34px Manrope,sans-serif";const hw=hd?x.measureText(hd).width:0;
+const tw=Math.max(nw,hw),gap=showA?28:0,total=(showA?R*2:0)+gap+tw;let lx=W/2-total/2;
+if(showA){x.save();x.beginPath();x.arc(lx+R,cyy,R,0,7);x.closePath();x.clip();x.drawImage(avaImg,lx,cyy-R,R*2,R*2);x.restore();x.strokeStyle=c[2];x.lineWidth=4;x.beginPath();x.arc(lx+R,cyy,R+3,0,7);x.stroke();lx+=R*2+gap}
+const ty=hd&&name?cyy-22:cyy;x.shadowColor="#0008";x.shadowBlur=10;
+if(name){x.font="700 46px Manrope,sans-serif";x.fillStyle="#fff";x.fillText(name,lx,ty);const cx2=lx+x.measureText(name).width+30;x.fillStyle=c[2];x.fillRect(cx2-4,ty-24,8,44);x.fillRect(cx2-15,ty-12,30,8)}
+if(hd){x.font="400 34px Manrope,sans-serif";x.fillStyle="#ffffffcc";x.fillText(hd,lx,name?cyy+28:cyy)}
+x.restore()}}
 x.globalAlpha=1;
 }
 function loop(now){if(!recording&&(now-t0)/1000>+$("dur").value+1.2)t0=now;draw(now);requestAnimationFrame(loop)}

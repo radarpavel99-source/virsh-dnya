@@ -18,4 +18,5 @@ s=s.replace('''$("status").textContent="Збережено."}''','''$("status").
 s=s.replace('<button id="save" class="main" style="display:none">Зберегти файл</button>','<button id="save" class="main" style="display:none">Зберегти й поділитися в TikTok</button>')
 open(os.path.join(A,'index.html'),'w').write(s)
 shutil.copytree(os.path.join(ROOT,'bible'),os.path.join(A,'bible'),dirs_exist_ok=True)
+shutil.copytree(os.path.join(ROOT,'web/img'),os.path.join(A,'img'),dirs_exist_ok=True)
 print('assets ready')
