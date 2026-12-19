@@ -209,7 +209,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 <form class="nav2" id="sf"><input id="q" type="search" placeholder="Пошук у цьому перекладі…" aria-label="Пошук"><button>Знайти</button></form>
 <div class="listen">
 <button id="lsn" class="main"><svg class="i"><use href="#i-sound"/></svg>Слухати розділ</button>
-<select id="rate" aria-label="Швидкість читання"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
+<select id="rate" aria-label="Швидкість читання"><option value="0.8">0.8×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
 <label><input type="checkbox" id="autoNext" checked> Далі сам</label>
 </div>
 <p class="note" id="lsnNote" hidden></p>
@@ -248,6 +248,11 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 <p class="note" id="webNote">Вільні фото з Вікісховища (Wikimedia Commons). Виберіть тему.</p></div>
 <div id="dimBox" hidden style="margin-top:10px"><label for="dim">Затемнення картинки</label><input type="range" id="dim" min="0" max="80" value="45"></div>
 </div>
+<div id="voiceBox"><h3>Голос читання Біблії</h3>
+<div class="row"><select id="vcLang" aria-label="Мова"><option value="uk-UA">Українська</option><option value="ru-RU">Русский</option><option value="en-US">English</option></select></div>
+<select id="vcSel" aria-label="Голос" style="margin-top:8px"></select>
+<div class="row" style="margin-top:8px"><button id="vcTry"><svg class="i"><use href="#i-sound"/></svg>Прослухати</button><button id="vcMore">Завантажити голоси</button></div>
+<p class="note" id="vcNote" style="margin-top:8px">Найприродніше звучать голоси «онлайн» (нейронні голоси Google, потрібен інтернет). Якщо голосів мало, натисніть «Завантажити голоси», встановіть «Синтезатор мовлення Google» і завантажте в ньому голоси потрібної мови.</p></div>
 <div><h3>Оновлення програми</h3>
 <p class="note" id="verTxt">Оновлення працюють у застосунку для Android.</p>
 <button id="updBtn" hidden>Перевірити оновлення</button></div>
@@ -480,6 +485,16 @@ $("set").hidden=false}
 function openWeb(){const sl=$("webSlot"),wb=$("webBox");if(wb.parentNode===sl&&!sl.hidden){sl.hidden=true;return}sl.appendChild(wb);sl.hidden=false;$("bgs").querySelector('[data-b="__web"]').classList.add("on");
 if(webTopic==null)$("webTopics").querySelector("button").click();sl.scrollIntoView({block:"nearest",behavior:"smooth"})}
 $("tSet").onclick=openSet;$("setX").onclick=()=>$("set").hidden=true;$("set").onclick=e=>{if(e.target.id=="set")$("set").hidden=true};
+const SAMPLE={"uk-UA":"Бо так полюбив Бог світ, що дав Сина Свого Однородженого.","ru-RU":"Ибо так возлюбил Бог мир, что отдал Сына Своего Единородного.","en-US":"For God so loved the world, that he gave his only begotten Son."};
+function vcFill(){const A=window.AndroidBridge;if(!A||!A.ttsVoices){$("voiceBox").hidden=true;return}let d;try{d=JSON.parse(A.ttsVoices($("vcLang").value))}catch(e){d={list:[],cur:""}}
+const L=d.list.sort((a,b)=>(b.q+(b.net?5:0))-(a.q+(a.net?5:0)));
+$("vcSel").innerHTML=L.length?L.map((v,i)=>{const g=/female|#f|-f\d|fem/i.test(v.name)?"жіночий":/male|#m|-m\d/i.test(v.name)?"чоловічий":"";return`<option value="${esc(v.name)}">Голос ${i+1}${g?" · "+g:""} · ${v.net?"онлайн, найприродніший":v.q>=400?"висока якість":"звичайний"}</option>`}).join(""):'<option value="">Голосів для цієї мови немає</option>';
+$("vcSel").value=d.cur}
+$("vcLang").onchange=vcFill;
+$("vcSel").onchange=()=>{const A=window.AndroidBridge;A.ttsSetVoice($("vcLang").value,$("vcSel").value);A.ttsSample($("vcLang").value,SAMPLE[$("vcLang").value])};
+$("vcTry").onclick=()=>{const A=window.AndroidBridge;if(A&&A.ttsSample)A.ttsSample($("vcLang").value,SAMPLE[$("vcLang").value])};
+$("vcMore").onclick=()=>{const A=window.AndroidBridge;A&&A.ttsSettings&&A.ttsSettings()};
+$("tSet").addEventListener("click",()=>setTimeout(vcFill,50));
 $("updBtn").onclick=()=>window.AndroidBridge&&window.AndroidBridge.checkUpdates();
 addEventListener("keydown",e=>{if(e.key=="Escape"){$("set").hidden=true;$("par").hidden=true}});
 /* apply saved settings */

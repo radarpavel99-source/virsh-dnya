@@ -154,7 +154,57 @@ public class MainActivity extends Activity {
             int r = tts.setLanguage(Locale.forLanguageTag(lang));
             if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) return "missing";
             tts.setSpeechRate(rate);
+            android.speech.tts.Voice v = bestVoice(lang);
+            if (v != null && !v.equals(tts.getVoice())) tts.setVoice(v);
             return tts.speak(text, TextToSpeech.QUEUE_ADD, null, id) == TextToSpeech.SUCCESS ? "ok" : "error";
+        }
+
+        /* the most natural voice for a language: the one the user picked, else the highest quality one (network voices are neural) */
+        private android.speech.tts.Voice bestVoice(String lang) {
+            java.util.Set<android.speech.tts.Voice> all;
+            try { all = tts.getVoices(); } catch (Exception e) { return null; }
+            if (all == null) return null;
+            String want = getSharedPreferences("tts", MODE_PRIVATE).getString(lang, "");
+            String l2 = lang.substring(0, 2);
+            android.speech.tts.Voice best = null; int bs = -1;
+            for (android.speech.tts.Voice v : all) {
+                if (!v.getLocale().getLanguage().equals(l2)) continue;
+                if (v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+                if (v.getName().equals(want)) return v;
+                int sc = v.getQuality() * 10 + (v.isNetworkConnectionRequired() ? 5 : 0) - v.getLatency();
+                if (sc > bs) { bs = sc; best = v; }
+            }
+            return best;
+        }
+
+        @JavascriptInterface
+        public String ttsVoices(String lang) {
+            org.json.JSONArray a = new org.json.JSONArray();
+            try {
+                String l2 = lang.substring(0, 2);
+                for (android.speech.tts.Voice v : tts.getVoices()) {
+                    if (!v.getLocale().getLanguage().equals(l2)) continue;
+                    if (v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+                    org.json.JSONObject o = new org.json.JSONObject();
+                    o.put("name", v.getName()); o.put("q", v.getQuality()); o.put("net", v.isNetworkConnectionRequired());
+                    a.put(o);
+                }
+                android.speech.tts.Voice b = bestVoice(lang);
+                return new org.json.JSONObject().put("list", a).put("cur", b == null ? "" : b.getName()).toString();
+            } catch (Exception e) { return "{\"list\":[],\"cur\":\"\"}"; }
+        }
+
+        @JavascriptInterface
+        public void ttsSetVoice(String lang, String name) {
+            getSharedPreferences("tts", MODE_PRIVATE).edit().putString(lang, name).apply();
+        }
+
+        @JavascriptInterface
+        public String ttsSample(String lang, String text) {
+            if (!ttsReady) return "init";
+            tts.stop(); tts.setLanguage(Locale.forLanguageTag(lang)); tts.setSpeechRate(0.95f);
+            android.speech.tts.Voice v = bestVoice(lang); if (v != null) tts.setVoice(v);
+            return tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "sample") == TextToSpeech.SUCCESS ? "ok" : "error";
         }
 
         @JavascriptInterface
