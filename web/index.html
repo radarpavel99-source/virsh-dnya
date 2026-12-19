@@ -40,7 +40,7 @@ video{width:min(100%,240px);border-radius:14px;display:none}
 .note{font-size:13px;color:var(--mut)}
 nav{display:flex;gap:8px;max-width:1100px;margin:10px auto 0;padding:0 16px}
 nav button{flex:1;max-width:200px}
-.bib{max-width:760px;margin:auto;padding:16px 16px 120px}
+.bib{max-width:760px;margin:auto;padding:16px 16px 170px}
 .bar{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) minmax(0,.7fr);gap:8px}
 .nav2{display:flex;gap:8px;margin-top:8px}.nav2 input{flex:1}.nav2 button{flex:none}
 #verses{margin-top:18px;font:21px/1.6 "Cormorant Garamond",Georgia,serif}
@@ -57,8 +57,13 @@ nav button{flex:1;max-width:200px}
 #verses .hit{font:15px/1.45 Manrope,sans-serif;padding:10px 12px;border-bottom:1px solid #2e2840}
 #verses .hit b{color:var(--acc);display:block;font-size:13px}
 .chs{display:flex;justify-content:space-between;gap:8px;margin-top:20px}
-.pickbar{position:fixed;left:0;right:0;bottom:0;background:#1a1626f2;border-top:1px solid #2e2840;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center}
-.pickbar span{flex:1;max-width:420px;font-size:14px;color:var(--mut)}
+.pickbar{position:fixed;left:0;right:0;bottom:0;background:#1a1626f2;border-top:1px solid #2e2840;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;align-items:center}
+.pickbar span{width:100%;max-width:560px;font-size:14px;color:var(--mut);text-align:center}
+.pbtn{display:flex;gap:6px;width:100%;max-width:560px}.pbtn button{flex:1 1 0;min-width:0;padding:0 4px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pbtn #unpick{flex:0 0 44px}
+#parBody .hit{font:15px/1.45 Manrope,sans-serif;padding:10px 12px;border-bottom:1px solid #2e2840;cursor:pointer}
+#parBody .hit b{color:var(--acc);display:block;font-size:13px}
+#parBody h3{margin:14px 0 4px}#parBody h3:first-child{margin-top:0}
+.imp{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #2e2840}.imp span{flex:1;font-size:14px}.imp button{flex:none;width:44px;padding:0}
 [hidden]{display:none!important}
 #tSet{flex:none;max-width:none;width:52px;font-size:20px;margin-left:auto}
 .ov{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:20}
@@ -78,7 +83,7 @@ nav button{flex:1;max-width:200px}
 <body>
 <header>
 <h1>Вірш дня — студія відео</h1>
-<p>Біблія чотирма мовами, анімація і музика — вертикальне відео 9:16 для TikTok.</p>
+<p>Біблія українською, російською та англійською, анімація і музика — вертикальне відео 9:16 для TikTok.</p>
 </header>
 <nav><button id="tStudio" class="on">Студія</button><button id="tBible">Біблія</button><button id="tSet" aria-label="Налаштування">⚙</button></nav>
 <main id="studio">
@@ -93,6 +98,11 @@ nav button{flex:1;max-width:200px}
 <div class="shareGrid" id="shareGrid"></div>
 <button id="save" style="width:100%;margin-top:8px">💾 Зберегти в Галерею</button>
 <p class="note" id="capNote" style="text-align:center"></p>
+<label for="capTitle" style="margin-top:10px">Назва відео</label>
+<input id="capTitle" placeholder="Вірш дня">
+<label for="cap" style="margin-top:10px">Опис під відео</label>
+<textarea id="cap" rows="12" style="min-height:270px;font-size:14px"></textarea>
+<div class="row" style="margin-top:8px"><button id="capCopy">📋 Копіювати опис</button><button id="capReset">↻ Скинути</button></div>
 </div>
 </section>
 
@@ -146,7 +156,7 @@ nav button{flex:1;max-width:200px}
 </main>
 <section id="bible" class="bib" hidden>
 <div class="bar">
-<select id="tr" aria-label="Переклад"><option value="uk">Українська · Огієнко</option><option value="ru">Русский · Синодальный</option><option value="en">English · King James</option><option value="pl">Polski · Biblia Gdańska</option></select>
+<select id="tr" aria-label="Переклад"></select>
 <select id="book" aria-label="Книга"></select>
 <select id="chap" aria-label="Розділ"></select>
 </div>
@@ -163,8 +173,12 @@ nav button{flex:1;max-width:200px}
 <div class="sheet" role="dialog" aria-label="Налаштування">
 <h2>Налаштування <button id="setX" aria-label="Закрити">✕</button></h2>
 <div><h3>Переклад Біблії</h3>
-<select id="sTr"><option value="uk">Українська · Огієнко</option><option value="ru">Русский · Синодальный</option><option value="en">English · King James</option><option value="pl">Polski · Biblia Gdańska</option></select>
-<p class="note">Цей переклад відкриватиметься у вкладці «Біблія».</p></div>
+<select id="sTr"></select>
+<p class="note">Цей переклад відкриватиметься у вкладці «Біблія».</p>
+<div id="impList" style="margin-top:10px"></div>
+<button id="impBtn" style="width:100%;margin-top:10px">＋ Додати переклад з файлу</button>
+<input type="file" id="impIn" style="display:none">
+<p class="note" id="impNote">Вбудовані переклади: Огієнко, Куліш, Синодальний, King James. НРП, Турконяк та інші сучасні переклади захищені авторським правом, тому вбудувати їх у програму не можна. Якщо у вас є файл перекладу (модуль MyBible <b>.SQLite3</b>, Zefania <b>.xml</b> або <b>.json</b>), додайте його тут: він зберігається лише на вашому телефоні.</p></div>
 <div><h3>Підпис під віршем</h3>
 <label for="sTag">Назва сторінки</label><input id="sTag" placeholder="наприклад, дорога до мрії">
 <label for="sHandle" style="margin-top:10px">Нік у TikTok</label><input id="sHandle" placeholder="@road__to__dream">
@@ -192,7 +206,12 @@ nav button{flex:1;max-width:200px}
 <p class="note" id="verTxt">Оновлення працюють у застосунку для Android.</p>
 <button id="updBtn" hidden>Перевірити оновлення</button></div>
 </div></div>
-<div class="pickbar" id="pickbar" hidden><span id="pickinfo"></span><button id="unpick">✕</button><button id="mk" class="main">Створити відео</button></div>
+<div class="pickbar" id="pickbar" hidden><span id="pickinfo"></span><div class="pbtn"><button id="unpick" aria-label="Зняти виділення">✕</button><button id="cp">📋 Копіювати</button><button id="parB">🔗 Паралельні</button><button id="mk" class="main">🎬 Відео</button></div></div>
+<div class="ov" id="par" hidden><div class="sheet" role="dialog" aria-label="Паралельні місця">
+<h2>Паралельні місця <button id="parX" aria-label="Закрити">✕</button></h2>
+<div id="parBody"></div>
+<p class="note">Паралельні місця: OpenBible.info (CC BY), нумерація віршів за King James — у Синодальному перекладі в Псалмах номер може відрізнятися на 1.</p>
+</div></div>
 
 <script>
 {
@@ -232,7 +251,7 @@ $("anims").innerHTML=ANIM.map(a=>`<button data-a="${a[0]}">${a[1]}</button>`).jo
 $("mus").innerHTML=MUS.map(m=>`<button data-m="${m[0]}">${m[1]}</button>`).join("");
 $("bgs").innerHTML=BG.map(b=>`<button data-b="${b[0]}">${b[1]}</button>`).join("");
 const mark=()=>{document.querySelectorAll("[data-a]").forEach(b=>b.classList.toggle("on",b.dataset.a==anim));document.querySelectorAll("[data-b]").forEach(b=>b.classList.toggle("on",b.dataset.b==bg));document.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m==mus))};
-const pick=i=>{$("txt").value=V[i][0];$("ref").value=V[i][1];restart()};
+const pick=i=>{$("txt").value=V[i][0];$("ref").value=V[i][1];restart();window.refreshCap&&refreshCap()};
 $("vlist").onclick=e=>{const b=e.target.closest("button");if(b)pick(+b.dataset.i)};
 $("anims").onclick=e=>{const b=e.target.closest("button");if(b){anim=b.dataset.a;mark();restart()}};
 $("bgs").onclick=e=>{const b=e.target.closest("button");if(b){bg=b.dataset.b;set.bg=bg;saveSet();mark();restart()}};
@@ -242,23 +261,62 @@ function restart(){t0=performance.now()}
 const BN={
 uk:"Буття|Вихід|Левит|Числа|Повторення Закону|Ісус Навин|Суддів|Рут|1 Самуїлова|2 Самуїлова|1 Царів|2 Царів|1 Хронік|2 Хронік|Ездри|Неемії|Естер|Йова|Псалом|Приповісті|Екклезіяста|Пісня над піснями|Ісаї|Єремії|Плач Єремії|Єзекіїля|Даниїла|Осії|Йоіла|Амоса|Овдія|Йони|Михея|Наума|Авакума|Софонії|Огія|Захарія|Малахії|Матвія|Марка|Луки|Івана|Дії|Римлян|1 Коринтян|2 Коринтян|Галатів|Ефесян|Филип'ян|Колоссян|1 Солунян|2 Солунян|1 Тимофія|2 Тимофія|Тита|Филимона|Євреїв|Якова|1 Петра|2 Петра|1 Івана|2 Івана|3 Івана|Юди|Об'явлення",
 ru:"Бытие|Исход|Левит|Числа|Второзаконие|Иисус Навин|Судьи|Руфь|1 Царств|2 Царств|3 Царств|4 Царств|1 Паралипоменон|2 Паралипоменон|Ездра|Неемия|Есфирь|Иов|Псалом|Притчи|Екклесиаст|Песнь песней|Исаия|Иеремия|Плач Иеремии|Иезекииль|Даниил|Осия|Иоиль|Амос|Авдий|Иона|Михей|Наум|Аввакум|Софония|Аггей|Захария|Малахия|От Матфея|От Марка|От Луки|От Иоанна|Деяния|Римлянам|1 Коринфянам|2 Коринфянам|Галатам|Ефесянам|Филиппийцам|Колоссянам|1 Фессалоникийцам|2 Фессалоникийцам|1 Тимофею|2 Тимофею|Титу|Филимону|Евреям|Иакова|1 Петра|2 Петра|1 Иоанна|2 Иоанна|3 Иоанна|Иуды|Откровение",
-en:"Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|1 Samuel|2 Samuel|1 Kings|2 Kings|1 Chronicles|2 Chronicles|Ezra|Nehemiah|Esther|Job|Psalm|Proverbs|Ecclesiastes|Song of Solomon|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Matthew|Mark|Luke|John|Acts|Romans|1 Corinthians|2 Corinthians|Galatians|Ephesians|Philippians|Colossians|1 Thessalonians|2 Thessalonians|1 Timothy|2 Timothy|Titus|Philemon|Hebrews|James|1 Peter|2 Peter|1 John|2 John|3 John|Jude|Revelation",
-pl:"Rodzaju|Wyjścia|Kapłańska|Liczb|Powtórzonego Prawa|Jozuego|Sędziów|Rut|1 Samuela|2 Samuela|1 Królewska|2 Królewska|1 Kronik|2 Kronik|Ezdrasza|Nehemiasza|Estery|Hioba|Psalm|Przypowieści|Kaznodziei|Pieśń nad pieśniami|Izajasza|Jeremiasza|Treny|Ezechiela|Daniela|Ozeasza|Joela|Amosa|Abdiasza|Jonasza|Micheasza|Nahuma|Habakuka|Sofoniasza|Aggeusza|Zachariasza|Malachiasza|Mateusza|Marka|Łukasza|Jana|Dzieje Apostolskie|Rzymian|1 Koryntian|2 Koryntian|Galacjan|Efezjan|Filipian|Kolosan|1 Tesaloniczan|2 Tesaloniczan|1 Tymoteusza|2 Tymoteusza|Tytusa|Filemona|Hebrajczyków|Jakuba|1 Piotra|2 Piotra|1 Jana|2 Jana|3 Jana|Judy|Objawienie"};
+en:"Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|1 Samuel|2 Samuel|1 Kings|2 Kings|1 Chronicles|2 Chronicles|Ezra|Nehemiah|Esther|Job|Psalm|Proverbs|Ecclesiastes|Song of Solomon|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Matthew|Mark|Luke|John|Acts|Romans|1 Corinthians|2 Corinthians|Galatians|Ephesians|Philippians|Colossians|1 Thessalonians|2 Thessalonians|1 Timothy|2 Timothy|Titus|Philemon|Hebrews|James|1 Peter|2 Peter|1 John|2 John|3 John|Jude|Revelation"};
 for(const k in BN)BN[k]=BN[k].split("|");
 const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const BIB={};let pos={tr:"uk",b:42,c:2},sel=new Set(),searchMode=false;
 try{Object.assign(pos,JSON.parse(localStorage.getItem("bpos")||"{}"))}catch(e){}
-async function loadTr(code){if(BIB[code])return BIB[code];$("verses").innerHTML='<p class="note">Завантажую переклад…</p>';const r=await fetch("bible/"+code+".json");BIB[code]=await r.json();return BIB[code]}
-function fillBooks(){const n=BN[pos.tr];$("book").innerHTML=n.map((b,i)=>`<option value="${i}">${esc(b)}</option>`).join("");$("book").value=pos.b}
+/* translations: built-in files in bible/, plus ones the user adds from a file (kept in IndexedDB on the device) */
+const TR={uk:{n:"Українська · Огієнко",s:"Огієнко",l:"uk"},ukk:{n:"Українська · Куліш",s:"Куліш",l:"uk"},ru:{n:"Русский · Синодальный",s:"Синодальный",l:"ru"},en:{n:"English · King James",s:"KJV",l:"en"}};
+let IMP=[];try{IMP=JSON.parse(localStorage.getItem("imports")||"[]")}catch(e){}
+for(const t of IMP)TR[t.id]=t;
+const trL=()=>(TR[pos.tr]||TR.uk).l;
+if(!TR[pos.tr])pos.tr="uk";
+function fillTr(){const o=Object.entries(TR).map(([k,t])=>`<option value="${k}">${esc(t.n)}</option>`).join("");$("tr").innerHTML=o+'<option value="__add">＋ Додати переклад з файлу…</option>';$("sTr").innerHTML=o;$("tr").value=pos.tr;
+$("impList").innerHTML=IMP.map(t=>`<div class="imp"><span>${esc(t.n)}</span><button data-del="${t.id}" aria-label="Видалити">🗑</button></div>`).join("")}
+function idb(mode,f){return new Promise((res,rej)=>{const q=indexedDB.open("virsh",1);q.onupgradeneeded=()=>q.result.createObjectStore("tr");q.onerror=()=>rej(q.error);q.onsuccess=()=>{const t=q.result.transaction("tr",mode),r=f(t.objectStore("tr"));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}})}
+async function loadTr(code){if(BIB[code])return BIB[code];$("verses").innerHTML='<p class="note">Завантажую переклад…</p>';
+if(TR[code]&&TR[code].imp){const d=await idb("readonly",s=>s.get(code));if(!d)throw new Error("немає даних перекладу");return BIB[code]=d}
+const r=await fetch("bible/"+code+".json");BIB[code]=await r.json();return BIB[code]}
+const MB=[10,20,30,40,50,60,70,80,90,100,110,120,130,140,150,160,190,220,230,240,250,260,290,300,310,330,340,350,360,370,380,390,400,410,420,430,440,450,460,470,480,490,500,510,520,530,540,550,560,570,580,590,600,610,620,630,640,650,660,670,680,690,700,710,720,730];
+const ent=document.createElement("textarea");
+function clean(t){t=String(t||"").replace(/<S>.*?<\/S>|<f>.*?<\/f>|<m>.*?<\/m>|<n>.*?<\/n>|<h>.*?<\/h>/gi,"").replace(/<(br|pb)\s*\/?>/gi," ").replace(/<[^>]*>/g,"");if(t.includes("&")){ent.innerHTML=t;t=ent.value}return t.replace(/\s+/g," ").trim()}
+function put(books,b,c,v,t){if(b<0||b>65||c<1||v<1||c>200||v>200)return;const B=books[b];while(B.length<c)B.push([]);const C=B[c-1];while(C.length<v)C.push("");C[v-1]=clean(t)}
+async function fromMyBible(buf){if(!window.initSqlJs)await new Promise((r,j)=>{const sc=document.createElement("script");sc.src="lib/sql-wasm.js";sc.onload=r;sc.onerror=()=>j(new Error("не завантажився модуль SQLite"));document.head.appendChild(sc)});
+const SQL=await initSqlJs({wasmBinary:await(await fetch("lib/sql-wasm.wasm")).arrayBuffer()}),db=new SQL.Database(buf),info={};
+try{for(const [k,v] of db.exec("select name,value from info")[0].values)info[k]=v}catch(e){}
+let rows;try{rows=db.exec("select book_number,chapter,verse,text from verses")[0].values}catch(e){db.close();throw new Error("це не модуль Біблії MyBible (немає таблиці verses)")}
+const books=Array.from({length:66},()=>[]);for(const [bn,c,v,t] of rows)put(books,MB.indexOf(+bn),+c,+v,t);db.close();return{books,name:info.description||"",lang:info.language||""}}
+function fromZefania(txt){const doc=new DOMParser().parseFromString(txt,"application/xml");if(doc.querySelector("parsererror"))throw new Error("файл XML пошкоджений");const books=Array.from({length:66},()=>[]);
+for(const bk of doc.getElementsByTagName("BIBLEBOOK")){const b=+bk.getAttribute("bnumber")-1;for(const ch of bk.getElementsByTagName("CHAPTER")){const c=+ch.getAttribute("cnumber");for(const vs of ch.getElementsByTagName("VERS")){const cl=vs.cloneNode(true);for(const n of [...cl.querySelectorAll("NOTE,note,gr,GR,XREF,xref")])n.remove();put(books,b,c,+vs.getAttribute("vnumber"),cl.textContent)}}}
+const g=n=>(doc.getElementsByTagName(n)[0]||{}).textContent||"";return{books,name:g("title")||doc.documentElement.getAttribute("biblename")||"",lang:g("language")}}
+async function importTr(f){const note=$("impNote");note.textContent="Читаю «"+f.name+"»…";
+try{const buf=new Uint8Array(await f.arrayBuffer());let r;
+if(new TextDecoder().decode(buf.slice(0,15))=="SQLite format 3")r=await fromMyBible(buf);
+else{const txt=new TextDecoder().decode(buf);if(/^\s*\[/.test(txt)){const a=JSON.parse(txt);if(!Array.isArray(a)||!Array.isArray(a[0]))throw new Error("невідома структура JSON");r={books:a.slice(0,66),name:"",lang:""}}else if(/<XMLBIBLE|<BIBLEBOOK/i.test(txt))r=fromZefania(txt);else throw new Error("невідомий формат — потрібен модуль MyBible .SQLite3, Zefania .xml або .json")}
+const books=r.books;while(books.length<66)books.push([]);for(const B of books)if(!B.length)B.push([]);
+const n=books.reduce((a,B)=>a+B.reduce((x,C)=>x+C.filter(Boolean).length,0),0);if(n<100)throw new Error("у файлі не знайшлося віршів");
+const sample=books.flat(2).filter(Boolean).slice(0,400).join(" "),lg=String(r.lang).toLowerCase().slice(0,2);
+const l=["uk","ua"].includes(lg)?"uk":lg=="ru"?"ru":lg=="en"?"en":/[іїєґ]/i.test(sample)?"uk":/[а-яё]/i.test(sample)?"ru":"en";
+const base=f.name.replace(/\.[^.]+$/,"").replace(/\.SQLite3$/i,""),nm=(r.name||base).trim().slice(0,60),id="i"+Date.now().toString(36);
+await idb("readwrite",s=>s.put(books,id));const t={id,n:{uk:"Українська",ru:"Русский",en:"English"}[l]+" · "+nm,s:base.slice(0,20),l,imp:true};
+IMP.push(t);TR[id]=t;localStorage.setItem("imports",JSON.stringify(IMP));BIB[id]=books;pos.tr=id;sel.clear();fillTr();
+note.textContent=`Додано «${nm}»: ${n} віршів. Він уже вибраний у вкладці «Біблія».`;if(!$("bible").hidden)showChap(null);return true}
+catch(e){note.textContent="Не вдалося додати переклад: "+(e.message||e);$("tr").value=pos.tr;return false}}
+$("impBtn").onclick=()=>$("impIn").click();
+$("impIn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)importTr(f).then(ok=>{if(ok&&$("set").hidden)tab("bible")})};
+$("impList").onclick=async e=>{const b=e.target.closest("[data-del]");if(!b)return;const id=b.dataset.del;if(!confirm("Видалити переклад «"+TR[id].n+"» з телефону?"))return;
+try{await idb("readwrite",s=>s.delete(id))}catch(err){}IMP=IMP.filter(t=>t.id!=id);delete TR[id];delete BIB[id];localStorage.setItem("imports",JSON.stringify(IMP));if(pos.tr==id)pos.tr="uk";if(set.tr==id){set.tr="uk";saveSet()}fillTr();$("verses").innerHTML=""};
+function fillBooks(){const n=BN[trL()];$("book").innerHTML=n.map((b,i)=>`<option value="${i}">${esc(b)}</option>`).join("");$("book").value=pos.b}
 function fillChaps(){const B=BIB[pos.tr][pos.b];$("chap").innerHTML=B.map((_,i)=>`<option value="${i}">${i+1}</option>`).join("");if(pos.c>=B.length)pos.c=0;$("chap").value=pos.c}
-function refOf(){const v=[...sel].sort((a,b)=>a-b);if(!v.length)return"";let parts=[],st=v[0],pr=v[0];for(const x of v.slice(1).concat([null])){if(x===pr+1){pr=x;continue}parts.push(st==pr?`${st+1}`:`${st+1}–${pr+1}`);st=pr=x}return`${BN[pos.tr][pos.b]} ${pos.c+1}:${parts.join(",")}`}
+function refOf(){const v=[...sel].sort((a,b)=>a-b);if(!v.length)return"";let parts=[],st=v[0],pr=v[0];for(const x of v.slice(1).concat([null])){if(x===pr+1){pr=x;continue}parts.push(st==pr?`${st+1}`:`${st+1}–${pr+1}`);st=pr=x}return`${BN[trL()][pos.b]} ${pos.c+1}:${parts.join(",")}`}
 function upd(){const n=sel.size;$("pickbar").hidden=!n;$("pickinfo").textContent=n?refOf()+(n>1?` · ${n} вірші`:""):"";document.querySelectorAll("#verses p[data-v]").forEach(p=>p.classList.toggle("sel",sel.has(+p.dataset.v)))}
 async function showChap(scrollTo){searchMode=false;const d=await loadTr(pos.tr);fillBooks();fillChaps();const ch=d[pos.b][pos.c];
-$("verses").innerHTML=`<h2>${esc(BN[pos.tr][pos.b])} ${pos.c+1}</h2>`+ch.map((t,i)=>t?`<p data-v="${i}"><sup>${i+1}</sup>${esc(t)}</p>`:"").join("")+`<div class="chs"><button id="pv">‹ Назад</button><button id="nx">Далі ›</button></div>`;
+$("verses").innerHTML=`<h2>${esc(BN[trL()][pos.b])} ${pos.c+1}</h2>`+(ch.some(Boolean)?ch.map((t,i)=>t?`<p data-v="${i}"><sup>${i+1}</sup>${esc(t)}</p>`:"").join(""):'<p class="note">У цьому перекладі немає тексту цієї книги чи розділу.</p>')+`<div class="chs"><button id="pv">‹ Назад</button><button id="nx">Далі ›</button></div>`;
 upd();try{localStorage.setItem("bpos",JSON.stringify(pos))}catch(e){}
 if(scrollTo!=null){const el=document.querySelector(`#verses p[data-v="${scrollTo}"]`);el&&el.scrollIntoView({block:"center"})}else scrollTo===undefined&&$("bible").scrollIntoView()}
 /* ---------- listening (text-to-speech) ---------- */
-const LANG={uk:"uk-UA",ru:"ru-RU",en:"en-US",pl:"pl-PL"},CHW={uk:"розділ",ru:"глава",en:"chapter",pl:"rozdział"};
+const LANG={uk:"uk-UA",ru:"ru-RU",en:"en-US"},CHW={uk:"розділ",ru:"глава",en:"chapter"};
 let tts={on:false,run:0,last:null};
 function ttsNote(t){$("lsnNote").hidden=!t;$("lsnNote").textContent=t||""}
 function ttsUI(){$("lsn").textContent=tts.on?"⏹ Зупинити":"🔊 Слухати розділ";if(!tts.on)document.querySelectorAll("#verses p.now").forEach(p=>p.classList.remove("now"))}
@@ -266,8 +324,8 @@ function ttsStop(){tts.on=false;tts.run++;const AB=window.AndroidBridge;try{if(A
 function ttsMark(id){const m=/^r(\d+)v(\d+)$/.exec(id||"");if(!m||+m[1]!==tts.run)return;document.querySelectorAll("#verses p.now").forEach(p=>p.classList.remove("now"));const el=document.querySelector(`#verses p[data-v="${m[2]}"]`);if(el){el.classList.add("now");el.scrollIntoView({block:"center",behavior:"smooth"})}}
 async function ttsDone(id){if(id!==tts.last||!tts.on)return;if($("autoNext").checked){const d=BIB[pos.tr];if(pos.c+1<d[pos.b].length||pos.b+1<d.length){step(1);await new Promise(r=>setTimeout(r,400));return ttsPlay(0)}}ttsStop()}
 window.ttsEvent=(type,id)=>{if(type=="start")ttsMark(id);else if(type=="done")ttsDone(id);else if(type=="error"){ttsNote("Помилка синтезу мовлення.");ttsStop()}};
-async function ttsPlay(from){const d=await loadTr(pos.tr),ch=d[pos.b][pos.c],lang=LANG[pos.tr],rate=+$("rate").value;tts.run++;tts.on=true;ttsUI();ttsNote("");
-const items=[["r"+tts.run+"h",`${BN[pos.tr][pos.b]}, ${CHW[pos.tr]} ${pos.c+1}.`]];ch.forEach((t,i)=>{if(t&&i>=from)items.push(["r"+tts.run+"v"+i,t])});if(from>0)items.shift();
+async function ttsPlay(from){const d=await loadTr(pos.tr),ch=d[pos.b][pos.c],lang=LANG[trL()],rate=+$("rate").value;tts.run++;tts.on=true;ttsUI();ttsNote("");
+const items=[["r"+tts.run+"h",`${BN[trL()][pos.b]}, ${CHW[trL()]} ${pos.c+1}.`]];ch.forEach((t,i)=>{if(t&&i>=from)items.push(["r"+tts.run+"v"+i,t])});if(from>0)items.shift();
 tts.last=items[items.length-1][0];const AB=window.AndroidBridge;
 if(AB&&AB.ttsSpeak){AB.ttsStop();for(const [id,t] of items){const r=AB.ttsSpeak(id,t,lang,rate);if(r!=="ok"){ttsStop();ttsNote(r=="missing"?"На телефоні немає голосу для цієї мови. Відкрийте Налаштування Android → Мова → Синтез мовлення і завантажте голос (Google).":r=="init"?"Синтез мовлення ще запускається, спробуйте за секунду.":"Синтез мовлення недоступний: "+r);if(r=="missing"&&AB.ttsSettings)AB.ttsSettings();return}}return}
 if(!window.speechSynthesis){ttsStop();ttsNote("Цей браузер не вміє читати вголос.");return}
@@ -280,15 +338,32 @@ function step(k){const d=BIB[pos.tr];let b=pos.b,c=pos.c+k;if(c<0){b--;if(b<0)re
 $("verses").onclick=e=>{if(e.target.id=="pv"){ttsStop();return step(-1)}if(e.target.id=="nx"){ttsStop();return step(1)}
 const h=e.target.closest(".hit");if(h){pos.b=+h.dataset.b;pos.c=+h.dataset.c;sel=new Set([+h.dataset.v]);showChap(+h.dataset.v);return}
 const p=e.target.closest("p[data-v]");if(!p)return;const v=+p.dataset.v;sel.has(v)?sel.delete(v):sel.add(v);upd()};
-$("tr").onchange=()=>{ttsStop();pos.tr=$("tr").value;sel.clear();showChap()};
+$("tr").onchange=()=>{if($("tr").value=="__add"){$("tr").value=pos.tr;$("impIn").click();return}ttsStop();pos.tr=$("tr").value;sel.clear();showChap()};
 $("book").onchange=()=>{ttsStop();pos.b=+$("book").value;pos.c=0;sel.clear();showChap()};
 $("chap").onchange=()=>{ttsStop();pos.c=+$("chap").value;sel.clear();showChap()};
 $("sf").onsubmit=async e=>{e.preventDefault();const q=$("q").value.trim().toLowerCase();if(q.length<2)return showChap();const d=await loadTr(pos.tr),res=[];
 for(let b=0;b<d.length&&res.length<200;b++)for(let c=0;c<d[b].length&&res.length<200;c++)d[b][c].forEach((t,v)=>{if(res.length<200&&t.toLowerCase().includes(q))res.push([b,c,v,t])});
 searchMode=true;sel.clear();upd();
-$("verses").innerHTML=`<h2>Знайдено: ${res.length}${res.length==200?"+":""}</h2>`+res.map(([b,c,v,t])=>`<div class="hit" data-b="${b}" data-c="${c}" data-v="${v}"><b>${esc(BN[pos.tr][b])} ${c+1}:${v+1}</b>${esc(t)}</div>`).join("")};
+$("verses").innerHTML=`<h2>Знайдено: ${res.length}${res.length==200?"+":""}</h2>`+res.map(([b,c,v,t])=>`<div class="hit" data-b="${b}" data-c="${c}" data-v="${v}"><b>${esc(BN[trL()][b])} ${c+1}:${v+1}</b>${esc(t)}</div>`).join("")};
 $("unpick").onclick=()=>{sel.clear();upd()};
-$("mk").onclick=()=>{const ch=BIB[pos.tr][pos.b][pos.c];$("txt").value=[...sel].sort((a,b)=>a-b).map(v=>ch[v]).join(" ");$("ref").value=refOf();sel.clear();upd();tab("studio");restart();scrollTo(0,0)};
+function copyOut(t){const A=window.AndroidBridge;try{if(A&&A.copyText){A.copyText(t);return Promise.resolve()}}catch(e){}
+if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).catch(()=>fallbackCopy(t));fallbackCopy(t);return Promise.resolve()}
+function fallbackCopy(t){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()}
+function flash(t){const s=$("pickinfo");s.textContent=t;clearTimeout(flash.t);flash.t=setTimeout(upd,1800)}
+$("cp").onclick=async()=>{const ch=BIB[pos.tr][pos.b][pos.c],v=[...sel].sort((a,b)=>a-b);const body=v.length>1?v.map(i=>`${i+1} ${ch[i]}`).join("\n"):ch[v[0]];
+await copyOut(`${body}\n— ${refOf()} (${(TR[pos.tr]||TR.uk).s})`);flash("Скопійовано ✓")};
+let XR=null;
+async function showPar(){const d=await loadTr(pos.tr);$("parBody").innerHTML='<p class="note">Завантажую…</p>';$("par").hidden=false;
+try{XR=XR||await(await fetch("bible/xref.json")).json()}catch(e){$("parBody").innerHTML='<p class="note">Не вдалося завантажити паралельні місця.</p>';return}
+const nm=BN[trL()],h=[];for(const v of [...sel].sort((a,b)=>a-b).slice(0,6)){const list=(XR[`${pos.b}.${pos.c+1}.${v+1}`]||"").split(";").filter(Boolean);
+h.push(`<h3>${esc(nm[pos.b])} ${pos.c+1}:${v+1}</h3>`);if(!list.length){h.push('<p class="note">Для цього вірша паралельних місць немає.</p>');continue}
+for(const r of list){const [b,c,vv]=r.split("."),[s,e]=vv.split("-").map(Number),ch=(d[b]||[])[c-1]||[],t=ch.slice(s-1,e||s).filter(Boolean).join(" ");
+h.push(`<div class="hit" data-b="${b}" data-c="${c-1}" data-v="${s-1}" data-e="${(e||s)-1}"><b>${esc(nm[b])} ${c}:${s}${e?"–"+e:""}</b>${t?esc(t):"<i>немає в цьому перекладі</i>"}</div>`)}}
+$("parBody").innerHTML=h.join("")}
+$("parB").onclick=showPar;
+$("parX").onclick=()=>$("par").hidden=true;
+$("par").onclick=e=>{if(e.target.id=="par")return $("par").hidden=true;const h=e.target.closest(".hit");if(!h)return;ttsStop();pos.b=+h.dataset.b;pos.c=+h.dataset.c;sel=new Set();for(let i=+h.dataset.v;i<=+h.dataset.e;i++)sel.add(i);$("par").hidden=true;showChap(+h.dataset.v)};
+$("mk").onclick=()=>{const ch=BIB[pos.tr][pos.b][pos.c];$("txt").value=[...sel].sort((a,b)=>a-b).map(v=>ch[v]).join(" ");$("ref").value=refOf();sel.clear();upd();tab("studio");restart();capEdited=false;refreshCap();scrollTo(0,0)};
 function tab(t){$("studio").hidden=t!="studio";$("bible").hidden=t!="bible";$("tStudio").classList.toggle("on",t=="studio");$("tBible").classList.toggle("on",t=="bible");if(t!="bible")$("pickbar").hidden=true;else{upd();if(!searchMode&&!$("verses").querySelector("h2"))$("tr").value=pos.tr,showChap(null)}}
 $("tStudio").onclick=()=>tab("studio");$("tBible").onclick=()=>tab("bible");
 
@@ -341,7 +416,7 @@ im.onload=()=>{const k=Math.min(1,1920/Math.max(im.width,im.height)),c2=document
 try{setPhoto(c2.toDataURL("image/jpeg",.85),true);set.credit=b.dataset.cr;saveSet();$("webNote").textContent="Фон змінено. Автор фото: "+b.dataset.cr+". Вкажіть автора в описі до відео в TikTok."}catch(err){$("webNote").textContent="Це фото не вдалося використати. Виберіть інше."}};
 im.onerror=()=>{$("webNote").textContent="Не вдалося завантажити фото."};im.src=b.dataset.src};
 $("dim").oninput=()=>{set.dim=+$("dim").value;saveSet()};
-$("sTr").onchange=()=>{set.tr=$("sTr").value;saveSet();pos.tr=set.tr;sel.clear();$("tr").value=pos.tr;if(!$("bible").hidden)showChap(null);else $("verses").innerHTML=""};
+$("sTr").onchange=()=>{set.tr=$("sTr").value;saveSet();pos.tr=set.tr;sel.clear();fillTr();if(!$("bible").hidden)showChap(null);else $("verses").innerHTML=""};
 $("sTag").oninput=()=>{set.tag=$("sTag").value;$("tag").value=set.tag;saveSet()};
 $("sHandle").oninput=()=>{set.handle=$("sHandle").value;$("handle").value=set.handle;saveSet()};
 $("handle").addEventListener("input",()=>{set.handle=$("handle").value;saveSet()});
@@ -355,11 +430,12 @@ const AB=window.AndroidBridge;if(AB&&AB.version){$("verTxt").textContent="Вст
 $("set").hidden=false}
 $("tSet").onclick=openSet;$("setX").onclick=()=>$("set").hidden=true;$("set").onclick=e=>{if(e.target.id=="set")$("set").hidden=true};
 $("updBtn").onclick=()=>window.AndroidBridge&&window.AndroidBridge.checkUpdates();
-addEventListener("keydown",e=>{if(e.key=="Escape")$("set").hidden=true});
+addEventListener("keydown",e=>{if(e.key=="Escape"){$("set").hidden=true;$("par").hidden=true}});
 /* apply saved settings */
 $("tag").value=set.tag;$("handle").value=set.handle;$("dim").value=set.dim;
 if(set.bg&&BG.find(b=>b[0]==set.bg))bg=set.bg;if(set.mus&&MUS.find(m=>m[0]==set.mus&&m[0]!="own"))mus=set.mus;
-try{const p0=localStorage.getItem("photo");if(p0)setPhoto(p0,false,set.bg=="photo");if(!localStorage.getItem("bpos"))pos.tr=set.tr}catch(e){}
+try{const p0=localStorage.getItem("photo");if(p0)setPhoto(p0,false,set.bg=="photo");if(!localStorage.getItem("bpos")&&TR[set.tr])pos.tr=set.tr}catch(e){}
+if(!TR[set.tr])set.tr="uk";fillTr();
 
 /* ---------- music ---------- */
 let ac=null,dest=null,master=null,stopMusic=()=>{};
@@ -492,14 +568,28 @@ if(AB&&AB.saveVideo)dl={save:async({filename,data})=>{const b64=await new Promis
 else window.claude?.use?.("downloads").then(d=>{if(d){dl=d;showShare()}}).catch(()=>{});
 const SH=[["tiktok","TikTok","#111","♪"],["instagram","Instagram","linear-gradient(45deg,#f9a33a,#e1306c,#833ab4)","◎"],["telegram","Telegram","#229ed9","➤"],["viber","Viber","#7360f2","✆"],["whatsapp","WhatsApp","#25d366","✆"],["messenger","Messenger","linear-gradient(45deg,#0695ff,#a334fa,#ff6968)","ϟ"],["facebook","Facebook","#1877f2","f"],["other","Інше…","#3a3450","⋯"]];
 $("shareGrid").innerHTML=SH.map(([id,n,bgc,ic])=>`<button data-sh="${id}"><i style="background:${bgc}">${ic}</i>${n}</button>`).join("");
-function caption(){const ref=$("ref").value.trim(),nm=$("tag").value.trim(),hd=$("handle").value.trim();const cr=bg=="photo"&&set.credit?`\nФото: ${set.credit}`:"";return `${ref?ref+" ✝️ ":""}${nm}${hd?" "+hd:""}\n#біблія #віра #Бог #християни #віршдня${cr}`}
+/* description under the video: title, verse, link to the TikTok channel, hashtags */
+let capEdited=false;
+function chanLink(){const h=$("handle").value.trim().replace(/^@+/,"").replace(/\s+/g,"");return h?"https://www.tiktok.com/@"+h:""}
+function autoCap(){const ref=$("ref").value.trim(),txt=$("txt").value.trim(),nm=$("tag").value.trim(),hd=$("handle").value.trim(),lk=chanLink(),ti=($("capTitle").value.trim()||"Вірш дня");
+const tagW=nm?"#"+nm.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,""):"";const cr=bg=="photo"&&set.credit?`\nФото: ${set.credit}`:"";
+return [`✝️ ${ti}${ref?" · "+ref:""}`,txt?`«${txt}»${ref?"\n— "+ref:""}`:"",`🙏 ${nm}${hd?" "+hd:""}`.trim()+(lk?"\n👉 "+lk:""),`#біблія #віра #Бог #християни #віршдня ${tagW}`.trim()+cr].filter(Boolean).join("\n\n")}
+function refreshCap(){if(!capEdited)$("cap").value=autoCap()}
+function caption(){refreshCap();return $("cap").value.trim()}
+$("cap").addEventListener("input",()=>{capEdited=true});
+$("capReset").onclick=()=>{capEdited=false;refreshCap()};
+$("capCopy").onclick=async()=>{await copyOut(caption());$("status").textContent="Опис скопійовано — вставте його під відео в TikTok."};
+$("capTitle").value=localStorage.getItem("capTitle")||"Вірш дня";
+$("capTitle").addEventListener("input",()=>{try{localStorage.setItem("capTitle",$("capTitle").value)}catch(e){}capEdited=false;refreshCap()});
+for(const id of ["txt","ref","tag","handle"])$(id).addEventListener("input",()=>{capEdited=false;refreshCap()});
+function fileName(){const n=[$("ref").value.trim(),$("tag").value.trim()].filter(Boolean).join(" — ").replace(/:/g,"-").replace(/[\\/*?"<>|\n\r]+/g," ").trim().slice(0,80);return (n||"virsh")+"."+ext}
 function showShare(){$("shareGrid").hidden=!(AB&&AB.shareTo);$("save").hidden=!dl;$("capNote").textContent=AB&&AB.shareTo?"Опис до відео скопіюється — вставте його в TikTok чи Instagram.":dl?"":"Збереження доступне в застосунку для Android."}
-async function ensureSaved(){if(!dl){$("status").textContent="Збереження доступне в застосунку для Android.";return false}if(!await makeVideo())return false;if(savedOk)return true;try{await dl.save({filename:`virsh.${ext}`,data:blob});savedOk=true;return true}catch(e){$("status").textContent="Не вдалося зберегти: "+(e.message||e);return false}}
+async function ensureSaved(){if(!dl){$("status").textContent="Збереження доступне в застосунку для Android.";return false}if(!await makeVideo())return false;if(savedOk)return true;try{await dl.save({filename:fileName(),data:blob});savedOk=true;return true}catch(e){$("status").textContent="Не вдалося зберегти: "+(e.message||e);return false}}
 $("save").onclick=async()=>{if(await ensureSaved())$("status").textContent=AB?"Збережено в Галерею (Movies/BibleVerses).":"Збережено."};
 $("shareGrid").onclick=async e=>{const b=e.target.closest("button");if(!b||!AB||making)return;if(!await ensureSaved())return;
 const cap=caption();try{AB.copyText&&AB.copyText(cap)}catch(err){}
 const r=AB.shareTo(b.dataset.sh,cap);$("status").textContent=r=="ok"?"Відкриваю… Опис скопійовано — вставте його в поле підпису.":r=="missing"?"Цей застосунок не встановлено — відкриваю список інших.":"Не вдалося поділитися: "+r};
-pick(0);mark();showShare();
+pick(0);mark();showShare();refreshCap();window.refreshCap=refreshCap;
 document.fonts?.ready.then(restart);
 requestAnimationFrame(loop);
 }

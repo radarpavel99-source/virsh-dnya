@@ -1,4 +1,4 @@
-# Copies web/index.html, bible/ and web/img/ into the Android app, with offline fonts.
+# Copies web/index.html, bible/, web/img/ and web/lib/ into the Android app, with offline fonts.
 import re,os,shutil
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A=os.path.join(ROOT,'android/app/src/main/assets')
@@ -12,6 +12,8 @@ s=s.replace('<style>\n','<style>\n'+"\n".join(ff)+'\n',1)
 s=s.replace('<meta name="viewport" content="width=device-width,initial-scale=1">','<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">')
 s=s.replace('header{padding:20px 16px 6px','header{padding:calc(20px + env(safe-area-inset-top)) 16px 6px')
 open(os.path.join(A,'index.html'),'w').write(s)
-shutil.copytree(os.path.join(ROOT,'bible'),os.path.join(A,'bible'),dirs_exist_ok=True)
+shutil.rmtree(os.path.join(A,'bible'),ignore_errors=True)
+shutil.copytree(os.path.join(ROOT,'bible'),os.path.join(A,'bible'))
 shutil.copytree(os.path.join(ROOT,'web/img'),os.path.join(A,'img'),dirs_exist_ok=True)
+shutil.copytree(os.path.join(ROOT,'web/lib'),os.path.join(A,'lib'),dirs_exist_ok=True)
 print('assets ready')
