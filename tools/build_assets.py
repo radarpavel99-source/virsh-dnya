@@ -10,7 +10,7 @@ for fam,w,file in [("Cormorant Garamond",600,"cormorant-garamond"),("Manrope",40
     ff.append(f'@font-face{{font-family:"{fam}";font-weight:{w};font-display:block;src:url(fonts/{file}-{sub}-{w}-normal.woff2) format("woff2");unicode-range:{rng}}}')
 s=s.replace('<style>\n','<style>\n'+"\n".join(ff)+'\n',1)
 s=s.replace('<meta name="viewport" content="width=device-width,initial-scale=1">','<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">')
-s=s.replace('header{padding:20px 16px 6px','header{padding:calc(20px + env(safe-area-inset-top)) 16px 6px')
+s=s.replace('header{padding:22px 16px 4px','header{padding:calc(22px + env(safe-area-inset-top)) 16px 4px')
 open(os.path.join(A,'index.html'),'w').write(s)
 shutil.rmtree(os.path.join(A,'bible'),ignore_errors=True)
 shutil.copytree(os.path.join(ROOT,'bible'),os.path.join(A,'bible'))
