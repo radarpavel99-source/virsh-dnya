@@ -60,7 +60,8 @@ nav button{flex:1;max-width:200px}
 .bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
 .bgs button{height:auto;aspect-ratio:9/14;padding:6px;display:flex;align-items:flex-end;justify-content:center;font-size:12px;line-height:1.2;text-shadow:0 1px 3px #000;border-width:2px;background-size:cover;background-position:center}
 .bgs button.on{border-color:var(--acc);color:#fff}
-#webPics button{background:#222 center/cover;font-size:0}
+#webPics button{background:#222;font-size:0;padding:0;overflow:hidden;position:relative}
+#webPics img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #webPics button.more{font-size:14px;background:var(--card)}
 </style>
 </head>
@@ -269,11 +270,12 @@ if(Object.keys(c).some(k=>k.startsWith("ii"))){cont=c;continue}
 next=c.gsroffset||0;break}
 webOff=next;
 const pg=order.map(id=>info[id]).filter(i=>i&&(i.thumburl||i.url));
-const html=pg.map(i=>{const m=i.extmetadata||{},src=i.thumburl||i.url;const who=plain(m.Artist?.value).slice(0,60),lic=plain(m.LicenseShortName?.value);const th=/\/\d+px-/.test(src)?src.replace(/\/\d+px-/,"/240px-"):src;
-return`<button data-src="${esc(src)}" data-cr="${esc((who?who+", ":"")+(lic||"вільна ліцензія")+" · Wikimedia Commons")}" style="background-image:url('${esc(th)}')" aria-label="Фото"></button>`}).join("");
+const html=pg.map(i=>{const m=i.extmetadata||{},src=i.thumburl||i.url;const who=plain(m.Artist?.value).slice(0,60),lic=plain(m.LicenseShortName?.value);/* Wikimedia serves thumbnails only in standard widths (120, 250, 330, 500, 960…) */const th=/\/\d+px-/.test(src)?src.replace(/\/\d+px-/,"/330px-"):src;
+return`<button data-src="${esc(src)}" data-cr="${esc((who?who+", ":"")+(lic||"вільна ліцензія")+" · Wikimedia Commons")}" aria-label="Фото"><img src="${esc(th)}" data-full="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`}).join("");
 $("webPics").innerHTML=(more?$("webPics").innerHTML.replace(/<button class="more"[^]*$/,""):"")+html+(webOff&&pg.length?'<button class="more">Ще фото</button>':"");
 $("webNote").textContent=pg.length?"Торкніться фото, щоб поставити його фоном.":got?`Знайдено ${got} фото, але Вікісховище не дало посилань на них. Спробуйте ще раз за хвилину.`:"Нічого не знайшлося. Спробуйте іншу тему."}
 catch(e){$("webNote").textContent="Не вдалося завантажити фото ("+(e.message||e)+"). Перевірте інтернет."}}
+$("webPics").addEventListener("error",e=>{const im=e.target;if(im.tagName=="IMG"&&im.dataset.full&&im.src!=im.dataset.full)im.src=im.dataset.full},true);
 $("webTopics").onclick=e=>{const b=e.target.closest("button");if(!b)return;webTopic=+b.dataset.w;document.querySelectorAll("[data-w]").forEach(x=>x.classList.toggle("on",x===b));webLoad(false)};
 $("webPics").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.classList.contains("more"))return webLoad(true);
 $("webNote").textContent="Завантажую фото…";const im=new Image();im.crossOrigin="anonymous";
