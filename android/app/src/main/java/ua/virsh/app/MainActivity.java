@@ -177,6 +177,49 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void copyText(String text) {
+            runOnUiThread(() -> {
+                android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Опис", text));
+            });
+        }
+
+        /** Opens the chosen app with the last saved video; "missing" if it is not installed (then shows the system chooser). */
+        @JavascriptInterface
+        public String shareTo(String target, String caption) {
+            if (lastUri == null) return "немає відео";
+            String[] pkgs;
+            switch (target) {
+                case "tiktok": pkgs = new String[]{"com.zhiliaoapp.musically", "com.ss.android.ugc.trill"}; break;
+                case "instagram": pkgs = new String[]{"com.instagram.android"}; break;
+                case "telegram": pkgs = new String[]{"org.telegram.messenger", "org.telegram.messenger.web", "org.thunderdog.challegram"}; break;
+                case "viber": pkgs = new String[]{"com.viber.voip"}; break;
+                case "whatsapp": pkgs = new String[]{"com.whatsapp", "com.whatsapp.w4b"}; break;
+                case "messenger": pkgs = new String[]{"com.facebook.orca", "com.facebook.mlite"}; break;
+                case "facebook": pkgs = new String[]{"com.facebook.katana", "com.facebook.lite"}; break;
+                default: pkgs = new String[0];
+            }
+            String found = null;
+            for (String p : pkgs) {
+                try { getPackageManager().getPackageInfo(p, 0); found = p; break; } catch (PackageManager.NameNotFoundException ignored) { }
+            }
+            final String pkg = found;
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("video/*");
+                i.putExtra(Intent.EXTRA_STREAM, lastUri);
+                i.putExtra(Intent.EXTRA_TEXT, caption);
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                if (pkg != null) {
+                    i.setPackage(pkg);
+                    try { startActivity(i); return; } catch (Exception ignored) { i.setPackage(null); }
+                }
+                startActivity(Intent.createChooser(i, "Поділитися відео"));
+            });
+            return pkg != null || pkgs.length == 0 ? "ok" : "missing";
+        }
+
+        @JavascriptInterface
         public void shareLast() {
             if (lastUri == null) return;
             runOnUiThread(() -> {

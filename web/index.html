@@ -33,7 +33,10 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
 .vlist button{text-align:left;padding:10px 12px;height:auto;font-weight:400;line-height:1.35}
 .vlist b{color:var(--acc);font-size:13px;display:block}
 #status{color:var(--mut);font-size:14px;min-height:1.4em;text-align:center}
-video{width:min(100%,360px);border-radius:14px;display:none}
+.shareGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.shareGrid button{display:flex;flex-direction:column;align-items:center;gap:4px;height:auto;padding:10px 4px;font-size:12px;font-weight:600}
+.shareGrid i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:800 17px Manrope,sans-serif;font-style:normal;color:#fff}
+video{width:min(100%,240px);border-radius:14px;display:none}
 .note{font-size:13px;color:var(--mut)}
 nav{display:flex;gap:8px;max-width:1100px;margin:10px auto 0;padding:0 16px}
 nav button{flex:1;max-width:200px}
@@ -69,6 +72,7 @@ nav button{flex:1;max-width:200px}
 #webPics button{background:#222;font-size:0;padding:0;overflow:hidden;position:relative}
 #webPics img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #webPics button.more{font-size:14px;background:var(--card)}
+@media(max-width:760px){.stage{position:static}}
 </style>
 </head>
 <body>
@@ -81,12 +85,15 @@ nav button{flex:1;max-width:200px}
 <section class="stage">
 <canvas id="cv" width="1080" height="1920"></canvas>
 <div class="row" style="width:min(100%,360px)">
-<button id="play">▶ Повтор</button>
-<button id="rec" class="main">● Записати відео</button>
+<button id="play">▶ Переглянути</button>
 </div>
 <div id="status"></div>
 <video id="out" controls playsinline></video>
-<button id="save" class="main" style="display:none">Зберегти файл</button>
+<div id="sharePanel" style="width:min(100%,360px)">
+<div class="shareGrid" id="shareGrid"></div>
+<button id="save" style="width:100%;margin-top:8px">💾 Зберегти в Галерею</button>
+<p class="note" id="capNote" style="text-align:center"></p>
+</div>
 </section>
 
 <section class="panel">
@@ -458,23 +465,41 @@ x.globalAlpha=1;
 }
 function loop(now){if(!recording&&(now-t0)/1000>+$("dur").value+1.2)t0=now;draw(now);requestAnimationFrame(loop)}
 let recording=false,blob=null,ext="webm";
-$("rec").onclick=()=>{
-if(recording||!window.MediaRecorder||!cv.captureStream){$("status").textContent=recording?"Вже записую…":"Браузер не підтримує запис. Спробуйте Chrome.";return}
+/* the video is made on demand: sharing or saving records it if the current one is out of date */
+function stateKey(){return JSON.stringify([$("txt").value,$("ref").value,$("tag").value,$("handle").value,$("font").value,$("dur").value,$("vol").value,anim,bg,mus,set.dim,set.ava,voiceBuf?voiceBuf.length:0,ownBuf?ownBuf.length:0,photo?photo.src.length:0,avaImg.src.length])}
+let blobKey=null,making=null;const badTypes=new Set();
+function makeVideo(){if(blob&&blobKey===stateKey())return Promise.resolve(true);if(making)return making;
+making=new Promise(done=>{
+if(!window.MediaRecorder||!cv.captureStream){$("status").textContent="Браузер не підтримує запис відео. Спробуйте Chrome.";making=null;return done(false)}
+const key=stateKey();
 const withA=(musicOn()||voiceBuf)&&audio();
-const types=withA?["video/mp4;codecs=avc1,mp4a.40.2","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]:["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"];const mt=types.find(m=>MediaRecorder.isTypeSupported(m))||"";
+const types=withA?["video/mp4;codecs=avc1,mp4a.40.2","video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,opus","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]:["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"];const mt=types.find(m=>!badTypes.has(m)&&MediaRecorder.isTypeSupported(m))||"";
 const stream=cv.captureStream(30);if(withA)dest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
 ext=mt.includes("mp4")?"mp4":"webm";
 const rec=new MediaRecorder(stream,{mimeType:mt,videoBitsPerSecond:8e6,audioBitsPerSecond:160000}),ch=[];
 rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
-rec.onstop=()=>{recording=false;blob=new Blob(ch,{type:mt||"video/webm"});const v=$("out");v.src=URL.createObjectURL(blob);v.style.display="block";$("status").textContent="Готово! Збережіть файл і завантажте в TikTok.";$("rec").textContent="● Записати відео";dl&&( $("save").style.display="block")};
-recording=true;restart();if(withA)playMusic(+$("dur").value);rec.start();$("rec").textContent="Запис…";
-const D=+$("dur").value;const iv=setInterval(()=>{const left=Math.ceil(D-(performance.now()-t0)/1000);$("status").textContent=`Записую… ${Math.max(0,left)} с`},250);
+rec.onstop=()=>{recording=false;const out=new Blob(ch,{type:mt||"video/webm"});
+/* some devices claim MP4 support but write an empty file: then retry with the next format */
+if(out.size<20000&&mt&&!badTypes.has(mt)){badTypes.add(mt);making=null;$("status").textContent="Пробую інший формат відео…";return makeVideo().then(done)}
+blob=out;blobKey=key;const v=$("out");v.src=URL.createObjectURL(blob);v.style.display="block";savedOk=false;making=null;done(true)};
+recording=true;restart();if(withA)playMusic(+$("dur").value);rec.start();
+const D=+$("dur").value;const iv=setInterval(()=>{const left=Math.ceil(D-(performance.now()-t0)/1000);$("status").textContent=`Створюю відео… ${Math.max(0,left)} с`},250);
 setTimeout(()=>{clearInterval(iv);rec.stop()},D*1000+300);
-};
-let dl=null;
-window.claude?.use?.("downloads").then(d=>dl=d).catch(()=>{});
-$("save").onclick=async()=>{if(!blob||!dl)return;try{await dl.save({filename:`virsh.${ext}`,data:blob});$("status").textContent="Збережено."}catch(e){$("status").textContent="Не вдалося зберегти: "+(e.message||e)}};
-pick(0);mark();
+});return making}
+/* ---------- save & share ---------- */
+const AB=window.AndroidBridge;let dl=null,savedOk=false;
+if(AB&&AB.saveVideo)dl={save:async({filename,data})=>{const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const u=fr.result;r(u.slice(u.indexOf(";base64,")+8))};fr.readAsDataURL(data)});const res=AB.saveVideo(b64,filename,data.type);if(res!=="ok")throw new Error(res)}};
+else window.claude?.use?.("downloads").then(d=>{if(d){dl=d;showShare()}}).catch(()=>{});
+const SH=[["tiktok","TikTok","#111","♪"],["instagram","Instagram","linear-gradient(45deg,#f9a33a,#e1306c,#833ab4)","◎"],["telegram","Telegram","#229ed9","➤"],["viber","Viber","#7360f2","✆"],["whatsapp","WhatsApp","#25d366","✆"],["messenger","Messenger","linear-gradient(45deg,#0695ff,#a334fa,#ff6968)","ϟ"],["facebook","Facebook","#1877f2","f"],["other","Інше…","#3a3450","⋯"]];
+$("shareGrid").innerHTML=SH.map(([id,n,bgc,ic])=>`<button data-sh="${id}"><i style="background:${bgc}">${ic}</i>${n}</button>`).join("");
+function caption(){const ref=$("ref").value.trim(),nm=$("tag").value.trim(),hd=$("handle").value.trim();const cr=bg=="photo"&&set.credit?`\nФото: ${set.credit}`:"";return `${ref?ref+" ✝️ ":""}${nm}${hd?" "+hd:""}\n#біблія #віра #Бог #християни #віршдня${cr}`}
+function showShare(){$("shareGrid").hidden=!(AB&&AB.shareTo);$("save").hidden=!dl;$("capNote").textContent=AB&&AB.shareTo?"Опис до відео скопіюється — вставте його в TikTok чи Instagram.":dl?"":"Збереження доступне в застосунку для Android."}
+async function ensureSaved(){if(!dl){$("status").textContent="Збереження доступне в застосунку для Android.";return false}if(!await makeVideo())return false;if(savedOk)return true;try{await dl.save({filename:`virsh.${ext}`,data:blob});savedOk=true;return true}catch(e){$("status").textContent="Не вдалося зберегти: "+(e.message||e);return false}}
+$("save").onclick=async()=>{if(await ensureSaved())$("status").textContent=AB?"Збережено в Галерею (Movies/BibleVerses).":"Збережено."};
+$("shareGrid").onclick=async e=>{const b=e.target.closest("button");if(!b||!AB||making)return;if(!await ensureSaved())return;
+const cap=caption();try{AB.copyText&&AB.copyText(cap)}catch(err){}
+const r=AB.shareTo(b.dataset.sh,cap);$("status").textContent=r=="ok"?"Відкриваю… Опис скопійовано — вставте його в поле підпису.":r=="missing"?"Цей застосунок не встановлено — відкриваю список інших.":"Не вдалося поділитися: "+r};
+pick(0);mark();showShare();
 document.fonts?.ready.then(restart);
 requestAnimationFrame(loop);
 }
