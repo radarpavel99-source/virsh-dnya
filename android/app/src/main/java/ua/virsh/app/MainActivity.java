@@ -9,6 +9,11 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.webkit.PermissionRequest;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -19,12 +24,16 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import androidx.webkit.WebViewAssetLoader;
 import java.io.OutputStream;
+import java.util.Locale;
 
 public class MainActivity extends Activity {
     private WebView web;
     private Uri lastUri;
     private ValueCallback<Uri[]> pick;
     private Updater updater;
+    private TextToSpeech tts;
+    private boolean ttsReady;
+    private PermissionRequest micRequest;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -45,6 +54,21 @@ public class MainActivity extends Activity {
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override
+            public void onPermissionRequest(PermissionRequest r) {
+                runOnUiThread(() -> {
+                    boolean wantsMic = false;
+                    for (String res : r.getResources()) if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)) wantsMic = true;
+                    if (!wantsMic) { r.deny(); return; }
+                    if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        r.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                    } else {
+                        micRequest = r;
+                        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 9);
+                    }
+                });
+            }
+
+            @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (pick != null) pick.onReceiveValue(null);
                 pick = cb;
@@ -60,6 +84,12 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
         if (state != null) web.restoreState(state);
         else web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+        tts = new TextToSpeech(this, st -> ttsReady = st == TextToSpeech.SUCCESS);
+        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            @Override public void onStart(String id) { js("start", id); }
+            @Override public void onDone(String id) { js("done", id); }
+            @Override public void onError(String id) { js("error", id); }
+        });
         updater = new Updater(this);
         updater.check(false);
     }
@@ -73,6 +103,22 @@ public class MainActivity extends Activity {
             pick = null;
         }
     }
+
+    private void js(String type, String id) {
+        web.post(() -> web.evaluateJavascript("window.ttsEvent&&ttsEvent('" + type + "','" + id.replaceAll("[^A-Za-z0-9]", "") + "')", null));
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code == 9 && micRequest != null) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) micRequest.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+            else micRequest.deny();
+            micRequest = null;
+        }
+    }
+
+    @Override protected void onDestroy() { if (tts != null) tts.shutdown(); super.onDestroy(); }
 
     @Override protected void onResume() { super.onResume(); if (updater != null) updater.resume(); }
 
@@ -100,6 +146,26 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return String.valueOf(e.getMessage());
             }
+        }
+
+        @JavascriptInterface
+        public String ttsSpeak(String id, String text, String lang, float rate) {
+            if (!ttsReady) return "init";
+            int r = tts.setLanguage(Locale.forLanguageTag(lang));
+            if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) return "missing";
+            tts.setSpeechRate(rate);
+            return tts.speak(text, TextToSpeech.QUEUE_ADD, null, id) == TextToSpeech.SUCCESS ? "ok" : "error";
+        }
+
+        @JavascriptInterface
+        public void ttsStop() { if (tts != null) tts.stop(); }
+
+        @JavascriptInterface
+        public void ttsSettings() {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent("com.android.settings.TTS_SETTINGS")); }
+                catch (Exception e) { try { startActivity(new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)); } catch (Exception ignored) { } }
+            });
         }
 
         @JavascriptInterface

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Біблійні вірші для TikTok</title>
-<meta name="claude:search" content="Студія для створення вертикальних відео 9:16 з біблійними віршами та анімацією тексту. Оберіть вірш або введіть свій, виберіть фон, стиль анімації і фонову музику. Є вбудована Біблія чотирма мовами (українська, російська, англійська, польська) з пошуком, 12 фонів зі світловими ефектами або власна картинка, налаштування, перегляньте і запишіть відео для TikTok, Reels чи Shorts. Темний екран з сяючим текстом і частинками світла.">
+<meta name="claude:search" content="Студія для створення вертикальних відео 9:16 з біблійними віршами та анімацією тексту. Оберіть вірш або введіть свій, виберіть фон, стиль анімації і фонову музику. Є озвучка відео власним голосом. Є вбудована Біблія чотирма мовами з прослуховуванням вголос (українська, російська, англійська, польська) з пошуком, 12 фонів зі світловими ефектами або власна картинка, налаштування, перегляньте і запишіть відео для TikTok, Reels чи Shorts. Темний екран з сяючим текстом і частинками світла.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -44,6 +44,12 @@ nav button{flex:1;max-width:200px}
 #verses h2{font:600 30px/1.1 "Cormorant Garamond",serif;margin:0 0 12px}
 #verses p{margin:0;padding:6px 10px;border-radius:10px;cursor:pointer}
 #verses p.sel{background:#f2c14e2b;box-shadow:inset 3px 0 0 var(--acc)}
+#verses p.now{background:#8fb8ff26;box-shadow:inset 3px 0 0 #8fb8ff}
+.listen{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.listen #lsn{flex:1 1 160px}.listen select{flex:0 0 auto;width:auto}
+.listen label{display:flex;gap:6px;align-items:center;margin:0;color:var(--ink);font-weight:400}
+.listen input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+#lsnNote{margin:6px 0 0}
 #verses sup{font:700 12px Manrope,sans-serif;color:var(--acc);margin-right:6px}
 #verses .hit{font:15px/1.45 Manrope,sans-serif;padding:10px 12px;border-bottom:1px solid #2e2840}
 #verses .hit b{color:var(--acc);display:block;font-size:13px}
@@ -121,6 +127,13 @@ nav button{flex:1;max-width:200px}
 </div>
 <p class="note" id="musnote">Мелодії створюються прямо в застосунку, тож їх можна вільно використовувати в TikTok.</p>
 </div>
+<div>
+<label>Озвучка своїм голосом</label>
+<div class="row"><button id="vRec">🎙 Записати голос</button><button id="vFile">📂 Готовий запис</button></div>
+<div class="row" id="vCtl" hidden style="margin-top:8px"><button id="vPlay">▶ Прослухати з відео</button><button id="vDel">🗑 Видалити озвучку</button></div>
+<input type="file" id="vIn" accept="audio/*" style="display:none">
+<p class="note" id="vNote">Натисніть «Записати», і поки йде анімація, прочитайте вірш вголос. Голос увійде у відео, а музика під ним стане тихішою. Записуйте в тиші, телефон тримайте ближче.</p>
+</div>
 <p class="note">Відео записується в реальному часі, тож зачекайте до кінця.</p>
 </section>
 </main>
@@ -131,6 +144,12 @@ nav button{flex:1;max-width:200px}
 <select id="chap" aria-label="Розділ"></select>
 </div>
 <form class="nav2" id="sf"><input id="q" type="search" placeholder="Пошук у цьому перекладі…" aria-label="Пошук"><button>Знайти</button></form>
+<div class="listen">
+<button id="lsn" class="main">🔊 Слухати розділ</button>
+<select id="rate" aria-label="Швидкість читання"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
+<label><input type="checkbox" id="autoNext" checked> Далі сам</label>
+</div>
+<p class="note" id="lsnNote" hidden></p>
 <div id="verses"><p class="note">Завантажую Біблію…</p></div>
 </section>
 <div class="ov" id="set" hidden>
@@ -231,13 +250,32 @@ async function showChap(scrollTo){searchMode=false;const d=await loadTr(pos.tr);
 $("verses").innerHTML=`<h2>${esc(BN[pos.tr][pos.b])} ${pos.c+1}</h2>`+ch.map((t,i)=>t?`<p data-v="${i}"><sup>${i+1}</sup>${esc(t)}</p>`:"").join("")+`<div class="chs"><button id="pv">‹ Назад</button><button id="nx">Далі ›</button></div>`;
 upd();try{localStorage.setItem("bpos",JSON.stringify(pos))}catch(e){}
 if(scrollTo!=null){const el=document.querySelector(`#verses p[data-v="${scrollTo}"]`);el&&el.scrollIntoView({block:"center"})}else scrollTo===undefined&&$("bible").scrollIntoView()}
+/* ---------- listening (text-to-speech) ---------- */
+const LANG={uk:"uk-UA",ru:"ru-RU",en:"en-US",pl:"pl-PL"},CHW={uk:"розділ",ru:"глава",en:"chapter",pl:"rozdział"};
+let tts={on:false,run:0,last:null};
+function ttsNote(t){$("lsnNote").hidden=!t;$("lsnNote").textContent=t||""}
+function ttsUI(){$("lsn").textContent=tts.on?"⏹ Зупинити":"🔊 Слухати розділ";if(!tts.on)document.querySelectorAll("#verses p.now").forEach(p=>p.classList.remove("now"))}
+function ttsStop(){tts.on=false;tts.run++;const AB=window.AndroidBridge;try{if(AB&&AB.ttsStop)AB.ttsStop();else if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}ttsUI()}
+function ttsMark(id){const m=/^r(\d+)v(\d+)$/.exec(id||"");if(!m||+m[1]!==tts.run)return;document.querySelectorAll("#verses p.now").forEach(p=>p.classList.remove("now"));const el=document.querySelector(`#verses p[data-v="${m[2]}"]`);if(el){el.classList.add("now");el.scrollIntoView({block:"center",behavior:"smooth"})}}
+async function ttsDone(id){if(id!==tts.last||!tts.on)return;if($("autoNext").checked){const d=BIB[pos.tr];if(pos.c+1<d[pos.b].length||pos.b+1<d.length){step(1);await new Promise(r=>setTimeout(r,400));return ttsPlay(0)}}ttsStop()}
+window.ttsEvent=(type,id)=>{if(type=="start")ttsMark(id);else if(type=="done")ttsDone(id);else if(type=="error"){ttsNote("Помилка синтезу мовлення.");ttsStop()}};
+async function ttsPlay(from){const d=await loadTr(pos.tr),ch=d[pos.b][pos.c],lang=LANG[pos.tr],rate=+$("rate").value;tts.run++;tts.on=true;ttsUI();ttsNote("");
+const items=[["r"+tts.run+"h",`${BN[pos.tr][pos.b]}, ${CHW[pos.tr]} ${pos.c+1}.`]];ch.forEach((t,i)=>{if(t&&i>=from)items.push(["r"+tts.run+"v"+i,t])});if(from>0)items.shift();
+tts.last=items[items.length-1][0];const AB=window.AndroidBridge;
+if(AB&&AB.ttsSpeak){AB.ttsStop();for(const [id,t] of items){const r=AB.ttsSpeak(id,t,lang,rate);if(r!=="ok"){ttsStop();ttsNote(r=="missing"?"На телефоні немає голосу для цієї мови. Відкрийте Налаштування Android → Мова → Синтез мовлення і завантажте голос (Google).":r=="init"?"Синтез мовлення ще запускається, спробуйте за секунду.":"Синтез мовлення недоступний: "+r);if(r=="missing"&&AB.ttsSettings)AB.ttsSettings();return}}return}
+if(!window.speechSynthesis){ttsStop();ttsNote("Цей браузер не вміє читати вголос.");return}
+speechSynthesis.cancel();const voices=speechSynthesis.getVoices(),v=voices.find(x=>x.lang.replace("_","-").toLowerCase().startsWith(lang.slice(0,2)));
+if(voices.length&&!v)ttsNote("У цьому браузері немає голосу для цієї мови — читатиме голос за замовчуванням.");
+for(const [id,t] of items){const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=rate;if(v)u.voice=v;u.onstart=()=>ttsEvent("start",id);u.onend=()=>ttsEvent("done",id);speechSynthesis.speak(u)}}
+$("lsn").onclick=()=>{if(tts.on)return ttsStop();const first=[...sel].sort((a,b)=>a-b)[0];ttsPlay(first??0)};
+$("rate").onchange=()=>{if(tts.on){const cur=document.querySelector("#verses p.now");ttsPlay(cur?+cur.dataset.v:0)}};
 function step(k){const d=BIB[pos.tr];let b=pos.b,c=pos.c+k;if(c<0){b--;if(b<0)return;c=d[b].length-1}else if(c>=d[b].length){b++;if(b>=d.length)return;c=0}pos.b=b;pos.c=c;sel.clear();showChap()}
-$("verses").onclick=e=>{if(e.target.id=="pv")return step(-1);if(e.target.id=="nx")return step(1);
+$("verses").onclick=e=>{if(e.target.id=="pv"){ttsStop();return step(-1)}if(e.target.id=="nx"){ttsStop();return step(1)}
 const h=e.target.closest(".hit");if(h){pos.b=+h.dataset.b;pos.c=+h.dataset.c;sel=new Set([+h.dataset.v]);showChap(+h.dataset.v);return}
 const p=e.target.closest("p[data-v]");if(!p)return;const v=+p.dataset.v;sel.has(v)?sel.delete(v):sel.add(v);upd()};
-$("tr").onchange=()=>{pos.tr=$("tr").value;sel.clear();showChap()};
-$("book").onchange=()=>{pos.b=+$("book").value;pos.c=0;sel.clear();showChap()};
-$("chap").onchange=()=>{pos.c=+$("chap").value;sel.clear();showChap()};
+$("tr").onchange=()=>{ttsStop();pos.tr=$("tr").value;sel.clear();showChap()};
+$("book").onchange=()=>{ttsStop();pos.b=+$("book").value;pos.c=0;sel.clear();showChap()};
+$("chap").onchange=()=>{ttsStop();pos.c=+$("chap").value;sel.clear();showChap()};
 $("sf").onsubmit=async e=>{e.preventDefault();const q=$("q").value.trim().toLowerCase();if(q.length<2)return showChap();const d=await loadTr(pos.tr),res=[];
 for(let b=0;b<d.length&&res.length<200;b++)for(let c=0;c<d[b].length&&res.length<200;c++)d[b][c].forEach((t,v)=>{if(res.length<200&&t.toLowerCase().includes(q))res.push([b,c,v,t])});
 searchMode=true;sel.clear();upd();
@@ -343,12 +381,33 @@ if(kind=="strings"){const ch=[[38,50,57,62,65],[34,46,53,58,62],[41,48,57,60,65]
 if(kind=="musicbox"){const ch=[[74,78,81,86],[71,74,78,83],[67,71,74,79],[69,73,76,81]],step=.3;for(let i=0;i*step*8<D-.5;i++){const c4=ch[Math.floor(i/2)%4],t=t0+i*step*8;[0,1,2,3,2,1,3,2].forEach((n,k)=>bell(c,o,c4[n]+(k==6?12:0),t+k*step,.035))}pad(c,o,50,t0,D,.012)}
 if(kind=="harp"){const ch=[[48,55,60,64,67,72],[45,52,57,60,64,69],[41,48,53,57,60,65],[43,50,55,59,62,67]],bar=3.6;for(let i=0;i*bar<D;i++){const t=t0+i*bar,c6=ch[i%4];c6.forEach((m,k)=>pluck(c,o,m+12,t+k*.11,.05));[...c6].reverse().slice(1,5).forEach((m,k)=>pluck(c,o,m+12,t+bar/2+k*.16,.035));pad(c,o,c6[0],t,bar,.015)}}
 if(kind=="prayer"){const sc=[62,64,66,69,71,74,76];pad(c,o,38,t0,D,.035);pad(c,o,45,t0,D,.022);let t=t0+.6,k=3;while(t<t0+D-1.5){k=Math.max(0,Math.min(6,k+[-2,-1,1,2,0][Math.floor(Math.random()*5)]));bell(c,o,sc[k],t,.07);t+=[1.6,2.4,3.2][Math.floor(Math.random()*3)]}}}
-function playMusic(D){stopMusic();stopMusic=()=>{};if(mus=="none")return;const c=audio();if(!c)return;c.resume();
-if(mus=="own"&&!ownBuf){$("own").click();return}
-const t0=c.currentTime+.05,g=c.createGain(),v=$("vol").value/100;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+1);g.gain.setValueAtTime(v,t0+D-1.6);g.gain.linearRampToValueAtTime(0,t0+D);g.connect(master);
-let src=null;if(mus=="own"){src=c.createBufferSource();src.buffer=ownBuf;src.connect(g);src.start(t0);src.stop(t0+D+.1)}
-else{const dry=c.createGain();dry.connect(g);const rv=reverb(c,g);dry.connect(rv);compose(c,dry,mus,t0,D)}
-stopMusic=()=>{try{g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(0,c.currentTime,.08);src&&src.stop(c.currentTime+.4);setTimeout(()=>g.disconnect(),600)}catch(e){}}}
+let voiceBuf=null;
+const musicOn=()=>mus!="none"&&!(mus=="own"&&!ownBuf);
+function playMusic(D,opt={}){stopMusic();stopMusic=()=>{};const withMusic=!opt.noMusic&&musicOn(),withVoice=!opt.noVoice&&voiceBuf;
+if(!opt.noMusic&&mus=="own"&&!ownBuf&&!withVoice){$("own").click();return}
+if(!withMusic&&!withVoice)return;const c=audio();if(!c)return;c.resume();
+const t0=c.currentTime+.05,nodes=[];let g=null,src=null,vs=null;
+if(withMusic){g=c.createGain();const v=$("vol").value/100*(withVoice?.35:1);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+1);g.gain.setValueAtTime(v,t0+D-1.6);g.gain.linearRampToValueAtTime(0,t0+D);g.connect(master);nodes.push(g);
+if(mus=="own"){src=c.createBufferSource();src.buffer=ownBuf;src.connect(g);src.start(t0);src.stop(t0+D+.1)}
+else{const dry=c.createGain();dry.connect(g);const rv=reverb(c,g);dry.connect(rv);compose(c,dry,mus,t0,D)}}
+if(withVoice){const vg=c.createGain();vg.gain.value=1.15;vg.gain.setValueAtTime(1.15,t0+D-.4);vg.gain.linearRampToValueAtTime(0,t0+D);vs=c.createBufferSource();vs.buffer=voiceBuf;vs.connect(vg);vg.connect(master);vs.start(t0);vs.stop(t0+D+.05);nodes.push(vg)}
+stopMusic=()=>{try{for(const n of nodes){n.gain.cancelScheduledValues(c.currentTime);n.gain.setTargetAtTime(0,c.currentTime,.08)}src&&src.stop(c.currentTime+.4);vs&&vs.stop(c.currentTime+.4);setTimeout(()=>nodes.forEach(n=>n.disconnect()),600)}catch(e){}}}
+/* voice-over: record the viewer's own voice while the animation plays */
+let vRec=null,vTimer=null;
+function vUI(){$("vCtl").hidden=!voiceBuf;$("vRec").textContent=vRec?"⏹ Зупинити запис":voiceBuf?"🎙 Перезаписати голос":"🎙 Записати голос"}
+async function vStart(){if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$("vNote").textContent="Запис голосу тут недоступний. Скористайтеся «Готовий запис»: запишіть голос диктофоном і виберіть файл.";return}
+let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){$("vNote").textContent="Немає доступу до мікрофона. Дозвольте його застосунку й спробуйте ще раз.";return}
+stopMusic();const D=+$("dur").value;for(const n of [3,2,1]){$("vNote").textContent=`Готуйтеся… ${n}`;await new Promise(r=>setTimeout(r,800))}
+const mt=["audio/webm;codecs=opus","audio/webm","audio/mp4"].find(m=>MediaRecorder.isTypeSupported(m))||"";const ch=[];
+vRec=new MediaRecorder(st,mt?{mimeType:mt}:{});vRec.ondataavailable=e=>e.data.size&&ch.push(e.data);
+vRec.onstop=async()=>{st.getTracks().forEach(t=>t.stop());clearInterval(vTimer);vRec=null;vUI();$("vNote").textContent="Обробляю запис…";
+try{voiceBuf=await audio().decodeAudioData(await new Blob(ch).arrayBuffer());$("vNote").textContent=`Озвучку записано (${voiceBuf.duration.toFixed(1)} с). Натисніть «Прослухати з відео» або одразу «Записати відео».`}catch(e){$("vNote").textContent="Не вдалося обробити запис. Спробуйте ще раз."}vUI()};
+restart();vRec.start();vUI();const t1=performance.now();vTimer=setInterval(()=>{const left=Math.ceil(D-(performance.now()-t1)/1000);$("vNote").textContent=`🔴 Читайте вголос… ${Math.max(0,left)} с`;if(left<=0&&vRec)vRec.stop()},200)}
+$("vRec").onclick=()=>{if(vRec)return vRec.stop();vStart()};
+$("vFile").onclick=()=>$("vIn").click();
+$("vIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("vNote").textContent="Відкриваю запис…";try{voiceBuf=await audio().decodeAudioData(await f.arrayBuffer());const D=+$("dur").value;$("vNote").textContent=`Озвучка: ${f.name} (${voiceBuf.duration.toFixed(1)} с).`+(voiceBuf.duration>D+.5?` Запис довший за відео — збільште «Тривалість» до ${Math.ceil(voiceBuf.duration)} с або більше.`:"");vUI()}catch(err){$("vNote").textContent="Не вдалося відкрити цей файл. Спробуйте MP3 або M4A."}e.target.value=""};
+$("vPlay").onclick=()=>{restart();playMusic(+$("dur").value)};
+$("vDel").onclick=()=>{voiceBuf=null;stopMusic();$("vNote").textContent="Озвучку видалено.";vUI()};
 $("mus").onclick=e=>{const b=e.target.closest("button");if(!b)return;mus=b.dataset.m;if(mus!="own"){set.mus=mus;saveSet()}mark();if(mus=="own"&&!ownBuf)$("own").click();else playMusic(Math.min(8,+$("dur").value))};
 $("hear").onclick=()=>{restart();playMusic(+$("dur").value)};
 $("own").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("musnote").textContent="Завантажую пісню…";try{const c=audio();ownBuf=await c.decodeAudioData(await f.arrayBuffer());mus="own";mark();$("musnote").textContent="Своя пісня: "+f.name+". Пам'ятайте: TikTok може заглушити чужу пісню через авторські права.";playMusic(Math.min(8,+$("dur").value))}catch(err){$("musnote").textContent="Не вдалося відкрити цей файл. Спробуйте MP3."}};
@@ -401,7 +460,7 @@ function loop(now){if(!recording&&(now-t0)/1000>+$("dur").value+1.2)t0=now;draw(
 let recording=false,blob=null,ext="webm";
 $("rec").onclick=()=>{
 if(recording||!window.MediaRecorder||!cv.captureStream){$("status").textContent=recording?"Вже записую…":"Браузер не підтримує запис. Спробуйте Chrome.";return}
-const withA=mus!="none"&&!(mus=="own"&&!ownBuf)&&audio();
+const withA=(musicOn()||voiceBuf)&&audio();
 const types=withA?["video/mp4;codecs=avc1,mp4a.40.2","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]:["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"];const mt=types.find(m=>MediaRecorder.isTypeSupported(m))||"";
 const stream=cv.captureStream(30);if(withA)dest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
 ext=mt.includes("mp4")?"mp4":"webm";
