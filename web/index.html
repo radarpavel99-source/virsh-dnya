@@ -249,12 +249,13 @@ meteors(t,c){FX.dust(t,c);for(let i=0;i<4;i++){const per=3.5+i,ph=((t+i*1.9)%per
 $("vlist").innerHTML=V.map((v,i)=>`<button data-i="${i}"><b>${v[1]}</b>${v[0]}</button>`).join("");
 $("anims").innerHTML=ANIM.map(a=>`<button data-a="${a[0]}">${a[1]}</button>`).join("");
 $("mus").innerHTML=MUS.map(m=>`<button data-m="${m[0]}">${m[1]}</button>`).join("");
-$("bgs").innerHTML=BG.map(b=>`<button data-b="${b[0]}">${b[1]}</button>`).join("");
+function bgsHTML(){return BG.map(b=>`<button data-b="${b[0]}">${b[1]}</button>`).join("")+'<button data-b="__web">🌐 Фото з інтернету</button>'}
+$("bgs").innerHTML=bgsHTML();
 const mark=()=>{document.querySelectorAll("[data-a]").forEach(b=>b.classList.toggle("on",b.dataset.a==anim));document.querySelectorAll("[data-b]").forEach(b=>b.classList.toggle("on",b.dataset.b==bg));document.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m==mus))};
 const pick=i=>{$("txt").value=V[i][0];$("ref").value=V[i][1];restart();window.refreshCap&&refreshCap()};
 $("vlist").onclick=e=>{const b=e.target.closest("button");if(b)pick(+b.dataset.i)};
 $("anims").onclick=e=>{const b=e.target.closest("button");if(b){anim=b.dataset.a;mark();restart()}};
-$("bgs").onclick=e=>{const b=e.target.closest("button");if(b){bg=b.dataset.b;set.bg=bg;saveSet();mark();restart()}};
+$("bgs").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.b=="__web")return openWeb();if(b){bg=b.dataset.b;set.bg=bg;saveSet();mark();restart()}};
 ["txt","ref","tag","handle","font","dur"].forEach(id=>$(id).addEventListener("input",restart));
 function restart(){t0=performance.now()}
 /* ---------- bible ---------- */
@@ -378,13 +379,13 @@ try{avaImg.src=localStorage.getItem("avatar")||AVA0}catch(e){avaImg.src=AVA0}
 const saveSet=()=>{try{localStorage.setItem("settings",JSON.stringify(set))}catch(e){}};
 const PHOTO=["photo","Моє фото",["#000000","#000000","#ffffff"],"dust"];
 function setPhoto(url,save,select=true){const im=new Image();im.onload=()=>{photo=im;if(!BG.find(b=>b[0]=="photo"))BG.push(PHOTO);
-$("bgs").innerHTML=BG.map(b=>`<button data-b="${b[0]}">${b[1]}</button>`).join("");if(select){bg="photo";set.bg="photo";saveSet()}
+$("bgs").innerHTML=bgsHTML();if(select){bg="photo";set.bg="photo";saveSet()}
 if(save){try{localStorage.setItem("photo",url)}catch(e){}}mark();drawBgs();restart()};im.src=url}
 function drawBgs(){$("sBgs").innerHTML=BG.map(b=>`<button data-b="${b[0]}" class="${b[0]==bg?"on":""}" style="background:${b[0]=="photo"?"#000 url("+photo.src+") center/cover":`linear-gradient(160deg,${b[2][0]},${b[2][1]})`}">${b[1]}</button>`).join("");$("photoDel").hidden=!photo;$("dimBox").hidden=!photo}
 $("sBgs").onclick=e=>{const b=e.target.closest("button");if(!b)return;bg=b.dataset.b;set.bg=bg;saveSet();mark();drawBgs();restart()};
 $("photoBtn").onclick=()=>$("photoIn").click();
 $("photoIn").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1920/Math.max(im.width,im.height)),cv2=document.createElement("canvas");cv2.width=Math.round(im.width*k);cv2.height=Math.round(im.height*k);cv2.getContext("2d").drawImage(im,0,0,cv2.width,cv2.height);URL.revokeObjectURL(u);set.credit="";setPhoto(cv2.toDataURL("image/jpeg",.85),true)};im.src=u};
-$("photoDel").onclick=()=>{photo=null;try{localStorage.removeItem("photo")}catch(e){}const i=BG.findIndex(b=>b[0]=="photo");if(i>=0)BG.splice(i,1);$("bgs").innerHTML=BG.map(b=>`<button data-b="${b[0]}">${b[1]}</button>`).join("");bg="night";set.bg=bg;saveSet();mark();drawBgs();restart()};
+$("photoDel").onclick=()=>{photo=null;try{localStorage.removeItem("photo")}catch(e){}const i=BG.findIndex(b=>b[0]=="photo");if(i>=0)BG.splice(i,1);$("bgs").innerHTML=bgsHTML();bg="night";set.bg=bg;saveSet();mark();drawBgs();restart()};
 /* free photos from Wikimedia Commons (featured & quality pictures; CORS allowed) */
 const TOPICS=[["Небо","sky clouds"],["Захід сонця","sunset"],["Схід сонця","sunrise"],["Море","sea coast"],["Гори","mountains"],["Ліс","forest"],["Квіти","flowers"],["Поле","meadow field"],["Озеро","lake"],["Зорі","night sky stars milky way"],["Водоспад","waterfall"],["Зима","winter snow landscape"]];
 let webTopic=null,webOff=0;
@@ -428,6 +429,7 @@ $("tag").addEventListener("input",()=>{set.tag=$("tag").value;saveSet()});
 function openSet(){$("sTr").value=set.tr;$("sTag").value=set.tag;$("sHandle").value=set.handle;$("sAva").checked=set.ava;$("avaPrev").src=avaImg.src;$("dim").value=set.dim;drawBgs();
 const AB=window.AndroidBridge;if(AB&&AB.version){$("verTxt").textContent="Встановлена версія "+AB.version()+". Нові версії перевіряються під час кожного запуску.";$("updBtn").hidden=false}
 $("set").hidden=false}
+function openWeb(){openSet();$("webTopics").scrollIntoView({block:"start"});if(webTopic==null)$("webTopics").querySelector("button").click()}
 $("tSet").onclick=openSet;$("setX").onclick=()=>$("set").hidden=true;$("set").onclick=e=>{if(e.target.id=="set")$("set").hidden=true};
 $("updBtn").onclick=()=>window.AndroidBridge&&window.AndroidBridge.checkUpdates();
 addEventListener("keydown",e=>{if(e.key=="Escape"){$("set").hidden=true;$("par").hidden=true}});
