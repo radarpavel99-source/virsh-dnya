@@ -1,0 +1,8 @@
+build/
+.gradle/
+local.properties
+*.keystore
+*.jks
+*.apk
+android/app/src/main/assets/index.html
+android/app/src/main/assets/bible/

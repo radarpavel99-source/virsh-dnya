@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' }
+
+// CI passes VERSION_CODE; local builds fall back to 3.
+def vcode = (System.getenv('VERSION_CODE') ?: '3') as int
+
+android {
+    namespace 'ua.virsh.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'ua.virsh.app'
+        minSdk 29
+        targetSdk 35
+        versionCode vcode
+        versionName "1.${vcode - 1}"
+    }
+    signingConfigs {
+        release {
+            def ks = System.getenv('KEYSTORE_FILE')
+            storeFile ks ? file(ks) : file("${System.getProperty('user.home')}/.android/debug.keystore")
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    lint { checkReleaseBuilds false; abortOnError false }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.core:core:1.13.1'
+}

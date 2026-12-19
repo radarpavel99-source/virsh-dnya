@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Біблійні вірші для TikTok</title>
+<meta name="claude:search" content="Студія для створення вертикальних відео 9:16 з біблійними віршами та анімацією тексту. Оберіть вірш або введіть свій, виберіть фон, стиль анімації і фонову музику. Є вбудована Біблія чотирма мовами (українська, російська, англійська, польська) з пошуком, перегляньте і запишіть відео для TikTok, Reels чи Shorts. Темний екран з сяючим текстом і частинками світла.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0b14;--ink:#f4efe6;--mut:#a59fb3;--acc:#f2c14e;--card:#1a1626}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+header{padding:20px 16px 6px;max-width:1100px;margin:auto}
+h1{font:600 clamp(32px,6vw,48px)/1.05 "Cormorant Garamond",serif;margin:0}
+header p{color:var(--mut);margin:6px 0 0}
+main{max-width:1100px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:sticky;top:12px;display:flex;flex-direction:column;align-items:center;gap:12px}
+canvas{width:min(100%,360px);aspect-ratio:9/16;border-radius:18px;box-shadow:0 20px 60px #000a;background:#000}
+.panel{display:flex;flex-direction:column;gap:16px}
+label{font-weight:600;font-size:14px;color:var(--mut);display:block;margin-bottom:6px}
+textarea,input,select{width:100%;font:16px Manrope,sans-serif;background:var(--card);color:var(--ink);border:1px solid #2e2840;border-radius:12px;padding:12px}
+textarea{min-height:110px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px Manrope,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #2e2840;background:var(--card);color:var(--ink);cursor:pointer}
+button.on{border-color:var(--acc);color:var(--acc)}
+button.main{background:var(--acc);color:#1a1300;border:0}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+.vlist{display:grid;gap:8px;max-height:260px;overflow:auto;padding-right:4px}
+.vlist button{text-align:left;padding:10px 12px;height:auto;font-weight:400;line-height:1.35}
+.vlist b{color:var(--acc);font-size:13px;display:block}
+#status{color:var(--mut);font-size:14px;min-height:1.4em;text-align:center}
+video{width:min(100%,360px);border-radius:14px;display:none}
+.note{font-size:13px;color:var(--mut)}
+nav{display:flex;gap:8px;max-width:1100px;margin:10px auto 0;padding:0 16px}
+nav button{flex:1;max-width:200px}
+.bib{max-width:760px;margin:auto;padding:16px 16px 120px}
+.bar{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) minmax(0,.7fr);gap:8px}
+.nav2{display:flex;gap:8px;margin-top:8px}.nav2 input{flex:1}.nav2 button{flex:none}
+#verses{margin-top:18px;font:21px/1.6 "Cormorant Garamond",Georgia,serif}
+#verses h2{font:600 30px/1.1 "Cormorant Garamond",serif;margin:0 0 12px}
+#verses p{margin:0;padding:6px 10px;border-radius:10px;cursor:pointer}
+#verses p.sel{background:#f2c14e2b;box-shadow:inset 3px 0 0 var(--acc)}
+#verses sup{font:700 12px Manrope,sans-serif;color:var(--acc);margin-right:6px}
+#verses .hit{font:15px/1.45 Manrope,sans-serif;padding:10px 12px;border-bottom:1px solid #2e2840}
+#verses .hit b{color:var(--acc);display:block;font-size:13px}
+.chs{display:flex;justify-content:space-between;gap:8px;margin-top:20px}
+.pickbar{position:fixed;left:0;right:0;bottom:0;background:#1a1626f2;border-top:1px solid #2e2840;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center}
+.pickbar span{flex:1;max-width:420px;font-size:14px;color:var(--mut)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>Вірш дня — студія відео</h1>
+<p>Біблія чотирма мовами, анімація і музика — вертикальне відео 9:16 для TikTok.</p>
+</header>
+<nav><button id="tStudio" class="on">Студія</button><button id="tBible">Біблія</button></nav>
+<main id="studio">
+<section class="stage">
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div class="row" style="width:min(100%,360px)">
+<button id="play">▶ Повтор</button>
+<button id="rec" class="main">● Записати відео</button>
+</div>
+<div id="status"></div>
+<video id="out" controls playsinline></video>
+<button id="save" class="main" style="display:none">Зберегти файл</button>
+</section>
+
+<section class="panel">
+<div>
+<label>Готові вірші (Огієнко)</label>
+<div class="vlist" id="vlist"></div>
+</div>
+<div>
+<label for="txt">Текст вірша</label>
+<textarea id="txt"></textarea>
+</div>
+<div class="row">
+<div><label for="ref">Посилання</label><input id="ref"></div>
+<div><label for="tag">Підпис / нік</label><input id="tag" value="@vira.shchodnia"></div>
+</div>
+<div>
+<label>Анімація</label>
+<div class="chips" id="anims"></div>
+</div>
+<div>
+<label>Фон</label>
+<div class="chips" id="bgs"></div>
+</div>
+<div class="row">
+<div><label for="dur">Тривалість, с</label>
+<select id="dur"><option>8</option><option selected>12</option><option>15</option><option>20</option><option>30</option></select></div>
+<div><label for="font">Шрифт</label>
+<select id="font"><option value="serif">Класичний</option><option value="sans">Сучасний</option></select></div>
+</div>
+<div>
+<label>Фонова музика</label>
+<div class="chips" id="mus"></div>
+<input type="file" id="own" accept="audio/*" style="display:none">
+<div class="row" style="margin-top:10px">
+<div><label for="vol">Гучність</label><input type="range" id="vol" min="0" max="100" value="70" style="padding:0;min-height:44px;accent-color:var(--acc)"></div>
+<div style="display:flex;align-items:end"><button id="hear" style="width:100%">♪ Послухати</button></div>
+</div>
+<p class="note" id="musnote">Мелодії створюються прямо в застосунку, тож їх можна вільно використовувати в TikTok.</p>
+</div>
+<p class="note">Відео записується в реальному часі, тож зачекайте до кінця.</p>
+</section>
+</main>
+<section id="bible" class="bib" hidden>
+<div class="bar">
+<select id="tr" aria-label="Переклад"><option value="uk">Українська · Огієнко</option><option value="ru">Русский · Синодальный</option><option value="en">English · King James</option><option value="pl">Polski · Biblia Gdańska</option></select>
+<select id="book" aria-label="Книга"></select>
+<select id="chap" aria-label="Розділ"></select>
+</div>
+<form class="nav2" id="sf"><input id="q" type="search" placeholder="Пошук у цьому перекладі…" aria-label="Пошук"><button>Знайти</button></form>
+<div id="verses"><p class="note">Завантажую Біблію…</p></div>
+</section>
+<div class="pickbar" id="pickbar" hidden><span id="pickinfo"></span><button id="unpick">✕</button><button id="mk" class="main">Створити відео</button></div>
+
+<script>
+{
+const V=[
+["Бо так полюбив Бог світ, що дав Сина Свого Однородженого, щоб кожен, хто вірує в Нього, не згинув, але мав життя вічне.","Івана 3:16"],
+["Господь мій Пастир, тому в недостатку не буду.","Псалом 23:1"],
+["Усе можу в Тім, Хто мене підкріпляє, — в Ісусі Христі.","Филип'ян 4:13"],
+["Не бійся, бо Я із тобою, не лякайся, бо Я Бог твій!","Ісаї 41:10"],
+["Прийдіть до Мене, усі струджені та обтяжені, і Я вас заспокою!","Матвія 11:28"],
+["Надійся на Господа всім своїм серцем, а на розум свій не спирайся!","Приповісті 3:5"],
+["Я — дорога, і правда, і життя.","Івана 14:6"],
+["Любов довготерпить, любов милосердствує, любов не заздрить.","1 Коринтян 13:4"],
+["Бог — то любов, і хто перебуває в любові, той перебуває в Бозі, і Бог у ньому перебуває.","1 Івана 4:16"],
+["Слово Твоє — то світильник для ноги моєї, то світло для стежки моєї!","Псалом 119:105"],
+["Шукайте ж найперш Царства Божого й правди Його, а все це вам додасться.","Матвія 6:33"],
+["Будь сильний та відважний! Не лякайся й не страхайся, бо з тобою Господь, Бог твій.","Ісуса Навина 1:9"]
+];
+const ANIM=[["words","Слово за словом"],["type","Друкарська машинка"],["glow","Сяйво"],["rise","Рядки знизу"]];
+const BG=[["night","Нічне небо",["#0b0a1f","#2a1b4d","#f2c14e"]],["dawn","Світанок",["#2b1055","#d16ba5","#ffd27f"]],["sea","Море",["#021b2e","#0e6b8a","#bff3ff"]],["gold","Золото",["#1a0f00","#6b4300","#ffe08a"]],["forest","Ліс",["#06140d","#1d4a34","#d8ffb0"]]];
+const MUS=[["calm","Спокій"],["hope","Надія"],["prayer","Молитва"],["own","Своя пісня"],["none","Без музики"]];
+const $=i=>document.getElementById(i),cv=$("cv"),x=cv.getContext("2d"),W=1080,H=1920;
+let anim="words",bg="night",mus="calm",ownBuf=null,t0=performance.now(),parts=[];
+for(let i=0;i<70;i++)parts.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,s:.2+Math.random()*.6,p:Math.random()*6});
+$("vlist").innerHTML=V.map((v,i)=>`<button data-i="${i}"><b>${v[1]}</b>${v[0]}</button>`).join("");
+$("anims").innerHTML=ANIM.map(a=>`<button data-a="${a[0]}">${a[1]}</button>`).join("");
+$("mus").innerHTML=MUS.map(m=>`<button data-m="${m[0]}">${m[1]}</button>`).join("");
+$("bgs").innerHTML=BG.map(b=>`<button data-b="${b[0]}">${b[1]}</button>`).join("");
+const mark=()=>{document.querySelectorAll("[data-a]").forEach(b=>b.classList.toggle("on",b.dataset.a==anim));document.querySelectorAll("[data-b]").forEach(b=>b.classList.toggle("on",b.dataset.b==bg));document.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m==mus))};
+const pick=i=>{$("txt").value=V[i][0];$("ref").value=V[i][1];restart()};
+$("vlist").onclick=e=>{const b=e.target.closest("button");if(b)pick(+b.dataset.i)};
+$("anims").onclick=e=>{const b=e.target.closest("button");if(b){anim=b.dataset.a;mark();restart()}};
+$("bgs").onclick=e=>{const b=e.target.closest("button");if(b){bg=b.dataset.b;mark();restart()}};
+["txt","ref","tag","font","dur"].forEach(id=>$(id).addEventListener("input",restart));
+function restart(){t0=performance.now()}
+/* ---------- bible ---------- */
+const BN={
+uk:"Буття|Вихід|Левит|Числа|Повторення Закону|Ісус Навин|Суддів|Рут|1 Самуїлова|2 Самуїлова|1 Царів|2 Царів|1 Хронік|2 Хронік|Ездри|Неемії|Естер|Йова|Псалом|Приповісті|Екклезіяста|Пісня над піснями|Ісаї|Єремії|Плач Єремії|Єзекіїля|Даниїла|Осії|Йоіла|Амоса|Овдія|Йони|Михея|Наума|Авакума|Софонії|Огія|Захарія|Малахії|Матвія|Марка|Луки|Івана|Дії|Римлян|1 Коринтян|2 Коринтян|Галатів|Ефесян|Филип'ян|Колоссян|1 Солунян|2 Солунян|1 Тимофія|2 Тимофія|Тита|Филимона|Євреїв|Якова|1 Петра|2 Петра|1 Івана|2 Івана|3 Івана|Юди|Об'явлення",
+ru:"Бытие|Исход|Левит|Числа|Второзаконие|Иисус Навин|Судьи|Руфь|1 Царств|2 Царств|3 Царств|4 Царств|1 Паралипоменон|2 Паралипоменон|Ездра|Неемия|Есфирь|Иов|Псалом|Притчи|Екклесиаст|Песнь песней|Исаия|Иеремия|Плач Иеремии|Иезекииль|Даниил|Осия|Иоиль|Амос|Авдий|Иона|Михей|Наум|Аввакум|Софония|Аггей|Захария|Малахия|От Матфея|От Марка|От Луки|От Иоанна|Деяния|Римлянам|1 Коринфянам|2 Коринфянам|Галатам|Ефесянам|Филиппийцам|Колоссянам|1 Фессалоникийцам|2 Фессалоникийцам|1 Тимофею|2 Тимофею|Титу|Филимону|Евреям|Иакова|1 Петра|2 Петра|1 Иоанна|2 Иоанна|3 Иоанна|Иуды|Откровение",
+en:"Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|1 Samuel|2 Samuel|1 Kings|2 Kings|1 Chronicles|2 Chronicles|Ezra|Nehemiah|Esther|Job|Psalm|Proverbs|Ecclesiastes|Song of Solomon|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Matthew|Mark|Luke|John|Acts|Romans|1 Corinthians|2 Corinthians|Galatians|Ephesians|Philippians|Colossians|1 Thessalonians|2 Thessalonians|1 Timothy|2 Timothy|Titus|Philemon|Hebrews|James|1 Peter|2 Peter|1 John|2 John|3 John|Jude|Revelation",
+pl:"Rodzaju|Wyjścia|Kapłańska|Liczb|Powtórzonego Prawa|Jozuego|Sędziów|Rut|1 Samuela|2 Samuela|1 Królewska|2 Królewska|1 Kronik|2 Kronik|Ezdrasza|Nehemiasza|Estery|Hioba|Psalm|Przypowieści|Kaznodziei|Pieśń nad pieśniami|Izajasza|Jeremiasza|Treny|Ezechiela|Daniela|Ozeasza|Joela|Amosa|Abdiasza|Jonasza|Micheasza|Nahuma|Habakuka|Sofoniasza|Aggeusza|Zachariasza|Malachiasza|Mateusza|Marka|Łukasza|Jana|Dzieje Apostolskie|Rzymian|1 Koryntian|2 Koryntian|Galacjan|Efezjan|Filipian|Kolosan|1 Tesaloniczan|2 Tesaloniczan|1 Tymoteusza|2 Tymoteusza|Tytusa|Filemona|Hebrajczyków|Jakuba|1 Piotra|2 Piotra|1 Jana|2 Jana|3 Jana|Judy|Objawienie"};
+for(const k in BN)BN[k]=BN[k].split("|");
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const BIB={};let pos={tr:"uk",b:42,c:2},sel=new Set(),searchMode=false;
+try{Object.assign(pos,JSON.parse(localStorage.getItem("bpos")||"{}"))}catch(e){}
+async function loadTr(code){if(BIB[code])return BIB[code];$("verses").innerHTML='<p class="note">Завантажую переклад…</p>';const r=await fetch("bible/"+code+".json");BIB[code]=await r.json();return BIB[code]}
+function fillBooks(){const n=BN[pos.tr];$("book").innerHTML=n.map((b,i)=>`<option value="${i}">${esc(b)}</option>`).join("");$("book").value=pos.b}
+function fillChaps(){const B=BIB[pos.tr][pos.b];$("chap").innerHTML=B.map((_,i)=>`<option value="${i}">${i+1}</option>`).join("");if(pos.c>=B.length)pos.c=0;$("chap").value=pos.c}
+function refOf(){const v=[...sel].sort((a,b)=>a-b);if(!v.length)return"";let parts=[],st=v[0],pr=v[0];for(const x of v.slice(1).concat([null])){if(x===pr+1){pr=x;continue}parts.push(st==pr?`${st+1}`:`${st+1}–${pr+1}`);st=pr=x}return`${BN[pos.tr][pos.b]} ${pos.c+1}:${parts.join(",")}`}
+function upd(){const n=sel.size;$("pickbar").hidden=!n;$("pickinfo").textContent=n?refOf()+(n>1?` · ${n} вірші`:""):"";document.querySelectorAll("#verses p[data-v]").forEach(p=>p.classList.toggle("sel",sel.has(+p.dataset.v)))}
+async function showChap(scrollTo){searchMode=false;const d=await loadTr(pos.tr);fillBooks();fillChaps();const ch=d[pos.b][pos.c];
+$("verses").innerHTML=`<h2>${esc(BN[pos.tr][pos.b])} ${pos.c+1}</h2>`+ch.map((t,i)=>t?`<p data-v="${i}"><sup>${i+1}</sup>${esc(t)}</p>`:"").join("")+`<div class="chs"><button id="pv">‹ Назад</button><button id="nx">Далі ›</button></div>`;
+upd();try{localStorage.setItem("bpos",JSON.stringify(pos))}catch(e){}
+if(scrollTo!=null){const el=document.querySelector(`#verses p[data-v="${scrollTo}"]`);el&&el.scrollIntoView({block:"center"})}else scrollTo===undefined&&$("bible").scrollIntoView()}
+function step(k){const d=BIB[pos.tr];let b=pos.b,c=pos.c+k;if(c<0){b--;if(b<0)return;c=d[b].length-1}else if(c>=d[b].length){b++;if(b>=d.length)return;c=0}pos.b=b;pos.c=c;sel.clear();showChap()}
+$("verses").onclick=e=>{if(e.target.id=="pv")return step(-1);if(e.target.id=="nx")return step(1);
+const h=e.target.closest(".hit");if(h){pos.b=+h.dataset.b;pos.c=+h.dataset.c;sel=new Set([+h.dataset.v]);showChap(+h.dataset.v);return}
+const p=e.target.closest("p[data-v]");if(!p)return;const v=+p.dataset.v;sel.has(v)?sel.delete(v):sel.add(v);upd()};
+$("tr").onchange=()=>{pos.tr=$("tr").value;sel.clear();showChap()};
+$("book").onchange=()=>{pos.b=+$("book").value;pos.c=0;sel.clear();showChap()};
+$("chap").onchange=()=>{pos.c=+$("chap").value;sel.clear();showChap()};
+$("sf").onsubmit=async e=>{e.preventDefault();const q=$("q").value.trim().toLowerCase();if(q.length<2)return showChap();const d=await loadTr(pos.tr),res=[];
+for(let b=0;b<d.length&&res.length<200;b++)for(let c=0;c<d[b].length&&res.length<200;c++)d[b][c].forEach((t,v)=>{if(res.length<200&&t.toLowerCase().includes(q))res.push([b,c,v,t])});
+searchMode=true;sel.clear();upd();
+$("verses").innerHTML=`<h2>Знайдено: ${res.length}${res.length==200?"+":""}</h2>`+res.map(([b,c,v,t])=>`<div class="hit" data-b="${b}" data-c="${c}" data-v="${v}"><b>${esc(BN[pos.tr][b])} ${c+1}:${v+1}</b>${esc(t)}</div>`).join("")};
+$("unpick").onclick=()=>{sel.clear();upd()};
+$("mk").onclick=()=>{const ch=BIB[pos.tr][pos.b][pos.c];$("txt").value=[...sel].sort((a,b)=>a-b).map(v=>ch[v]).join(" ");$("ref").value=refOf();sel.clear();upd();tab("studio");restart();scrollTo(0,0)};
+function tab(t){$("studio").hidden=t!="studio";$("bible").hidden=t!="bible";$("tStudio").classList.toggle("on",t=="studio");$("tBible").classList.toggle("on",t=="bible");if(t!="bible")$("pickbar").hidden=true;else{upd();if(!searchMode&&!$("verses").querySelector("h2"))$("tr").value=pos.tr,showChap(null)}}
+$("tStudio").onclick=()=>tab("studio");$("tBible").onclick=()=>tab("bible");
+
+$("play").onclick=()=>{restart();playMusic(+$("dur").value)};
+
+/* ---------- music ---------- */
+let ac=null,dest=null,master=null,stopMusic=()=>{};
+function audio(){if(ac)return ac;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();dest=ac.createMediaStreamDestination();
+const comp=ac.createDynamicsCompressor();comp.connect(ac.destination);comp.connect(dest);master=comp;return ac}
+const hz=m=>440*2**((m-69)/12);
+function reverb(c,out){const len=c.sampleRate*3.2,b=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**2.6}
+const cv=c.createConvolver();cv.buffer=b;const w=c.createGain();w.gain.value=.55;cv.connect(w);w.connect(out);return cv}
+function pad(c,o,m,t,len,lv){const f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=950;const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lv,t+1.6);g.gain.setValueAtTime(lv,t+len-1.2);g.gain.linearRampToValueAtTime(0,t+len+.6);f.connect(g);g.connect(o);
+for(const d of[-7,7]){const s=c.createOscillator();s.type="sawtooth";s.frequency.value=hz(m);s.detune.value=d;s.connect(f);s.start(t);s.stop(t+len+.7)}}
+function pluck(c,o,m,t,lv){const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lv,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+2.2);g.connect(o);
+[[1,"triangle",1],[2,"sine",.35],[3,"sine",.12]].forEach(([r,ty,a])=>{const s=c.createOscillator(),sg=c.createGain();s.type=ty;s.frequency.value=hz(m)*r;sg.gain.value=a;s.connect(sg);sg.connect(g);s.start(t);s.stop(t+2.3)})}
+function bell(c,o,m,t,lv){[[1,1,4],[2.76,.4,2.5],[5.4,.18,1.4]].forEach(([r,a,d])=>{const s=c.createOscillator(),g=c.createGain();s.type="sine";s.frequency.value=hz(m)*r;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lv*a,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(g);g.connect(o);s.start(t);s.stop(t+d+.1)})}
+function compose(c,o,kind,t0,D){
+if(kind=="calm"){const ch=[[48,55,64,71],[45,52,60,67],[41,48,57,64],[43,50,59,62]],bar=4;for(let i=0;i*bar<D;i++){const t=t0+i*bar;ch[i%4].forEach(m=>pad(c,o,m,t,bar+.4,.028));pluck(c,o,ch[i%4][3]+12,t+.5,.05);pluck(c,o,ch[i%4][2]+12,t+2.5,.04)}}
+if(kind=="hope"){const ch=[[43,55,59,62],[38,50,54,57],[40,52,55,59],[36,48,52,55]],bar=3.2,step=bar/8;for(let i=0;i*bar<D;i++){const t=t0+i*bar,c4=ch[i%4];pad(c,o,c4[0],t,bar,.03);pad(c,o,c4[0]+12,t,bar,.018);
+const arp=[c4[1],c4[2],c4[3],c4[2]+12,c4[3]+12,c4[2]+12,c4[3],c4[2]];arp.forEach((m,k)=>pluck(c,o,m+12,t+k*step,k%4?.045:.07))}}
+if(kind=="prayer"){const sc=[62,64,66,69,71,74,76];pad(c,o,38,t0,D,.035);pad(c,o,45,t0,D,.022);let t=t0+.6,k=3;while(t<t0+D-1.5){k=Math.max(0,Math.min(6,k+[-2,-1,1,2,0][Math.floor(Math.random()*5)]));bell(c,o,sc[k],t,.07);t+=[1.6,2.4,3.2][Math.floor(Math.random()*3)]}}}
+function playMusic(D){stopMusic();stopMusic=()=>{};if(mus=="none")return;const c=audio();if(!c)return;c.resume();
+if(mus=="own"&&!ownBuf){$("own").click();return}
+const t0=c.currentTime+.05,g=c.createGain(),v=$("vol").value/100;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+1);g.gain.setValueAtTime(v,t0+D-1.6);g.gain.linearRampToValueAtTime(0,t0+D);g.connect(master);
+let src=null;if(mus=="own"){src=c.createBufferSource();src.buffer=ownBuf;src.connect(g);src.start(t0);src.stop(t0+D+.1)}
+else{const dry=c.createGain();dry.connect(g);const rv=reverb(c,g);dry.connect(rv);compose(c,dry,mus,t0,D)}
+stopMusic=()=>{try{g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(0,c.currentTime,.08);src&&src.stop(c.currentTime+.4);setTimeout(()=>g.disconnect(),600)}catch(e){}}}
+$("mus").onclick=e=>{const b=e.target.closest("button");if(!b)return;mus=b.dataset.m;mark();if(mus=="own"&&!ownBuf)$("own").click();else playMusic(Math.min(8,+$("dur").value))};
+$("hear").onclick=()=>{restart();playMusic(+$("dur").value)};
+$("own").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("musnote").textContent="Завантажую пісню…";try{const c=audio();ownBuf=await c.decodeAudioData(await f.arrayBuffer());mus="own";mark();$("musnote").textContent="Своя пісня: "+f.name+". Пам'ятайте: TikTok може заглушити чужу пісню через авторські права.";playMusic(Math.min(8,+$("dur").value))}catch(err){$("musnote").textContent="Не вдалося відкрити цей файл. Спробуйте MP3."}};
+
+function wrap(text,maxW){const w=text.split(/\s+/).filter(Boolean),L=[];let line=[];for(const s of w){const tryL=[...line,s].join(" ");if(x.measureText(tryL).width>maxW&&line.length){L.push(line);line=[s]}else line.push(s)}if(line.length)L.push(line);return L}
+const ease=v=>1-(1-Math.min(1,Math.max(0,v)))**3;
+
+function draw(now){
+const t=(now-t0)/1000,D=+$("dur").value,c=BG.find(b=>b[0]==bg)[2],serif=$("font").value=="serif";
+const g=x.createLinearGradient(0,0,W*.3,H);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
+const rg=x.createRadialGradient(W/2,H*.42,0,W/2,H*.42,W*.9);rg.addColorStop(0,c[2]+"33");rg.addColorStop(1,"transparent");x.fillStyle=rg;x.fillRect(0,0,W,H);
+for(const p of parts){const y=(p.y-t*p.s*40+H*10)%H;x.globalAlpha=.25+.35*Math.sin(t*1.5+p.p)**2;x.fillStyle=c[2];x.beginPath();x.arc(p.x,y,p.r,0,7);x.fill()}
+x.globalAlpha=1;
+const fade=Math.min(1,(D-t)/.8,t/.4);const out=Math.max(0,Math.min(1,fade));
+const txt=$("txt").value.trim(),len=txt.length;
+const fs=len>520?40:len>380?46:len>260?54:len>160?62:len>100?72:len>60?84:96;
+x.font=`${serif?"600":"700"} ${fs}px ${serif?'"Cormorant Garamond",serif':"Manrope,sans-serif"}`;
+x.textAlign="center";x.textBaseline="middle";
+const L=wrap("«"+txt+"»",W-180),lh=fs*1.25,top=H*.44-(L.length-1)*lh/2;
+const total=L.reduce((a,l)=>a+l.length,0),span=Math.max(2,D*.55);
+let k=0;
+L.forEach((line,li)=>{
+const y=top+li*lh,full=line.join(" ");
+if(anim=="type"){const chars=total?Math.floor(ease((t-.5)/span)*txt.length*1.05):0;let before=L.slice(0,li).reduce((a,l)=>a+l.join(" ").length+1,0);const show=full.slice(0,Math.max(0,chars-before));x.globalAlpha=out;x.fillStyle="#fff";x.shadowColor=c[2];x.shadowBlur=18;x.fillText(show,W/2,y);x.shadowBlur=0;return}
+if(anim=="rise"){const a=ease((t-.5-li*span/L.length)/.9);x.globalAlpha=a*out;x.fillStyle="#fff";x.shadowColor=c[2];x.shadowBlur=14;x.fillText(full,W/2,y+(1-a)*70);x.shadowBlur=0;return}
+const lw=x.measureText(full).width;let cx=W/2-lw/2;
+for(const w of line){const ww=x.measureText(w).width,sp=x.measureText(" ").width;
+const a=anim=="glow"?ease((t-.4)/2):ease((t-.5-k/total*span)/.6);
+x.globalAlpha=a*out;x.fillStyle="#fff";
+x.shadowColor=c[2];x.shadowBlur=anim=="glow"?20+20*Math.sin(t*2)**2:16;
+x.fillText(w,cx+ww/2,y+(anim=="words"?(1-a)*30:0));x.shadowBlur=0;cx+=ww+sp;k++}
+});
+const ra=ease((t-.6-span)/.8)*out,ry=top+L.length*lh+40;
+x.globalAlpha=ra;x.strokeStyle=c[2];x.lineWidth=3;x.beginPath();x.moveTo(W/2-ra*90,ry);x.lineTo(W/2+ra*90,ry);x.stroke();
+x.fillStyle=c[2];x.font=`600 52px Manrope,sans-serif`;x.fillText($("ref").value,W/2,ry+70);
+x.globalAlpha=.7*out;x.fillStyle="#fff";x.font="500 38px Manrope,sans-serif";x.fillText($("tag").value,W/2,H-260);
+x.globalAlpha=1;
+}
+function loop(now){if(!recording&&(now-t0)/1000>+$("dur").value+1.2)t0=now;draw(now);requestAnimationFrame(loop)}
+let recording=false,blob=null,ext="webm";
+$("rec").onclick=()=>{
+if(recording||!window.MediaRecorder||!cv.captureStream){$("status").textContent=recording?"Вже записую…":"Браузер не підтримує запис. Спробуйте Chrome.";return}
+const withA=mus!="none"&&!(mus=="own"&&!ownBuf)&&audio();
+const types=withA?["video/mp4;codecs=avc1,mp4a.40.2","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]:["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"];const mt=types.find(m=>MediaRecorder.isTypeSupported(m))||"";
+const stream=cv.captureStream(30);if(withA)dest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
+ext=mt.includes("mp4")?"mp4":"webm";
+const rec=new MediaRecorder(stream,{mimeType:mt,videoBitsPerSecond:8e6,audioBitsPerSecond:160000}),ch=[];
+rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
+rec.onstop=()=>{recording=false;blob=new Blob(ch,{type:mt||"video/webm"});const v=$("out");v.src=URL.createObjectURL(blob);v.style.display="block";$("status").textContent="Готово! Збережіть файл і завантажте в TikTok.";$("rec").textContent="● Записати відео";dl&&( $("save").style.display="block")};
+recording=true;restart();if(withA)playMusic(+$("dur").value);rec.start();$("rec").textContent="Запис…";
+const D=+$("dur").value;const iv=setInterval(()=>{const left=Math.ceil(D-(performance.now()-t0)/1000);$("status").textContent=`Записую… ${Math.max(0,left)} с`},250);
+setTimeout(()=>{clearInterval(iv);rec.stop()},D*1000+300);
+};
+let dl=null;
+window.claude?.use?.("downloads").then(d=>dl=d).catch(()=>{});
+$("save").onclick=async()=>{if(!blob||!dl)return;try{await dl.save({filename:`virsh.${ext}`,data:blob});$("status").textContent="Збережено."}catch(e){$("status").textContent="Не вдалося зберегти: "+(e.message||e)}};
+pick(0);mark();
+document.fonts?.ready.then(restart);
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
