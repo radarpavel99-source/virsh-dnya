@@ -184,7 +184,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 <div class="chips" id="anims"></div>
 <div class="row">
 <div><label for="dur">Тривалість, с</label>
-<select id="dur"><option>8</option><option selected>12</option><option>15</option><option>20</option><option>30</option></select></div>
+<select id="dur"><option>8</option><option selected>12</option><option>15</option><option>20</option><option>30</option><option>45</option><option>60</option></select></div>
 <div><label for="font">Шрифт</label>
 <select id="font"><option value="serif">Класичний</option><option value="sans">Сучасний</option><option value="hand">Рукописний</option><option value="slav">Старослов'янський</option><option value="bold">Жирний сучасний</option></select></div>
 </div>
@@ -193,6 +193,9 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 <h2><svg class="i"><use href="#i-image"/></svg>Фон</h2>
 <div class="chips" id="bgs"></div>
 <input type="file" id="vidIn" accept="video/*" style="display:none">
+<div id="vidBox" hidden style="padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--field)">
+<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;font-weight:400;margin:0"><input type="checkbox" id="vidSnd" checked> Звук і голос з мого відео + субтитри</label>
+<p class="note" id="vidNote" style="margin-top:8px">Впишіть у «Текст вірша» те, що ви говорите у відео, — субтитри підсвічуватимуться в такт вашому голосу.</p></div>
 <div id="webSlot" hidden><p class="note" style="margin:0 0 8px">Фото з Вікісховища (Wikimedia Commons) — виберіть тему і торкніться фото.</p></div>
 </div>
 <div class="card">
@@ -358,7 +361,24 @@ const mark=()=>{document.querySelectorAll("[data-a]").forEach(b=>b.classList.tog
 const pick=i=>{$("txt").value=V[i][0];$("ref").value=V[i][1];restart();window.refreshCap&&refreshCap()};
 $("vlist").onclick=e=>{const b=e.target.closest("button");if(b)pick(+b.dataset.i)};
 const VID=["video","Моє відео",["#000000","#000000","#ffffff"],"dust"];
-$("vidIn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const v=document.createElement("video");v.muted=true;v.loop=true;v.playsInline=true;v.src=URL.createObjectURL(f);
+/* own video with its own sound: the soundtrack becomes the voice-over and the speech in it times the subtitles */
+let vidSpeech=null;
+function speechMap(buf){const d=buf.getChannelData(0),sr=buf.sampleRate,step=Math.round(sr*.02),n=Math.floor(d.length/step),e=new Float32Array(n);
+for(let i=0;i<n;i++){let s=0;for(let j=i*step;j<(i+1)*step;j+=4)s+=d[j]*d[j];e[i]=Math.sqrt(s/(step/4))}
+const sorted=[...e].sort((a,b)=>a-b),floor=sorted[Math.floor(n*.2)]||0,peak=sorted[Math.floor(n*.95)]||1,th=floor+(peak-floor)*.18;
+const on=new Uint8Array(n);for(let i=0;i<n;i++)on[i]=e[i]>th?1:0;
+/* close short gaps between syllables, drop clicks */
+for(let i=0;i<n;i++)if(!on[i]){let k=i;while(k<n&&!on[k])k++;if(k-i<12&&i>0&&k<n)for(let j=i;j<k;j++)on[j]=1;i=k}
+const cum=new Float32Array(n+1);for(let i=0;i<n;i++)cum[i+1]=cum[i]+on[i];return{cum,dt:.02,total:cum[n]}}
+function speechAt(frac){const m=vidSpeech,target=frac*m.total;let lo=0,hi=m.cum.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(m.cum[mid]<target)lo=mid+1;else hi=mid}return lo*m.dt}
+async function vidAudio(f){$("vidBox").hidden=false;$("vidNote").textContent="Слухаю звук відео…";
+try{voiceBuf=await audio().decodeAudioData(await f.arrayBuffer());voiceTts=false;vidSpeech=speechMap(voiceBuf);vUI();anim="karaoke";mark();
+const need=Math.ceil(voiceBuf.duration+.5),o=[...$("dur").options].map(x=>+x.value).find(x=>x>=need)||60;$("dur").value=o;
+$("vidNote").textContent=vidSpeech.total>10?`Голос знайдено (${(vidSpeech.total*.02).toFixed(1)} с мовлення). Впишіть у «Текст вірша» те, що ви говорите, — субтитри підстроюються під ваш голос.`:"У відео майже не чути голосу — субтитри йтимуть рівномірно.";if(vidSpeech.total<=10)vidSpeech=null;restart()}
+catch(e){voiceBuf=null;vidSpeech=null;$("vidNote").textContent="Не вдалося прочитати звук цього відео. Відео буде без звуку."}}
+$("vidSnd").onchange=()=>{if($("vidSnd").checked&&vidFile)vidAudio(vidFile);else{voiceBuf=null;vidSpeech=null;vUI()}};
+let vidFile=null;
+$("vidIn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;vidFile=f;if($("vidSnd").checked)vidAudio(f);else $("vidBox").hidden=false;const v=document.createElement("video");v.muted=true;v.loop=true;v.playsInline=true;v.src=URL.createObjectURL(f);
 v.oncanplay=()=>{if(vidBg&&vidBg!==v){vidBg.pause();URL.revokeObjectURL(vidBg.src)}vidBg=v;if(!BG.find(b=>b[0]=="video"))BG.push(VID);$("bgs").innerHTML=bgsHTML();bg="video";mark();restart();v.oncanplay=null};v.play().catch(()=>{})};
 /* ready-made looks: animation + background + music + font in one tap */
 const TPL=[["Ранкова молитва","rise","dawn","hope","serif"],["Вечірня тиша","glow","night","calm","serif"],["Свято","words","gold","choir","slav"],["Субтитри","karaoke","heaven","strings","sans"],["Щоденник","type","lavender","piano","hand"],["Сучасний","words","sea","musicbox","bold"],["Троянди","karaoke","rose","harp","hand"],["Свіча","glow","candle","prayer","slav"]];
@@ -368,7 +388,7 @@ $("font").addEventListener("change",()=>{const f=FONTS[$("font").value];document
 $("anims").onclick=e=>{const b=e.target.closest("button");if(b){anim=b.dataset.a;mark();restart()}};
 $("bgs").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.b=="__web")return openWeb();if(b&&b.dataset.b=="__vid")return $("vidIn").click();if(b){bg=b.dataset.b;set.bg=bg;saveSet();mark();restart()}};
 ["txt","ref","tag","handle","font","dur"].forEach(id=>$(id).addEventListener("input",restart));
-function restart(){t0=performance.now()}
+function restart(){t0=performance.now();if(vidBg){try{vidBg.currentTime=0;vidBg.play().catch(()=>{})}catch(e){}}}
 /* ---------- bible ---------- */
 const BN={
 uk:"Буття|Вихід|Левит|Числа|Повторення Закону|Ісус Навин|Суддів|Рут|1 Самуїлова|2 Самуїлова|1 Царів|2 Царів|1 Хронік|2 Хронік|Ездри|Неемії|Естер|Йова|Псалом|Приповісті|Екклезіяста|Пісня над піснями|Ісаї|Єремії|Плач Єремії|Єзекіїля|Даниїла|Осії|Йоіла|Амоса|Овдія|Йони|Михея|Наума|Авакума|Софонії|Огія|Захарія|Малахії|Матвія|Марка|Луки|Івана|Дії|Римлян|1 Коринтян|2 Коринтян|Галатів|Ефесян|Филип'ян|Колоссян|1 Солунян|2 Солунян|1 Тимофія|2 Тимофія|Тита|Филимона|Євреїв|Якова|1 Петра|2 Петра|1 Івана|2 Івана|3 Івана|Юди|Об'явлення",
@@ -733,7 +753,7 @@ $("vNote").textContent=`Готово: вірш озвучено (${voiceBuf.dura
 catch(e){$("vNote").textContent="Не вдалося відкрити озвучку."}};
 $("vIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("vNote").textContent="Відкриваю запис…";try{voiceBuf=await audio().decodeAudioData(await f.arrayBuffer());voiceTts=false;const D=+$("dur").value;$("vNote").textContent=`Озвучка: ${f.name} (${voiceBuf.duration.toFixed(1)} с).`+(voiceBuf.duration>D+.5?` Запис довший за відео — збільште «Тривалість» до ${Math.ceil(voiceBuf.duration)} с або більше.`:"");vUI()}catch(err){$("vNote").textContent="Не вдалося відкрити цей файл. Спробуйте MP3 або M4A."}e.target.value=""};
 $("vPlay").onclick=()=>{restart();playMusic(+$("dur").value)};
-$("vDel").onclick=()=>{voiceBuf=null;voiceTts=false;stopMusic();$("vNote").textContent="Озвучку видалено.";vUI()};
+$("vDel").onclick=()=>{voiceBuf=null;voiceTts=false;vidSpeech=null;stopMusic();$("vNote").textContent="Озвучку видалено.";vUI()};
 $("mus").onclick=e=>{const b=e.target.closest("button");if(!b)return;mus=b.dataset.m;if(mus!="own"){set.mus=mus;saveSet()}mark();if(mus=="own"&&!ownBuf)$("own").click();else playMusic(Math.min(8,+$("dur").value))};
 $("hear").onclick=()=>{restart();playMusic(+$("dur").value)};
 $("own").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("musnote").textContent="Завантажую пісню…";try{const c=audio();ownBuf=await c.decodeAudioData(await f.arrayBuffer());mus="own";mark();$("musnote").textContent="Своя пісня: "+f.name+". Пам'ятайте: TikTok може заглушити чужу пісню через авторські права.";playMusic(Math.min(8,+$("dur").value))}catch(err){$("musnote").textContent="Не вдалося відкрити цей файл. Спробуйте MP3."}};
@@ -745,7 +765,10 @@ const ease=v=>1-(1-Math.min(1,Math.max(0,v)))**3;
 const FONTS={serif:["600",'"Cormorant Garamond",serif',1],sans:["700","Manrope,sans-serif",1],hand:["600","Caveat,cursive",1.18],slav:["400",'"Ruslan Display",serif',.92],bold:["700","Unbounded,sans-serif",.8]};
 /* karaoke timing: word k lights up as the voice reaches it (by characters), or evenly without a voice */
 let wordStarts=null;
-function kt(k,total){const D=+$("dur").value;if(voiceBuf){const txt=$("txt").value.trim(),ref=$("ref").value.trim(),share=voiceTts?txt.length/(txt.length+ref.length+2):1;
+function kt(k,total){const D=+$("dur").value;if(vidSpeech&&bg=="video"){const txt=$("txt").value.trim();
+if(!wordStarts||wordStarts.txt!==txt){const w=txt.split(/\s+/).filter(Boolean);let acc=0;wordStarts={txt,a:w.map(x=>{const r=acc;acc+=x.length+1;return r}),n:acc}}
+const a=wordStarts.a;return k<a.length?speechAt(a[k]/wordStarts.n):1e9}
+if(voiceBuf){const txt=$("txt").value.trim(),ref=$("ref").value.trim(),share=voiceTts?txt.length/(txt.length+ref.length+2):1;
 if(!wordStarts||wordStarts.txt!==txt){const w=txt.split(/\s+/).filter(Boolean);let acc=0;wordStarts={txt,a:w.map(x=>{const r=acc;acc+=x.length+1;return r}),n:acc}}
 const a=wordStarts.a;return .25+(k<a.length?a[k]/wordStarts.n:1)*voiceBuf.duration*share}
 return .4+k/Math.max(1,total)*Math.max(2,D*.62)}
@@ -763,7 +786,9 @@ const txt=$("txt").value.trim(),len=txt.length;
 const fs=Math.round((len>520?40:len>380?46:len>260?54:len>160?62:len>100?72:len>60?84:96)*FN[2]);
 x.font=`${FN[0]} ${fs}px ${FN[1]}`;
 x.textAlign="center";x.textBaseline="middle";
-const L=wrap("«"+txt+"»",W-180),lh=fs*1.25,top=H*.44-(L.length-1)*lh/2;
+const sub=bg=="video"&&vidBg&&anim=="karaoke";
+const L=wrap(sub?txt:"«"+txt+"»",W-180),lh=fs*1.25,top=(sub?H*.64:H*.44)-(L.length-1)*lh/2;
+if(sub&&L.length){x.save();x.globalAlpha=.55*out;x.fillStyle="#000";const bh=L.length*lh+50;x.beginPath();x.roundRect(50,top-lh/2-25,W-100,bh,36);x.fill();x.restore()}
 const total=L.reduce((a,l)=>a+l.length,0),span=Math.max(2,D*.55);
 let k=0;
 L.forEach((line,li)=>{
