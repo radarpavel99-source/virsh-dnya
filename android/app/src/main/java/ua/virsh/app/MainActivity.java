@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
         if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 11);
         VerseReceiver.schedule(this);
+        VerseWidget.updateAll(this);
         web = new WebView(this);
         setContentView(web);
         WebSettings s = web.getSettings();
@@ -289,6 +290,20 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void planSet(long start, String labels) {
             getSharedPreferences("votd", 0).edit().putLong("planStart", start).putString("plan", labels).apply();
+        }
+
+        @JavascriptInterface
+        public String saveText(String text, String filename) {
+            try {
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.Downloads.DISPLAY_NAME, filename);
+                cv.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+                cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                if (uri == null) return "не вдалося створити файл";
+                try (OutputStream os = getContentResolver().openOutputStream(uri)) { os.write(text.getBytes("UTF-8")); }
+                return "ok";
+            } catch (Exception e) { return String.valueOf(e.getMessage()); }
         }
 
         @JavascriptInterface

@@ -285,6 +285,10 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;font-weight:400"><input type="checkbox" id="votdOn"> Щодня показувати вірш у сповіщеннях</label>
 <div class="row" style="align-items:center;margin-top:8px"><label for="votdH" style="margin:0;flex:0 0 auto">Коли</label><select id="votdH"></select></div>
 <p class="note" style="margin-top:8px">Вірш з'являється в сповіщеннях і на екрані блокування. Торкніться його, щоб одразу зробити з ним відео.</p></div>
+<div><h3>Резервна копія</h3>
+<div class="row"><button id="bkOut"><svg class="i"><use href="#i-save"/></svg>Зберегти копію</button><button id="bkIn"><svg class="i"><use href="#i-folder"/></svg>Відновити</button></div>
+<input type="file" id="bkFile" accept=".json,application/json" style="display:none">
+<p class="note" id="bkNote" style="margin-top:8px">Налаштування, закладки, нотатки, план читання, аватарка і фото — в один файл у «Завантаження». На новому телефоні натисніть «Відновити» і виберіть цей файл.</p></div>
 <div><h3>Оновлення програми</h3>
 <p class="note" id="verTxt">Оновлення працюють у застосунку для Android.</p>
 <button id="updBtn" hidden>Перевірити оновлення</button></div>
@@ -648,6 +652,15 @@ $("votdH").innerHTML=Array.from({length:18},(_,i)=>`<option value="${i+5}">${Str
 const save=()=>A.votdSet($("votdOn").checked,+$("votdH").value);$("votdOn").onchange=save;$("votdH").onchange=save})();
 window.openVotd=()=>{const A=window.AndroidBridge;const v=A&&A.takeVotd?A.takeVotd():"";if(!v)return;const [t,r]=v.split("|");$("txt").value=t;$("ref").value=r;tab("studio");restart();capEdited=false;refreshCap();scrollTo(0,0)};
 setTimeout(()=>window.openVotd(),300);
+const BK=["settings","marks","hist","plan","read","tr2","capTitle","bpos","avatar","photo","lv"];
+$("bkOut").onclick=()=>{const o={app:"virsh-dnya",v:1,date:new Date().toISOString(),data:{}};for(const k of BK){const v=localStorage.getItem(k);if(v!=null)o.data[k]=v}
+const txt=JSON.stringify(o),name="virsh-dnya-backup-"+new Date().toLocaleDateString("uk-UA").replace(/\./g,"-")+".json",A=window.AndroidBridge;
+if(A&&A.saveText){const r=A.saveText(txt,name);$("bkNote").textContent=r=="ok"?`Копію збережено в «Завантаження»: ${name}`:"Не вдалося зберегти: "+r;return}
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=name;a.click();$("bkNote").textContent="Копію збережено."};
+$("bkIn").onclick=()=>$("bkFile").click();
+$("bkFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!="virsh-dnya")throw 0;
+for(const [k,v] of Object.entries(o.data||{}))if(BK.includes(k))localStorage.setItem(k,v);$("bkNote").textContent="Відновлено. Перезапускаю…";
+try{PLAN=JSON.parse(localStorage.getItem("plan")||"null");planSync()}catch(err){}setTimeout(()=>location.reload(),700)}catch(err){$("bkNote").textContent="Це не файл резервної копії «Вірш дня»."}};
 $("updBtn").onclick=()=>window.AndroidBridge&&window.AndroidBridge.checkUpdates();
 addEventListener("keydown",e=>{if(e.key=="Escape")for(const id of ["set","par","bm","plan","mark"])$(id).hidden=true});
 /* apply saved settings */

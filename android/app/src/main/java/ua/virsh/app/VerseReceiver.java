@@ -33,15 +33,60 @@ public class VerseReceiver extends BroadcastReceiver {
         am.setInexactRepeating(AlarmManager.RTC_WAKEUP, t.getTimeInMillis(), AlarmManager.INTERVAL_DAY, p);
     }
 
+    private static String asset(Context c, String name) throws Exception {
+        try (InputStream in = c.getAssets().open(name)) {
+            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[16384]; int r;
+            while ((r = in.read(b)) > 0) o.write(b, 0, r); return o.toString("UTF-8");
+        }
+    }
+
+    /** Orthodox Easter (Julian computus) as a Gregorian date */
+    static Calendar easter(int y) {
+        int a = y % 4, b = y % 7, cc = y % 19, d = (19 * cc + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7;
+        int month = (d + e + 114) / 31, day = (d + e + 114) % 31 + 1;
+        Calendar k = Calendar.getInstance(); k.clear(); k.set(y, month - 1, day); k.add(Calendar.DAY_OF_MONTH, 13); return k;
+    }
+
+    static String feast(Calendar t) {
+        int m = t.get(Calendar.MONTH) + 1, d = t.get(Calendar.DAY_OF_MONTH);
+        if (m == 12 && d == 25) return "christmas";
+        if (m == 1 && d == 1) return "newyear";
+        if (m == 1 && d == 6) return "epiphany";
+        if (m == 3 && d == 25) return "annunciation";
+        if (m == 8 && d == 6) return "transfiguration";
+        if (m == 12 && d == 6) return "stnicholas";
+        if (m == 5 && t.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY && d >= 8 && d <= 14) return "mother";
+        Calendar e = easter(t.get(Calendar.YEAR));
+        Calendar t0 = Calendar.getInstance(); t0.clear(); t0.set(t.get(Calendar.YEAR), t.get(Calendar.MONTH), d);
+        long diff = Math.round((t0.getTimeInMillis() - e.getTimeInMillis()) / 86400000.0);
+        if (diff == 0) return "easter";
+        if (diff == -7) return "palm";
+        if (diff == -2) return "goodfriday";
+        if (diff == 39) return "ascension";
+        if (diff == 49) return "pentecost";
+        return null;
+    }
+
+    /** today's verse: {text, reference, title} — a festive one on church holidays */
+    static String[] today(Context c) throws Exception {
+        Calendar now = Calendar.getInstance();
+        String f = feast(now);
+        if (f != null) {
+            JSONArray v = new org.json.JSONObject(asset(c, "bible/feasts.json")).getJSONArray(f);
+            return new String[]{v.getString(0), v.getString(1), v.getString(2)};
+        }
+        JSONArray a = new JSONArray(asset(c, "bible/votd.json"));
+        int day = now.get(Calendar.DAY_OF_YEAR) + now.get(Calendar.YEAR) * 7;
+        JSONArray v = a.getJSONArray(day % a.length());
+        return new String[]{v.getString(0), v.getString(1), "Вірш дня"};
+    }
+
     static void show(Context c) {
+        VerseWidget.updateAll(c);
         if (!enabled(c)) return;
         try {
-            InputStream in = c.getAssets().open("bible/votd.json");
-            byte[] b = new byte[in.available()]; int n = 0; while (n < b.length) { int r = in.read(b, n, b.length - n); if (r < 0) break; n += r; } in.close();
-            JSONArray a = new JSONArray(new String(b, "UTF-8"));
-            int day = Calendar.getInstance().get(Calendar.DAY_OF_YEAR) + Calendar.getInstance().get(Calendar.YEAR) * 7;
-            JSONArray v = a.getJSONArray(day % a.length());
-            String text = v.getString(0), ref = v.getString(1);
+            String[] v0 = today(c);
+            String text = v0[0], ref = v0[1];
             NotificationManager nm = c.getSystemService(NotificationManager.class);
             NotificationChannel ch = new NotificationChannel("votd", "Вірш дня", NotificationManager.IMPORTANCE_DEFAULT);
             ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC); ch.setSound(null, null);
@@ -49,7 +94,7 @@ public class VerseReceiver extends BroadcastReceiver {
             PendingIntent open = PendingIntent.getActivity(c, 6, new Intent(c, MainActivity.class).putExtra("votd", text + "|" + ref), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             nm.notify(8, new Notification.Builder(c, "votd")
                 .setSmallIcon(R.drawable.ic_note)
-                .setContentTitle("Вірш дня · " + ref)
+                .setContentTitle(v0[2] + " · " + ref)
                 .setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text + "\n— " + ref))
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
