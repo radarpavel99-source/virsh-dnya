@@ -30,10 +30,17 @@ nav button.on{background:linear-gradient(135deg,var(--acc2),var(--acc));color:va
 #tl .trk{position:relative;height:46px;border-bottom:1px dashed var(--line)}#tl .trk>b{position:sticky;left:4px;font:600 10px Manrope,sans-serif;color:var(--mut);opacity:.8;pointer-events:none;z-index:1}
 #tl .clip{position:absolute;top:5px;height:36px;border-radius:9px;overflow:hidden;display:flex;align-items:center;gap:4px;font:600 11px Manrope,sans-serif;color:#fff;cursor:grab;touch-action:none;border:2px solid transparent;box-sizing:border-box}
 #tl .clip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px 0 4px}#tl .clip img{height:100%;opacity:.8}
+.stk{display:flex;flex-wrap:wrap;gap:6px}.stk button{font-size:26px;min-height:46px;flex:0 0 52px;padding:0}.stk button.on{border-color:var(--acc)}#tl .k-sticker{background:#b5862c}
 #tl .k-video,#tl .k-image{background:#5b3fa3}#tl .k-text{background:#b8456a}#tl .k-audio{background:#2a7a6b}#tl .clip.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
 #tl .clip u{position:absolute;top:0;bottom:0;width:14px;cursor:ew-resize;background:#ffffff26}#tl .clip .lh{left:0}#tl .clip .rh{right:0}
 #ph{position:absolute;top:0;bottom:0;width:2px;background:var(--acc2);pointer-events:none;box-shadow:0 0 6px var(--acc2)}
 #edProps{display:flex;flex-direction:column;gap:8px}#edProps h3{margin:0;font-size:15px}
+#mapBox{position:relative;border-radius:16px;overflow:hidden;background:#cfd8c4}#mapImg{display:block;width:100%}#mapSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#mapPins button{position:absolute;transform:translate(-50%,-50%);min-height:0;width:18px;height:18px;padding:0;border-radius:50%;background:var(--acc);border:2px solid #fff;box-shadow:0 1px 4px #0008}
+#mapPins span{position:absolute;transform:translate(-50%,-150%);font:700 11px Manrope,sans-serif;color:#1a0d12;text-shadow:0 0 3px #fff,0 0 3px #fff;white-space:nowrap;pointer-events:none}
+#mapPins button.on{background:#ffd27f;width:24px;height:24px}
+.qopt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qopt button.ok{background:#2f8f5b;color:#fff}.qopt button.no{background:#a33;color:#fff}
+.wk{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.wk div{flex:1;font-size:14px}.wk b{display:block;color:var(--acc);font-size:12px}.wk i{display:block;font-style:normal;color:var(--mut);font-size:13px}.wk button{flex:0 0 auto;padding:0 12px}
 main.one{grid-template-columns:minmax(0,1fr);max-width:640px}.dayc blockquote{font:26px/1.5 Lora,Georgia,serif;margin:6px 0;color:var(--ink)}.dayc #dayRef{color:var(--acc);font-weight:700;margin:0}.dayc h2{color:var(--acc2)}
 main{max-width:1140px;margin:auto;padding:12px 16px 40px;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.1fr);gap:22px;align-items:start}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
@@ -195,6 +202,9 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;font-weight:400;margin:0"><input type="checkbox" id="ctaOn"> Заклик у кінці відео</label>
 <input id="ctaT" value="Підпишись — щодня новий вірш 🙏" aria-label="Текст заклику">
 </div>
+<div class="card"><h2><svg class="i"><use href="#i-spark"/></svg>Ідеї на тиждень</h2><div id="week"></div><button id="weekNew" style="width:100%"><svg class="i"><use href="#i-reset"/></svg>Інші ідеї</button></div>
+<div class="card"><h2>📅 Календар публікацій</h2><p class="note">У вибрані дні програма нагадає: «Час викласти відео».</p><div class="chips" id="postDays"></div>
+<div class="row" style="align-items:center"><label for="postH" style="margin:0;flex:0 0 auto">О котрій</label><select id="postH"></select></div><p class="note" id="postNote"></p></div>
 </section>
 </main>
 <main id="studio">
@@ -210,9 +220,10 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <section class="panel">
 <div class="card keep" id="edPanel" hidden>
 <h2><svg class="i"><use href="#i-film"/></svg>Монтаж <small id="edTime" style="margin-left:auto;font:600 14px Manrope,sans-serif;color:var(--mut)"></small></h2>
-<div class="edBar"><button id="edAddV"><svg class="i"><use href="#i-image"/></svg>Відео/фото</button><button id="edAddP"><svg class="i"><use href="#i-image"/></svg>Накладка</button><button id="edAddT"><svg class="i"><use href="#i-text"/></svg>Текст</button><button id="edAddVerse"><svg class="i"><use href="#i-text"/></svg>Вірш</button><button id="edAddM"><svg class="i"><use href="#i-music"/></svg>Мелодія</button><button id="edAddA"><svg class="i"><use href="#i-music"/></svg>Свій звук</button><button id="edAddVo"><svg class="i"><use href="#i-mic"/></svg>Голос</button></div>
+<div class="edBar"><select id="edProj" aria-label="Монтаж" style="flex:2 1 140px"></select><button id="edNew">+ Новий</button><button id="edRen" aria-label="Перейменувати">✎</button><button id="edDelP" aria-label="Видалити монтаж"><svg class="i"><use href="#i-trash"/></svg></button></div>
+<div class="edBar"><button id="edAddV"><svg class="i"><use href="#i-image"/></svg>Відео/фото</button><button id="edAddP"><svg class="i"><use href="#i-image"/></svg>Накладка</button><button id="edAddT"><svg class="i"><use href="#i-text"/></svg>Текст</button><button id="edAddVerse"><svg class="i"><use href="#i-text"/></svg>Вірш</button><button id="edAddM"><svg class="i"><use href="#i-music"/></svg>Мелодія</button><button id="edAddA"><svg class="i"><use href="#i-music"/></svg>Свій звук</button><button id="edAddS">✨ Наліпка</button><button id="edRec"><svg class="i"><use href="#i-mic"/></svg>Записати голос</button><button id="edSubs"><svg class="i"><use href="#i-text"/></svg>Субтитри з голосу</button><button id="edAddVo"><svg class="i"><use href="#i-mic"/></svg>Голос</button></div>
 <div id="tl"></div>
-<div class="edBar"><button id="edZm" aria-label="Зменшити">−</button><button id="edZp" aria-label="Збільшити">+</button><label class="ck"><input type="checkbox" id="edSig" checked> Підпис сторінки</label><button id="edClear"><svg class="i"><use href="#i-trash"/></svg>Очистити</button></div>
+<div class="edBar"><button id="edUndo" aria-label="Скасувати">↶</button><button id="edRedo" aria-label="Повторити">↷</button><button id="edZm" aria-label="Зменшити">−</button><button id="edZp" aria-label="Збільшити">+</button><label class="ck"><input type="checkbox" id="edSig" checked> Підпис</label><label class="ck"><input type="checkbox" id="edLoop"> Петля</label><button id="edClear"><svg class="i"><use href="#i-trash"/></svg>Очистити</button></div>
 <p class="note" id="edInfo"></p>
 <div id="edProps"></div>
 <input type="file" id="edIn" multiple style="display:none">
@@ -294,7 +305,7 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <audio id="au" controls hidden style="width:100%;margin-top:8px"></audio>
 <p class="note" id="lsnNote" hidden></p>
 <div class="tools">
-<button id="bmB"><svg class="i"><use href="#i-book"/></svg>Закладки</button><button id="planB"><svg class="i"><use href="#i-spark"/></svg>План</button><button id="prayB"><svg class="i"><use href="#i-heart"/></svg>Молитви</button><button id="memoB"><svg class="i"><use href="#i-text"/></svg>Напам'ять</button><span class="streak" id="streak"></span>
+<button id="bmB"><svg class="i"><use href="#i-book"/></svg>Закладки</button><button id="planB"><svg class="i"><use href="#i-spark"/></svg>План</button><button id="prayB"><svg class="i"><use href="#i-heart"/></svg>Молитви</button><button id="mapB">🗺 Мапа</button><button id="quizB">❓ Тест</button><button id="memoB"><svg class="i"><use href="#i-text"/></svg>Напам'ять</button><span class="streak" id="streak"></span>
 <select id="tr2" aria-label="Другий переклад"></select>
 <button id="fsM" aria-label="Менший шрифт">A−</button><button id="fsP" aria-label="Більший шрифт">A+</button><button id="thB" aria-label="Світла або темна сторінка">☀</button>
 </div>
@@ -353,7 +364,7 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <p class="note" id="verTxt">Оновлення працюють у застосунку для Android.</p>
 <button id="updBtn" hidden>Перевірити оновлення</button></div>
 </div></div>
-<div class="pickbar" id="pickbar" hidden><span id="pickinfo"></span><div class="pbtn"><button id="unpick" aria-label="Зняти виділення"><svg class="i"><use href="#i-x"/></svg></button><button id="mkB"><svg class="i"><use href="#i-spark"/></svg>Позначка</button><button id="cp"><svg class="i"><use href="#i-copy"/></svg>Копіювати</button><button id="parB"><svg class="i"><use href="#i-link"/></svg>Паралельні</button><button id="memoAdd"><svg class="i"><use href="#i-text"/></svg>Напам'ять</button><button id="mkAll" hidden><svg class="i"><use href="#i-film"/></svg>Серія</button><button id="mk" class="main"><svg class="i"><use href="#i-film"/></svg>Відео</button></div></div>
+<div class="pickbar" id="pickbar" hidden><span id="pickinfo"></span><div class="pbtn"><button id="unpick" aria-label="Зняти виділення"><svg class="i"><use href="#i-x"/></svg></button><button id="mkB"><svg class="i"><use href="#i-spark"/></svg>Позначка</button><button id="cp"><svg class="i"><use href="#i-copy"/></svg>Копіювати</button><button id="cmpB"><svg class="i"><use href="#i-book"/></svg>Порівняти</button><button id="parB"><svg class="i"><use href="#i-link"/></svg>Паралельні</button><button id="memoAdd"><svg class="i"><use href="#i-text"/></svg>Напам'ять</button><button id="mkAll" hidden><svg class="i"><use href="#i-film"/></svg>Серія</button><button id="mk" class="main"><svg class="i"><use href="#i-film"/></svg>Відео</button></div></div>
 <div class="ov" id="mark" hidden><div class="sheet" role="dialog" aria-label="Позначка">
 <h2>Позначка <button id="markX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2>
 <div><h3 id="markRef"></h3><div class="dots" id="dots"><button data-c="y" style="background:#f5c954" aria-label="Жовтий"></button><button data-c="g" style="background:#5fd39a" aria-label="Зелений"></button><button data-c="b" style="background:#6aa8ff" aria-label="Синій"></button><button data-c="p" style="background:#ff8597" aria-label="Рожевий"></button><button data-c="" aria-label="Без кольору"><svg class="i"><use href="#i-x"/></svg></button></div>
@@ -378,6 +389,12 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <h2>Вчимо напам'ять <button id="memoX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2>
 <div id="memoBody"></div>
 </div></div>
+<div class="ov" id="cmp" hidden><div class="sheet" role="dialog" aria-label="Порівняння перекладів"><h2>Усі переклади <button id="cmpX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2><div id="cmpBody"></div><p class="note">У Синодальному перекладі номер вірша в Псалмах інколи відрізняється на 1.</p></div></div>
+<div class="ov" id="map" hidden><div class="sheet" role="dialog" aria-label="Мапа"><h2>Мапа біблійних місць <button id="mapX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2>
+<div class="seg" style="max-width:none"><button id="mapA" class="on">Земля Ізраїлю</button><button id="mapP">Подорожі Павла</button></div>
+<div id="mapBox"><img id="mapImg" alt="Мапа"><svg id="mapSvg" preserveAspectRatio="none"></svg><div id="mapPins"></div></div>
+<div id="mapInfo" class="note">Торкніться точки на мапі.</div><p class="note" style="font-size:11px">Мапа: Esri, HERE, Garmin, USGS (ArcGIS World Topographic Map). Потрібен інтернет.</p></div></div>
+<div class="ov" id="quiz" hidden><div class="sheet" role="dialog" aria-label="Тест"><h2>Тест за розділом <button id="quizX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2><div id="quizBody"></div></div></div>
 <div class="ov" id="par" hidden><div class="sheet" role="dialog" aria-label="Паралельні місця">
 <h2>Паралельні місця <button id="parX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2>
 <div id="parBody"></div>
@@ -666,7 +683,7 @@ $("mk").onclick=()=>{const ch=BIB[pos.tr][pos.b][pos.c];$("txt").value=[...sel].
 function tab(t){for(const [m,b] of [["studio","tStudio"],["bible","tBible"],["day","tDay"],["tik","tTik"]]){$(m).hidden=t!=m;$(b).classList.toggle("on",t==m)}if(t=="day")dayUI();if(t=="tik")tikUI();try{localStorage.setItem("tab",t)}catch(e){}if(t!="bible")$("pickbar").hidden=true;else{upd();if(!searchMode&&!$("verses").querySelector("h2"))$("tr").value=pos.tr,showChap(null)}}
 $("tStudio").onclick=()=>tab("studio");$("tBible").onclick=()=>tab("bible");$("tDay").onclick=()=>tab("day");$("tTik").onclick=()=>tab("tik");$("toTik").onclick=()=>{tab("tik");scrollTo(0,0)};$("tikEdit").onclick=()=>{tab("studio");scrollTo(0,0)};
 /* ---------- TikTok tab ---------- */
-function tikUI(){$("tikInfo").textContent=`${$("ref").value||"Без посилання"} · ${Math.round(vDur())} с · ${$("fmt").value}`;const ok=blob&&blobKey===stateKey();$("out").style.display=ok?"block":"none";$("tikMake").hidden=!!ok;refreshCap()}
+function tikUI(){if(!$("week").innerHTML)weekUI();$("tikInfo").textContent=`${$("ref").value||"Без посилання"} · ${Math.round(vDur())} с · ${$("fmt").value}`;const ok=blob&&blobKey===stateKey();$("out").style.display=ok?"block":"none";$("tikMake").hidden=!!ok;refreshCap()}
 $("tikMake").onclick=async()=>{$("tikMake").disabled=true;await makeVideo();$("tikMake").disabled=false;tikUI()};
 new MutationObserver(()=>{$("status2").textContent=$("status").textContent}).observe($("status"),{childList:true,characterData:true,subtree:true});
 /* ---------- verse of the day: the same verse as the notification and the widget ---------- */
@@ -769,7 +786,7 @@ $("votdH").innerHTML=Array.from({length:18},(_,i)=>`<option value="${i+5}">${Str
 const save=()=>A.votdSet($("votdOn").checked,+$("votdH").value);$("votdOn").onchange=save;$("votdH").onchange=save})();
 window.openVotd=()=>{const A=window.AndroidBridge;const v=A&&A.takeVotd?A.takeVotd():"";if(!v)return;const [t,r]=v.split("|");$("txt").value=t;$("ref").value=r;tab("studio");restart();capEdited=false;refreshCap();scrollTo(0,0)};
 setTimeout(()=>window.openVotd(),300);
-const BK=["settings","marks","hist","plan","read","tr2","capTitle","bpos","avatar","photo","lv","prayers","memo","days"];
+const BK=["settings","marks","hist","plan","read","tr2","capTitle","bpos","avatar","photo","lv","prayers","memo","days","post"];
 $("bkOut").onclick=()=>{const o={app:"virsh-dnya",v:1,date:new Date().toISOString(),data:{}};for(const k of BK){const v=localStorage.getItem(k);if(v!=null)o.data[k]=v}
 const txt=JSON.stringify(o),name="virsh-dnya-backup-"+new Date().toLocaleDateString("uk-UA").replace(/\./g,"-")+".json",A=window.AndroidBridge;
 if(A&&A.saveText){const r=A.saveText(txt,name);$("bkNote").textContent=r=="ok"?`Копію збережено в «Завантаження»: ${name}`:"Не вдалося зберегти: "+r;return}
@@ -1054,22 +1071,30 @@ if(A&&A.shareText){const r=A.shareText(txt,name);$("bkNote").textContent=r=="ok"
 const f=new File([txt],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name})}catch(e){}}else $("bkOut").click()};
 /* ================= timeline editor: tracks of clips ================= */
 const ED={on:false,ver:0,t:0,playing:false,z:40,sel:null,clips:[],nodes:[],id:1,a(){return this.clips.some(c=>c.tr=="a1"||c.tr=="a2")}};
-const TRK=[["v1","Відео / фото"],["v2","Накладка"],["t","Текст"],["a1","Музика / звук"],["a2","Голос"]];
+const TRK=[["v1","Відео / фото"],["v2","Накладка"],["t","Текст"],["st","Наліпки"],["a1","Музика / звук"],["a2","Голос"]];
 function edDur(){return Math.min(600,Math.max(3,...ED.clips.map(c=>c.start+c.len)))}
 function vDur(){return ED.on?edDur():+$("dur").value}
-function edChanged(){ED.ver++;edTL();edProps();edSave()}
+function edChanged(){ED.ver++;edTL();edProps();edSave();edPush()}
 function edEndOf(tr){return Math.max(0,...ED.clips.filter(c=>c.tr==tr).map(c=>c.start+c.len))}
 function edAdd(c){c.id=ED.id++;ED.clips.push(c);ED.sel=c.id;edChanged();return c}
 function edGet(){return ED.clips.find(c=>c.id==ED.sel)}
 /* ---- drawing ---- */
-function edVisual(c,t,pip){const lt=t-c.start,el=c.el;let w,h;
-if(c.kind=="video"){if(!el.readyState)return;const want=c.in+lt;if(ED.playing||recording){if(el.paused){el.currentTime=want;el.play().catch(()=>{})}else if(Math.abs(el.currentTime-want)>.3)el.currentTime=want}else{el.pause();if(Math.abs(el.currentTime-want)>.04)el.currentTime=want}w=el.videoWidth;h=el.videoHeight}
+function edFilter(c){const P={warm:"sepia(.25) saturate(1.25) hue-rotate(-8deg)",cool:"saturate(.9) hue-rotate(14deg)",bw:"grayscale(1)",vintage:"sepia(.55) contrast(.9) saturate(.8)",vivid:"saturate(1.5) contrast(1.08)"};
+const f=[P[c.flt]||"",(c.br??100)!=100?`brightness(${c.br/100})`:"",(c.ct??100)!=100?`contrast(${c.ct/100})`:""].filter(Boolean).join(" ");return f||"none"}
+function edVisual(c,t,pip){const lt=t-c.start,el=c.el;let w,h;if(!el)return;const spd=c.spd||1;
+if(c.kind=="video"){if(!el.readyState)return;const want=c.in+lt*spd;if(el.playbackRate!=spd)el.playbackRate=spd;if(ED.playing||recording){if(el.paused){el.currentTime=want;el.play().catch(()=>{})}else if(Math.abs(el.currentTime-want)>.3)el.currentTime=want}else{el.pause();if(Math.abs(el.currentTime-want)>.04)el.currentTime=want}w=el.videoWidth;h=el.videoHeight}
 else{w=el.naturalWidth;h=el.naturalHeight}if(!w)return;
-let a=1;if(c.fade){a=Math.max(0,Math.min(1,lt/.5,(c.len-lt)/.5))}x.save();x.globalAlpha=a;
-if(pip){const pw=W*c.size,ph=pw*h/w,px=W*c.px-pw/2,py=H*c.py-ph/2;x.beginPath();x.roundRect(px,py,pw,ph,28);x.clip();x.drawImage(el,px,py,pw,ph);x.restore();x.save();x.globalAlpha=a;x.strokeStyle="#fff";x.lineWidth=5;x.beginPath();x.roundRect(px,py,pw,ph,28);x.stroke()}
-else{const k=Math.max(W/w,H/h)*(c.kb?1+.08*lt/c.len:1),pw=w*k,ph=h*k;x.drawImage(el,(W-pw)/2,(H-ph)/2,pw,ph);if(c.dim){x.globalAlpha=a*c.dim/100;x.fillStyle="#000";x.fillRect(0,0,W,H)}}x.restore()}
-function edText(c,t,acc){const lt=t-c.start,FN=FONTS[c.font]||FONTS.serif,fs=Math.round(c.size*FN[2]*sc());x.save();x.font=`${FN[0]} ${fs}px ${FN[1]}`;x.textAlign="center";x.textBaseline="middle";
-const L=wrap(c.text,W-160),lh=fs*1.25,top=H*c.y-(L.length-1)*lh/2,out=Math.max(0,Math.min(1,lt/.4,(c.len-lt)/.4)),words=L.flat().length,span=c.len*.7;
+const trn=c.trn||(c.fade?"fade":"none"),p=Math.max(0,Math.min(1,lt/.6)),e=ease(p);let a=1,dx=0,zs=1,blur=0,flash=0;
+if(trn=="fade")a=Math.max(0,Math.min(1,lt/.5,(c.len-lt)/.5));if(trn=="slide")dx=(1-e)*W;if(trn=="zoom"){zs=1+.35*(1-e);a=p}if(trn=="blur"){blur=(1-p)*28;a=Math.min(1,p*2)}if(trn=="flash")flash=1-p;
+x.save();x.globalAlpha=a;const fl=edFilter(c);x.filter=blur?(fl=="none"?"":fl+" ")+`blur(${blur}px)`:fl;
+if(pip){const pw=W*c.size,ph=pw*h/w,px=W*c.px-pw/2+dx,py=H*c.py-ph/2;x.beginPath();x.roundRect(px,py,pw,ph,28);x.clip();x.drawImage(el,px,py,pw,ph);x.restore();x.save();x.globalAlpha=a;x.strokeStyle="#fff";x.lineWidth=5;x.beginPath();x.roundRect(px,py,pw,ph,28);x.stroke()}
+else{const k=Math.max(W/w,H/h)*(c.kb?1+.08*lt/c.len:1)*zs,pw=w*k,ph=h*k;x.drawImage(el,(W-pw)/2+dx,(H-ph)/2,pw,ph);x.filter="none";if(c.dim){x.globalAlpha=a*c.dim/100;x.fillStyle="#000";x.fillRect(0,0,W,H)}}
+x.restore();if(flash>0&&!pip){x.save();x.globalAlpha=flash*.9;x.fillStyle="#fff";x.fillRect(0,0,W,H);x.restore()}}
+function edMove(c,lt){const q=Math.min(1,lt/c.len),cy=H*c.y;if(!c.move||c.move=="none")return;x.translate(W/2,cy);
+if(c.move=="zoomIn")x.scale(.85+.3*q,.85+.3*q);if(c.move=="zoomOut")x.scale(1.2-.25*q,1.2-.25*q);x.translate(-W/2,-cy);
+if(c.move=="up")x.translate(0,60-140*q);if(c.move=="drift")x.translate(-50+100*q,0)}
+function edText(c,t,acc){const lt=t-c.start,FN=FONTS[c.font]||FONTS.serif,fs=Math.round(c.size*FN[2]*sc());x.save();edMove(c,lt);x.font=`${FN[0]} ${fs}px ${FN[1]}`;x.textAlign="center";x.textBaseline="middle";
+const L=wrap(c.text,W-160),lh=fs*1.25,top=H*c.y-(L.length-1)*lh/2,out=Math.max(0,Math.min(1,lt/.4,(c.len-lt)/.4)),words=L.flat().length,span=c.len*(c.auto?.95:.7);
 if(c.band&&L.length){x.globalAlpha=.55*out;x.fillStyle="#000";x.beginPath();x.roundRect(50,top-lh/2-22,W-100,L.length*lh+44,32);x.fill()}
 let k=0,chars=Math.floor(ease(lt/span)*c.text.length*1.05),before=0;
 L.forEach((line,li)=>{const y=top+li*lh,full=line.join(" ");x.shadowColor=acc;x.shadowBlur=16;x.fillStyle=c.col;
@@ -1080,13 +1105,20 @@ const lw=x.measureText(full).width,sp=x.measureText(" ").width;let cx=W/2-lw/2;
 for(const w of line){const ww=x.measureText(w).width,p0=k/words*span;
 if(c.anim=="karaoke"){const on=lt>=p0,cur=on&&lt<(k+1)/words*span;x.globalAlpha=out*(on?1:.4);x.shadowBlur=cur?30:on?12:0;x.fillStyle=on?c.col:c.col+"cc";x.fillText(w,cx+ww/2,y-(cur?5:0));if(cur){x.fillStyle=acc;x.fillRect(cx,y+fs*.55,ww,6)}}
 else{const a=ease((lt-p0)/.5);x.globalAlpha=a*out;x.fillText(w,cx+ww/2,y+(1-a)*26)}cx+=ww+sp;k++}});x.restore()}
-function edDraw(t){const B0=BG.find(b=>b[0]==bg)||BG[0],c=B0[2];
+function edSticker(c,t){const lt=t-c.start,a=Math.max(0,Math.min(1,lt/.3,(c.len-lt)/.3)),px=W*c.px,py=H*c.py;x.save();x.globalAlpha=a;x.translate(px,py+(c.move=="bob"?Math.sin(t*2.2)*18:0));
+if(c.move=="spin")x.rotate(Math.sin(t*1.6)*.18);if(c.move=="pulse"){const s=1+.07*Math.sin(t*3.2);x.scale(s,s)}const pop=.6+.4*ease(lt/.35);x.scale(pop,pop);
+x.font=`${Math.round(W*c.size)}px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif`;x.textAlign="center";x.textBaseline="middle";x.shadowColor="#0008";x.shadowBlur=20;x.fillText(c.emoji,0,0);x.restore()}
+function edDraw(t){const B0=BG.find(b=>b[0]==bg)||BG[0],c=B0[2],D=edDur();
 const g=x.createLinearGradient(0,0,W*.3,H);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);x.fillStyle=g;x.fillRect(0,0,W,H);(FX[B0[3]]||FX.dust)(t,c[2]);x.globalAlpha=1;
-for(const cl of ED.clips)if(cl.kind=="video"&&!(t>=cl.start&&t<cl.start+cl.len)&&!cl.el.paused)cl.el.pause();
-for(const tr of ["v1","v2"])for(const cl of ED.clips)if(cl.tr==tr&&t>=cl.start&&t<cl.start+cl.len)edVisual(cl,t,tr=="v2");
-for(const cl of ED.clips)if(cl.tr=="t"&&t>=cl.start&&t<cl.start+cl.len)edText(cl,t,c[2]);
-if(ED.sig){const keep=$("txt").value;/* signature reused from the simple mode is drawn by drawSig */drawSig(c,1)}
-x.globalAlpha=1}
+const act=cl=>t>=cl.start&&t<cl.start+cl.len;
+for(const cl of ED.clips)if(cl.kind=="video"&&cl.el&&!act(cl)&&!cl.el.paused)cl.el.pause();
+for(const tr of ["v1","v2"])for(const cl of ED.clips)if(cl.tr==tr&&act(cl))edVisual(cl,t,tr=="v2");
+for(const cl of ED.clips)if(cl.tr=="t"&&act(cl))edText(cl,t,c[2]);
+for(const cl of ED.clips)if(cl.tr=="st"&&act(cl))edSticker(cl,t);
+if(ED.sig)drawSig(c,1);x.globalAlpha=1;
+/* loop: the last moment melts into the first frame, so TikTok's replay looks seamless */
+if(ED.loop){if(t<.12&&(ED.playing||recording)&&ED.firstVer!==ED.ver+"|"+W){ED.first=ED.first||document.createElement("canvas");ED.first.width=W;ED.first.height=H;ED.first.getContext("2d").drawImage(cv,0,0);ED.firstVer=ED.ver+"|"+W}
+if(ED.first&&ED.firstVer==ED.ver+"|"+W&&t>D-.8){x.save();x.globalAlpha=Math.min(1,(t-(D-.8))/.8);x.drawImage(ED.first,0,0,W,H);x.restore()}}}
 function drawSig(c,sa){const name=$("tag").value.trim(),hd=$("handle").value.trim(),showA=set.ava&&avaImg.complete&&avaImg.naturalWidth;if(!(name||hd||showA))return;
 x.save();x.globalAlpha=sa;x.textAlign="left";x.textBaseline="middle";const R=50,cyy=H-Math.round(H*.1);x.font="700 40px Manrope,sans-serif";const nw=name?x.measureText(name).width:0;x.font="400 30px Manrope,sans-serif";const hw=hd?x.measureText(hd).width:0;
 const tw=Math.max(nw,hw),gap=showA?24:0;let lx=W/2-((showA?R*2:0)+gap+tw)/2;
@@ -1119,34 +1151,104 @@ document.querySelectorAll("#tl .clip").forEach(k=>k.classList.toggle("on",k===cl
 $("tl").addEventListener("pointermove",e=>{if(!drag)return;const d=(e.clientX-drag.x0)/ED.z,c=drag.c;if(Math.abs(e.clientX-drag.x0)>4)drag.moved=true;if(!drag.moved)return;
 const max=c.srcLen?c.srcLen:1e9,snap=v=>{const pts=[0,ED.t,...ED.clips.filter(k=>k!==c).flatMap(k=>[k.start,k.start+k.len])];for(const p of pts)if(Math.abs(p-v)<8/ED.z)return p;return Math.round(v*10)/10};
 if(drag.mode=="m")c.start=Math.max(0,snap(drag.s0+d));
-if(drag.mode=="r")c.len=Math.max(.3,Math.min(max-(c.in||0),snap(drag.s0+drag.l0+d)-c.start));
-if(drag.mode=="l"){let nd=Math.max(-drag.s0,Math.min(drag.l0-.3,d));if(c.srcLen!=null)nd=Math.max(nd,-drag.i0);c.start=drag.s0+nd;c.len=drag.l0-nd;if(c.in!=null)c.in=drag.i0+nd}
+if(drag.mode=="r")c.len=Math.max(.3,Math.min((max-(c.in||0))/(c.spd||1),snap(drag.s0+drag.l0+d)-c.start));
+if(drag.mode=="l"){let nd=Math.max(-drag.s0,Math.min(drag.l0-.3,d));if(c.srcLen!=null)nd=Math.max(nd,-drag.i0);c.start=drag.s0+nd;c.len=drag.l0-nd;if(c.in!=null)c.in=drag.i0+nd*(c.spd||1)}
 const el=$("tl").querySelector(`.clip[data-id="${c.id}"]`);el.style.left=c.start*ED.z+"px";el.style.width=Math.max(14,c.len*ED.z)+"px"});
 $("tl").addEventListener("pointerup",()=>{if(drag&&drag.moved)edChanged();drag=null});
 /* ---- properties of the selected clip ---- */
 function edProps(){const c=edGet(),P=$("edProps");if(!c){P.innerHTML='<p class="note">Торкніться кліпу на доріжці, щоб змінити його. Перетягуйте кліп, щоб пересунути, або тягніть за краї, щоб обрізати.</p>';return}
-const rng=(k,l,mn,mx,st)=>`<div><label>${l}: <b id="pv_${k}">${c[k]}</b></label><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${c[k]}"></div>`,chk=(k,l)=>`<label class="ck"><input type="checkbox" data-k="${k}" ${c[k]?"checked":""}> ${l}</label>`;
+const rng=(k,l,mn,mx,st,dv)=>{if(c[k]==null)c[k]=dv;return`<div><label>${l}: <b id="pv_${k}">${c[k]}</b></label><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${c[k]}"></div>`},chk=(k,l)=>`<label class="ck"><input type="checkbox" data-k="${k}" ${c[k]?"checked":""}> ${l}</label>`,
+sl=(k,l,o,dv)=>{const v=c[k]??dv;return`<div><label>${l}</label><select data-k="${k}">${o.map(a=>`<option value="${a[0]}"${a[0]==v?" selected":""}>${a[1]}</option>`).join("")}</select></div>`};
 let h=`<h3>${esc(c.name)} <small style="color:var(--mut)">${fmtT(c.start)} – ${fmtT(c.start+c.len)}</small></h3>`;
-if(c.tr=="t")h+=`<textarea data-k="text" rows="3">${esc(c.text)}</textarea><div class="row"><div><label>Анімація</label><select data-k="anim">${[["words","Слово за словом"],["karaoke","Субтитри"],["type","Друкарська машинка"],["rise","Рядки знизу"],["fade","Поява"]].map(a=>`<option value="${a[0]}"${a[0]==c.anim?" selected":""}>${a[1]}</option>`).join("")}</select></div><div><label>Шрифт</label><select data-k="font">${[["serif","Класичний"],["sans","Сучасний"],["hand","Рукописний"],["slav","Старослов'янський"],["bold","Жирний"]].map(a=>`<option value="${a[0]}"${a[0]==c.font?" selected":""}>${a[1]}</option>`).join("")}</select></div></div>`+rng("size","Розмір",30,160,2)+rng("y","Висота на екрані",.08,.92,.01)+`<div class="row"><div><label>Колір</label><input type="color" data-k="col" value="${c.col}"></div><div style="display:flex;align-items:end">${chk("band","Темна плашка")}</div></div>`;
-if(c.tr=="v1")h+=chk("fade","Плавний перехід")+chk("kb","Повільне наближення")+rng("dim","Затемнення",0,80,1);
-if(c.tr=="v2")h+=chk("fade","Плавний перехід")+rng("size","Розмір",.2,.9,.01)+rng("px","Положення ↔",.1,.9,.01)+rng("py","Положення ↕",.1,.9,.01);
+if(c.tr=="t")h+=`<textarea data-k="text" rows="3">${esc(c.text)}</textarea><div class="row">${sl("anim","Анімація",[["words","Слово за словом"],["karaoke","Субтитри"],["type","Друкарська машинка"],["rise","Рядки знизу"],["fade","Поява"]])}${sl("font","Шрифт",[["serif","Класичний"],["sans","Сучасний"],["hand","Рукописний"],["slav","Старослов'янський"],["bold","Жирний"]])}</div>`+sl("move","Рух тексту",[["none","Без руху"],["zoomIn","Наближається"],["zoomOut","Віддаляється"],["up","Пливе вгору"],["drift","Пливе вбік"]],"none")+rng("size","Розмір",30,160,2)+rng("y","Висота на екрані",.08,.92,.01)+`<div class="row"><div><label>Колір</label><input type="color" data-k="col" value="${c.col}"></div><div style="display:flex;align-items:end">${chk("band","Темна плашка")}</div></div>`;
+if(c.tr=="v1"||c.tr=="v2"){h+=`<div class="row">${sl("trn","Перехід",[["none","Без переходу"],["fade","Плавна поява"],["slide","Зсув"],["zoom","Наближення"],["blur","Розмиття"],["flash","Спалах"]],c.fade?"fade":"none")}${sl("flt","Фільтр",[["none","Без фільтра"],["warm","Теплий"],["cool","Холодний"],["bw","Чорно-білий"],["vintage","Вінтаж"],["vivid","Яскраві кольори"]],"none")}</div>`+rng("br","Яскравість, %",50,150,1,100)+rng("ct","Контраст, %",50,150,1,100);
+if(c.kind=="video")h+=sl("spd","Швидкість",[["0.5","0.5× сповільнено"],["0.75","0.75×"],["1","1× звичайна"],["1.5","1.5×"],["2","2× прискорено"]],"1")+'<p class="note">Звук відео лежить окремим кліпом на доріжці «Музика / звук» і швидкості не змінює.</p>'}
+if(c.tr=="v1")h+=chk("kb","Повільне наближення")+rng("dim","Затемнення",0,80,1);
+if(c.tr=="v2")h+=rng("size","Розмір",.2,.9,.01)+rng("px","Положення ↔",.1,.9,.01)+rng("py","Положення ↕",.1,.9,.01);
+if(c.tr=="st")h+=`<div class="stk">${STK.map(s=>`<button data-emo="${s}"${s==c.emoji?' class="on"':""}>${s}</button>`).join("")}</div>`+sl("move","Рух",[["bob","Погойдується"],["pulse","Пульсує"],["spin","Хитається"],["none","Нерухома"]])+rng("size","Розмір",.06,.5,.01)+rng("px","Положення ↔",.05,.95,.01)+rng("py","Положення ↕",.05,.95,.01);
 if(c.tr=="a1"||c.tr=="a2")h+=rng("vol","Гучність",0,150,1)+chk("fade","Плавно на початку й у кінці");
 h+=`<div class="row"><button data-act="split">${I("cut")}Розрізати</button><button data-act="dup">${I("copy")}Копія</button><button data-act="del">${I("trash")}Видалити</button></div>`;P.innerHTML=h}
-$("edProps").addEventListener("input",e=>{const c=edGet(),k=e.target.dataset.k;if(!c||!k)return;c[k]=e.target.type=="checkbox"?e.target.checked:e.target.type=="range"?+e.target.value:e.target.value;if(k=="text")c.name=c.text.slice(0,30);const pv=$("pv_"+k);if(pv)pv.textContent=c[k];ED.ver++;edSave();if(k=="text")edTL()});
-$("edProps").addEventListener("click",e=>{const b=e.target.closest("[data-act]"),c=edGet();if(!b||!c)return;const a=b.dataset.act;
+$("edProps").addEventListener("input",e=>{const c=edGet(),k=e.target.dataset.k;if(!c||!k)return;let v=e.target.type=="checkbox"?e.target.checked:e.target.type=="range"?+e.target.value:e.target.value;if(k=="spd")v=+v;c[k]=v;if(k=="trn")c.fade=v=="fade";
+if(k=="spd"&&c.srcLen)c.len=Math.min(c.len,(c.srcLen-c.in)/v);if(k=="text")c.name=c.text.slice(0,30);const pv=$("pv_"+k);if(pv)pv.textContent=c[k];ED.ver++;edSave();if(k=="text"||k=="spd")edTL()});
+$("edProps").addEventListener("change",()=>edPush());
+$("edProps").addEventListener("click",e=>{const em=e.target.closest("[data-emo]"),c=edGet();if(em&&c){c.emoji=em.dataset.emo;c.name=c.emoji+" наліпка";edChanged();return}
+const b=e.target.closest("[data-act]");if(!b||!c)return;const a=b.dataset.act;
 if(a=="del"){ED.clips=ED.clips.filter(k=>k!==c);ED.sel=null}
-if(a=="dup"){const n={...c,id:ED.id++,start:c.start+c.len};if(c.kind=="video"){n.el=vidEl(c.url)}ED.clips.push(n);ED.sel=n.id}
-if(a=="split"){const at=ED.t;if(at<=c.start+.1||at>=c.start+c.len-.1){$("edInfo").textContent="Поставте повзунок усередину кліпу, щоб розрізати.";return}const n={...c,id:ED.id++,start:at,len:c.start+c.len-at};if(c.in!=null)n.in=c.in+(at-c.start);if(c.kind=="video")n.el=vidEl(c.url);c.len=at-c.start;ED.clips.push(n)}
+if(a=="dup"){const n=edAttach({...edPlain(c),id:ED.id++,start:c.start+c.len});ED.clips.push(n);ED.sel=n.id}
+if(a=="split"){const at=ED.t;if(at<=c.start+.1||at>=c.start+c.len-.1){$("edInfo").textContent="Поставте повзунок усередину кліпу, щоб розрізати.";return}const n=edAttach({...edPlain(c),id:ED.id++,start:at,len:c.start+c.len-at});if(c.in!=null)n.in=c.in+(at-c.start)*(c.spd||1);c.len=at-c.start;ED.clips.push(n)}
 edChanged()});
+/* ---- media cache: one copy of every file, each clip points at it ---- */
+ED.mc={};ED.vids={};
+function edPlain(c){const o={};for(const k in c)if(!["el","buf","url","_ln"].includes(k))o[k]=c[k];return o}
+function edAttach(o){const m=ED.mc[o.media];if(m){if(o.kind=="image")o.el=m.img;if(o.kind=="video"){o.url=m.url;o.el=ED.vids[o.id]||(ED.vids[o.id]=vidEl(m.url))}if(o.kind=="audio")o.buf=m.buf}return o}
+async function edCache(k,need){if(!k)return null;let m=ED.mc[k];if(!m){const b=await idb("readonly",s=>s.get(k),"ed").catch(()=>null);if(!b)return null;m=ED.mc[k]={blob:b,url:URL.createObjectURL(b)}}
+if(need=="image"&&!m.img){m.img=new Image();m.img.src=m.url;await m.img.decode().catch(()=>{})}
+if(need=="audio"&&!m.buf){try{m.buf=await audio().decodeAudioData(await m.blob.arrayBuffer())}catch(e){return null}}return m}
+async function edPut(blob,pre){const k="m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);ED.mc[k]={blob,url:URL.createObjectURL(blob),...(pre||{})};try{await idb("readwrite",s=>s.put(blob,k),"ed")}catch(e){}return k}
+/* ---- undo / redo ---- */
+ED.hist=[];ED.hi=-1;
+function edPush(){const s=JSON.stringify({c:ED.clips.map(edPlain),id:ED.id});if(ED.hist[ED.hi]===s)return;ED.hist=ED.hist.slice(0,ED.hi+1);ED.hist.push(s);if(ED.hist.length>80)ED.hist.shift();ED.hi=ED.hist.length-1;edUndoUI()}
+function edRestore(i){ED.hi=i;const s=JSON.parse(ED.hist[i]);ED.clips=s.c.map(edAttach);ED.id=Math.max(ED.id,s.id);if(!edGet())ED.sel=null;ED.ver++;edTL();edProps();edSave();edUndoUI()}
+function edUndoUI(){$("edUndo").disabled=ED.hi<=0;$("edRedo").disabled=ED.hi>=ED.hist.length-1}
+$("edUndo").onclick=()=>{if(ED.hi>0)edRestore(ED.hi-1)};$("edRedo").onclick=()=>{if(ED.hi<ED.hist.length-1)edRestore(ED.hi+1)};
+/* ---- stickers ---- */
+const STK=["✝️","🕊️","🕯️","❤️","✨","🙏","📖","🌿","☀️","👑","⛪","🌈","🔥","💧","🌹","⭐"];
+$("edAddS").onclick=()=>edAdd({tr:"st",kind:"sticker",emoji:"🕊️",name:"🕊️ наліпка",start:ED.t,len:4,size:.18,px:.5,py:.2,move:"bob"});
+$("edLoop").onchange=()=>{ED.loop=$("edLoop").checked;ED.ver++;edSave()};
+/* ---- record a voice right into the timeline from the playhead ---- */
+let edRecS=null;
+$("edRec").onclick=async()=>{if(edRecS){edRecS.r.stop();return}
+let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){$("edInfo").textContent="Немає доступу до мікрофона.";return}
+const mt=["audio/webm;codecs=opus","audio/webm","audio/mp4"].find(m=>MediaRecorder.isTypeSupported(m))||"",r=new MediaRecorder(st,mt?{mimeType:mt}:{}),ch=[],at=ED.t;
+r.ondataavailable=e=>e.data.size&&ch.push(e.data);
+r.onstop=async()=>{st.getTracks().forEach(t=>t.stop());edRecS=null;edPause();$("edRec").innerHTML=I("mic")+"Записати голос";const blob=new Blob(ch,{type:mt||"audio/webm"});
+try{const buf=await audio().decodeAudioData(await blob.arrayBuffer()),mk=await edPut(blob,{buf});edAdd({tr:"a2",kind:"audio",buf,media:mk,name:"Голос "+fmtT(at),start:at,len:buf.duration,in:0,srcLen:buf.duration,vol:115,fade:false})}catch(e){$("edInfo").textContent="Не вдалося зберегти запис."}};
+edRecS={r};r.start();$("edRec").innerHTML=I("stop")+"Зупинити запис";$("edInfo").textContent="Йде запис… Говоріть. Краще в навушниках, щоб музика не потрапила в запис.";if(!ED.playing)edPlay()};
+/* ---- subtitles from the voice: phrases of the verse placed on the speech found in the audio ---- */
+$("edSubs").onclick=()=>{const s=edGet(),src=s&&s.kind=="audio"?s:ED.clips.find(c=>c.tr=="a2")||ED.clips.find(c=>c.tr=="a1"&&/^Звук|^Голос|^Озвучка/.test(c.name));
+if(!src||!src.buf){$("edInfo").textContent="Потрібен голос: запишіть його кнопкою «Записати голос» або додайте відео зі звуком.";return}
+const txt=$("txt").value.trim();if(!txt){$("edInfo").textContent="Впишіть у простому режимі «Текст вірша» те, що звучить у записі.";return}
+const m=speechMap(src.buf),i0=Math.floor(src.in/m.dt),i1=Math.min(m.cum.length-1,Math.floor((src.in+src.len)/m.dt)),base=m.cum[i0],tot=m.cum[i1]-base;
+if(tot<10){$("edInfo").textContent="У записі не чути мовлення.";return}
+const tAt=f=>{const target=base+f*tot;let lo=i0,hi=i1;while(lo<hi){const mid=(lo+hi)>>1;if(m.cum[mid]<target)lo=mid+1;else hi=mid}return src.start+(lo*m.dt-src.in)};
+const words=txt.replace(/^«|»$/g,"").split(/\s+/),ph=[];let cur=[];for(const w of words){cur.push(w);if(cur.length>=7||(cur.length>=3&&/[.,;:!?—]$/.test(w))){ph.push(cur);cur=[]}}if(cur.length)ph.push(cur);
+ED.clips=ED.clips.filter(c=>!c.auto);let done=0;
+for(const p of ph){const f0=done/words.length;done+=p.length;const f1=done/words.length,st=tAt(f0),en=Math.max(st+.6,tAt(f1)+.15);
+ED.clips.push(edAttach({id:ED.id++,tr:"t",kind:"text",auto:true,name:p.join(" ").slice(0,30),text:p.join(" "),start:st,len:en-st,anim:"karaoke",font:"sans",size:62,y:.74,col:"#ffffff",band:true,move:"none"}))}
+edChanged();$("edInfo").textContent=`Створено ${ph.length} субтитрів під голос. Їх можна змінити або пересунути.`};
+/* ---- several projects ---- */
+let PL=[],PID=1;
+function edProjUI(){$("edProj").innerHTML=PL.map(p=>`<option value="${p.id}"${p.id==PID?" selected":""}>${esc(p.name)}</option>`).join("")}
+let edSaveT=null;
+function edSave(){clearTimeout(edSaveT);edSaveT=setTimeout(edSaveNow,700)}
+async function edSaveNow(){clearTimeout(edSaveT);const clips=ED.clips.map(edPlain);const me=PL.find(p=>p.id==PID);if(me)me.d=Date.now();
+try{await idb("readwrite",s=>s.put({clips,id:ED.id,z:ED.z,sig:ED.sig,loop:ED.loop,t:ED.t},"p:"+PID),"ed");await idb("readwrite",s=>s.put(PL,"plist"),"ed");await edGC()}catch(e){}}
+async function edGC(){const keys=await idb("readonly",s=>s.getAllKeys(),"ed"),used=new Set();for(const k of keys)if(String(k).startsWith("p:")){const p=await idb("readonly",s=>s.get(k),"ed");for(const c of (p&&p.clips)||[])used.add(c.media)}
+for(const k of keys)if(String(k).startsWith("m")&&!used.has(k)){await idb("readwrite",s=>s.delete(k),"ed");if(ED.mc[k]){URL.revokeObjectURL(ED.mc[k].url);delete ED.mc[k]}}}
+async function edOpen(id){const p=await idb("readonly",s=>s.get("p:"+id),"ed").catch(()=>null);PID=id;try{localStorage.setItem("edP",id)}catch(e){}
+ED.clips=[];ED.sel=null;ED.t=0;ED.hist=[];ED.hi=-1;for(const v of Object.values(ED.vids))v.pause();ED.vids={};
+if(p&&p.clips){for(const o of p.clips){if(o.media){const m=await edCache(o.media,o.kind);if(!m)continue}ED.clips.push(edAttach({...o}))}ED.id=Math.max(p.id||1,...ED.clips.map(c=>c.id+1));ED.z=p.z||40;ED.sig=p.sig!==false;ED.loop=!!p.loop;ED.t=p.t||0}else{ED.sig=true;ED.loop=false}
+$("edSig").checked=ED.sig;$("edLoop").checked=ED.loop;ED.ver++;edProjUI();edPush()}
+async function edLoad(){let pl=await idb("readonly",s=>s.get("plist"),"ed").catch(()=>null);
+if(!pl){pl=[{id:1,name:"Монтаж 1",d:Date.now()}];const old=await idb("readonly",s=>s.get("proj"),"ed").catch(()=>null);if(old){await idb("readwrite",s=>s.put(old,"p:1"),"ed");await idb("readwrite",s=>s.delete("proj"),"ed")}await idb("readwrite",s=>s.put(pl,"plist"),"ed")}
+PL=pl;const want=+localStorage.getItem("edP");await edOpen(PL.find(p=>p.id==want)?want:PL[0].id)}
+$("edProj").onchange=async()=>{edPause();await edSaveNow();await edOpen(+$("edProj").value);edTL();edProps()};
+$("edNew").onclick=async()=>{edPause();await edSaveNow();const id=Math.max(0,...PL.map(p=>p.id))+1;PL.push({id,name:"Монтаж "+id,d:Date.now()});await edOpen(id);$("edAddVerse").click();edTL();edProps()};
+$("edRen").onclick=()=>{const p=PL.find(p=>p.id==PID),n=prompt("Назва монтажу",p?p.name:"");if(p&&n&&n.trim()){p.name=n.trim().slice(0,40);edProjUI();edSaveNow()}};
+$("edDelP").onclick=async()=>{if(!confirm("Видалити цей монтаж разом з його файлами?"))return;edPause();await idb("readwrite",s=>s.delete("p:"+PID),"ed").catch(()=>{});PL=PL.filter(p=>p.id!=PID);if(!PL.length)PL=[{id:Math.max(1,PID+1),name:"Монтаж "+Math.max(1,PID+1),d:Date.now()}];
+await idb("readwrite",s=>s.put(PL,"plist"),"ed");await edOpen(PL[0].id);await edGC();edTL();edProps()};
+function edMode(on){ED.on=on;try{localStorage.setItem("edOn",on?"1":"")}catch(e){}$("mSimple").classList.toggle("on",!on);$("mEdit").classList.toggle("on",on);$("edPanel").hidden=!on;document.querySelectorAll("#studio .panel>.card").forEach(c=>c.hidden=on&&!c.classList.contains("keep"));$("play").hidden=on;
+if(on){stopMusic();if(!ED.clips.length)$("edAddVerse").click();edTL();edProps();edUndoUI()}else{edPause();restart()}ED.ver++}
+$("mSimple").onclick=()=>edMode(false);$("mEdit").onclick=async()=>{$("edInfo").textContent="Відкриваю збережений монтаж…";await ED.ready;edMode(true)};
 /* ---- adding clips ---- */
 function vidEl(u){const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=u;v.load();return v}
 function thumbOf(el,w,h){try{const c=document.createElement("canvas");c.width=80;c.height=Math.round(80*h/w)||80;c.getContext("2d").drawImage(el,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.6)}catch(e){return""}}
-async function edFile(f,tr){const u=URL.createObjectURL(f),nm=f.name.replace(/\.[^.]+$/,""),mk=await edPut(f);
-if(f.type.startsWith("image")){const im=new Image();im.src=u;await im.decode().catch(()=>{});const t2=tr||"v1";edAdd({tr:t2,kind:"image",el:im,media:mk,name:nm,start:t2=="v2"?ED.t:edEndOf(t2),len:4,fade:true,kb:true,dim:25,size:.45,px:.5,py:.25,thumb:thumbOf(im,im.naturalWidth,im.naturalHeight)});return}
+async function edFile(f,tr){const nm=f.name.replace(/\.[^.]+$/,""),mk=await edPut(f),u=ED.mc[mk].url;
+if(f.type.startsWith("image")){const im=new Image();im.src=u;await im.decode().catch(()=>{});ED.mc[mk].img=im;const t2=tr||"v1";edAdd({tr:t2,kind:"image",el:im,media:mk,name:nm,start:t2=="v2"?ED.t:edEndOf(t2),len:4,fade:true,kb:true,dim:25,size:.45,px:.5,py:.25,thumb:thumbOf(im,im.naturalWidth,im.naturalHeight)});return}
 if(f.type.startsWith("video")){const v=vidEl(u);await new Promise(r=>{v.onloadeddata=r;v.onerror=r;setTimeout(r,8000)});const len=isFinite(v.duration)?v.duration:5,t2=tr||"v1",st=t2=="v2"?ED.t:edEndOf(t2);
 edAdd({tr:t2,kind:"video",el:v,url:u,media:mk,name:nm,start:st,len,in:0,srcLen:len,fade:false,kb:false,dim:20,size:.45,px:.5,py:.25,thumb:thumbOf(v,v.videoWidth,v.videoHeight)});
-try{const buf=await audio().decodeAudioData(await f.arrayBuffer());edAdd({tr:"a1",kind:"audio",buf,media:mk,name:"Звук: "+nm,start:st,len:Math.min(len,buf.duration),in:0,srcLen:buf.duration,vol:100,fade:false})}catch(e){}return}
-if(f.type.startsWith("audio")||/\.(mp3|m4a|wav|ogg|aac|opus)$/i.test(f.name)){try{const buf=await audio().decodeAudioData(await f.arrayBuffer());const t2=tr||"a1";edAdd({tr:t2,kind:"audio",buf,media:mk,name:nm,start:t2=="a1"?ED.t:ED.t,len:Math.min(buf.duration,Math.max(edDur(),buf.duration>edDur()&&ED.clips.length?edDur():buf.duration)),in:0,srcLen:buf.duration,vol:t2=="a1"?70:110,fade:t2=="a1"})}catch(e){$("edInfo").textContent="Не вдалося прочитати аудіо: "+f.name}}}
+try{const buf=await audio().decodeAudioData(await f.arrayBuffer());ED.mc[mk].buf=buf;edAdd({tr:"a1",kind:"audio",buf,media:mk,name:"Звук: "+nm,start:st,len:Math.min(len,buf.duration),in:0,srcLen:buf.duration,vol:100,fade:false})}catch(e){}return}
+if(f.type.startsWith("audio")||/\.(mp3|m4a|wav|ogg|aac|opus)$/i.test(f.name)){try{const buf=await audio().decodeAudioData(await f.arrayBuffer());ED.mc[mk].buf=buf;const t2=tr||"a1";edAdd({tr:t2,kind:"audio",buf,media:mk,name:nm,start:t2=="a1"?ED.t:ED.t,len:Math.min(buf.duration,Math.max(edDur(),buf.duration>edDur()&&ED.clips.length?edDur():buf.duration)),in:0,srcLen:buf.duration,vol:t2=="a1"?70:110,fade:t2=="a1"})}catch(e){$("edInfo").textContent="Не вдалося прочитати аудіо: "+f.name}}}
 let edTr=null;
 $("edIn").onchange=async e=>{const fs=[...e.target.files];e.target.value="";$("edInfo").textContent="Додаю…";for(const f of fs)await edFile(f,edTr);edTr=null;edChanged()};
 $("edAddV").onclick=()=>{edTr="v1";$("edIn").accept="video/*,image/*";$("edIn").click()};
@@ -1156,34 +1258,70 @@ $("edAddT").onclick=()=>edAdd({tr:"t",kind:"text",name:"Ваш текст",text:
 $("edAddVerse").onclick=()=>{const txt=$("txt").value.trim(),ref=$("ref").value.trim(),st=ED.t,len=Math.max(5,Math.min(20,txt.split(/\s+/).length*.45+2));
 edAdd({tr:"t",kind:"text",name:txt.slice(0,30),text:"«"+txt+"»",start:st,len,anim:"words",font:$("font").value,size:txt.length>200?52:txt.length>100?66:84,y:.42,col:"#ffffff",band:false});
 if(ref)edAdd({tr:"t",kind:"text",name:ref,text:ref,start:st+1,len:len-1,anim:"fade",font:"sans",size:50,y:.66,col:"#ffd27f",band:false})};
-$("edAddM").onclick=async()=>{const kind=mus=="none"||mus=="own"?"calm":mus,D=Math.max(8,Math.ceil(edDur()));$("edInfo").textContent="Створюю мелодію…";try{const buf=await renderMusic(kind,D),mk=await edPut(wavOf(buf));edAdd({tr:"a1",kind:"audio",buf,media:mk,name:"Мелодія: "+(MUS.find(m=>m[0]==kind)||[0,kind])[1],start:0,len:D,in:0,srcLen:buf.duration,vol:60,fade:true})}catch(e){$("edInfo").textContent="Не вдалося: "+e.message}};
-$("edAddVo").onclick=()=>{if(!voiceBuf){$("edInfo").textContent="Спершу запишіть озвучку в простому режимі («Озвучка своїм голосом») або додайте аудіофайл.";edTr="a2";$("edIn").accept="audio/*";$("edIn").click();return}edPut(wavOf(voiceBuf)).then(mk=>edAdd({tr:"a2",kind:"audio",buf:voiceBuf,media:mk,name:"Озвучка",start:ED.t,len:voiceBuf.duration,in:0,srcLen:voiceBuf.duration,vol:115,fade:false}))};
+$("edAddM").onclick=async()=>{const kind=mus=="none"||mus=="own"?"calm":mus,D=Math.max(8,Math.ceil(edDur()));$("edInfo").textContent="Створюю мелодію…";try{const buf=await renderMusic(kind,D),mk=await edPut(wavOf(buf),{buf});edAdd({tr:"a1",kind:"audio",buf,media:mk,name:"Мелодія: "+(MUS.find(m=>m[0]==kind)||[0,kind])[1],start:0,len:D,in:0,srcLen:buf.duration,vol:60,fade:true})}catch(e){$("edInfo").textContent="Не вдалося: "+e.message}};
+$("edAddVo").onclick=()=>{if(!voiceBuf){$("edInfo").textContent="Спершу запишіть озвучку в простому режимі («Озвучка своїм голосом») або додайте аудіофайл.";edTr="a2";$("edIn").accept="audio/*";$("edIn").click();return}edPut(wavOf(voiceBuf),{buf:voiceBuf}).then(mk=>edAdd({tr:"a2",kind:"audio",buf:voiceBuf,media:mk,name:"Озвучка",start:ED.t,len:voiceBuf.duration,in:0,srcLen:voiceBuf.duration,vol:115,fade:false}))};
 $("edPlay").onclick=edPlay;$("edZm").onclick=()=>{ED.z=Math.max(8,ED.z/1.5);edTL()};$("edZp").onclick=()=>{ED.z=Math.min(200,ED.z*1.5);edTL()};
 $("edSig").onchange=()=>{ED.sig=$("edSig").checked;ED.ver++;edSave()};
 $("edClear").onclick=()=>{if(!ED.clips.length||confirm("Очистити всі доріжки?")){edPause();ED.clips=[];ED.sel=null;ED.t=0;edChanged()}};
-function edMode(on){ED.on=on;try{localStorage.setItem("edOn",on?"1":"")}catch(e){}$("mSimple").classList.toggle("on",!on);$("mEdit").classList.toggle("on",on);$("edPanel").hidden=!on;document.querySelectorAll("#studio .panel>.card").forEach(c=>c.hidden=on&&!c.classList.contains("keep"));$("play").hidden=on;
-if(on){stopMusic();if(!ED.clips.length){ED.sig=true;$("edSig").checked=true;$("edAddVerse").click()}edTL();edProps()}else{edPause();restart()}ED.ver++}
-$("mSimple").onclick=()=>edMode(false);$("mEdit").onclick=async()=>{$("edInfo").textContent="Відкриваю збережений монтаж…";await ED.ready;edMode(true)};
-/* ---- keeping the project between launches: clip list + the media files in IndexedDB ---- */
-async function edPut(blob){const k="m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);try{await idb("readwrite",s=>s.put(blob,k),"ed")}catch(e){}return k}
 function wavOf(b){const ch=Math.min(2,b.numberOfChannels),n=b.length,sr=b.sampleRate,buf=new ArrayBuffer(44+n*ch*2),v=new DataView(buf),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
 w(0,"RIFF");v.setUint32(4,36+n*ch*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,sr,true);v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*ch*2,true);
 const d=[...Array(ch)].map((_,i)=>b.getChannelData(i));let o=44;for(let i=0;i<n;i++)for(let c=0;c<ch;c++){const s=Math.max(-1,Math.min(1,d[c][i]));v.setInt16(o,s<0?s*32768:s*32767,true);o+=2}return new Blob([buf],{type:"audio/wav"})}
-let edSaveT=null;
-function edSave(){clearTimeout(edSaveT);edSaveT=setTimeout(async()=>{const clips=ED.clips.map(c=>{const o={};for(const k in c)if(!["el","buf","url","_ln"].includes(k))o[k]=c[k];return o});
-try{await idb("readwrite",s=>s.put({clips,id:ED.id,z:ED.z,sig:ED.sig,t:ED.t},"proj"),"ed");const used=new Set(clips.map(c=>c.media));const keys=await idb("readonly",s=>s.getAllKeys(),"ed");
-for(const k of keys||[])if(k!="proj"&&!used.has(k))await idb("readwrite",s=>s.delete(k),"ed")}catch(e){}},700)}
-async function edLoad(){let p;try{p=await idb("readonly",s=>s.get("proj"),"ed")}catch(e){return}if(!p||!p.clips||!p.clips.length)return;
-const blobs={},bufs={};const getB=async k=>k in blobs?blobs[k]:(blobs[k]=await idb("readonly",s=>s.get(k),"ed").catch(()=>null));
-for(const o of p.clips){const c={...o},b=c.media?await getB(c.media):null;
-if(c.kind=="text"){ED.clips.push(c);continue}if(!b)continue;
-if(c.kind=="image"){const im=new Image();im.src=URL.createObjectURL(b);await im.decode().catch(()=>{});c.el=im}
-else if(c.kind=="video"){if(!b.__u)b.__u=URL.createObjectURL(b);c.url=b.__u;c.el=vidEl(c.url)}
-else if(c.kind=="audio"){try{if(!bufs[c.media])bufs[c.media]=await audio().decodeAudioData(await b.arrayBuffer());c.buf=bufs[c.media]}catch(e){continue}}
-ED.clips.push(c)}
-ED.id=Math.max(p.id||1,...ED.clips.map(c=>c.id+1));ED.z=p.z||40;ED.sig=p.sig!==false;ED.t=p.t||0;$("edSig").checked=ED.sig;ED.ver++}
 ED.ready=edLoad().catch(()=>{});ED.ready.then(()=>{if(localStorage.getItem("edOn"))edMode(true)});
 
+
+/* ---------- compare one verse in every translation ---------- */
+$("cmpB").onclick=async()=>{const v=[...sel].sort((a,b)=>a-b)[0];if(v==null)return;$("cmp").hidden=false;$("cmpBody").innerHTML='<p class="note">Завантажую…</p>';let h="";
+for(const [k,t] of Object.entries(TR)){let d;try{d=await loadTr(k)}catch(e){continue}const tx=d[pos.b]&&d[pos.b][pos.c]&&d[pos.b][pos.c][v];if(!tx)continue;h+=`<div class="hit"><b>${esc(t.n||t.s||k)} · ${esc(BN[t.l||"uk"][pos.b])} ${pos.c+1}:${v+1}</b>${esc(tx)}</div>`}
+$("cmpBody").innerHTML=h||'<p class="note">Немає тексту.</p>';showChap(v)};
+$("cmpX").onclick=()=>$("cmp").hidden=true;
+/* ---------- map of Bible places ---------- */
+const MAPS={a:{b:[34.15,30.95,36.15,33.45],w:800,h:1000,pts:[["Єрусалим",31.778,35.235,"Храм, розп'яття і воскресіння Ісуса.","Луки 24:6"],["Віфлеєм",31.705,35.2,"Тут народився Ісус.","Матвія 2:1"],["Назарет",32.70,35.30,"Місто, де виріс Ісус.","Луки 2:51"],["Капернаум",32.88,35.575,"Дім Ісуса під час служіння.","Матвія 4:13"],["Кана",32.75,35.34,"Перше чудо: вода стала вином.","Івана 2:11"],["Галилейське море",32.80,35.60,"Ісус іде по воді, улов риби.","Матвія 14:25"],["Йордан",31.837,35.55,"Хрещення Ісуса.","Матвія 3:16"],["Єрихон",31.87,35.44,"Стіни впали; Закхей.","Луки 19:5"],["Сихар",32.21,35.28,"Ісус і самарянка біля криниці.","Івана 4:14"],["Кесарія Пилипова",33.25,35.69,"«Ти — Христос, Син Бога Живого».","Матвія 16:16"],["Кармел",32.73,35.05,"Ілля і вогонь з неба.","1 Царів 18:38"],["Хеврон",31.53,35.10,"Тут жив і похований Авраам.","Буття 13:18"],["Беер-Шева",31.25,34.79,"Криниця Авраамова.","Буття 21:31"],["Яффа",32.05,34.75,"Йона; видіння Петра.","Дії 10:11"],["Кесарія",32.50,34.89,"Корнилій приймає Святого Духа.","Дії 10:44"],["Мертве море",31.50,35.48,"Найнижче місце на землі.","Єзекіїля 47:8"]]},
+p:{b:[12,30,37,42.5],w:1000,h:500,pts:[["Єрусалим",31.778,35.235,"Звідси вийшла Добра Звістка.","Дії 1:8"],["Дамаск",33.51,36.29,"Навернення Савла.","Дії 9:3"],["Тарс",36.92,34.9,"Рідне місто Павла.","Дії 22:3"],["Антіохія",36.2,36.16,"Тут учнів назвали християнами.","Дії 11:26"],["Кіпр",35.18,33.9,"Перша подорож.","Дії 13:4"],["Галатія",39.93,32.85,"Послання до галатів.","Галатів 1:2"],["Ефес",37.94,27.34,"Павло прожив тут 3 роки.","Дії 19:10"],["Філіппи",41.01,24.29,"Лідія; спів у в'язниці.","Дії 16:25"],["Солунь",40.64,22.94,"Послання до солунян.","Дії 17:1"],["Афіни",37.98,23.73,"Проповідь на Ареопазі.","Дії 17:22"],["Коринт",37.91,22.88,"Павло і Акила.","Дії 18:1"],["Патмос",37.32,26.55,"Іван отримав Об'явлення.","Об'явлення 1:9"],["Мальта",35.9,14.45,"Корабельна аварія.","Дії 28:1"],["Рим",41.9,12.5,"Павло проповідує у Римі.","Дії 28:31"]],
+routes:[["#e0443e",["Антіохія","Кіпр","Галатія","Антіохія"]],["#2a7de1",["Антіохія","Тарс","Галатія","Філіппи","Солунь","Афіни","Коринт","Ефес","Єрусалим"]],["#2f9e5b",["Антіохія","Галатія","Ефес","Філіппи","Коринт","Філіппи","Тарс","Єрусалим"]],["#8a4fd1",["Єрусалим","Кесарія","Кіпр","Мальта","Рим"]]]}};
+MAPS.p.pts.push(["Кесарія",32.5,34.89,"Павло два роки під вартою.","Дії 24:27"]);
+let mapK="a";
+function mapUI(){const M=MAPS[mapK],[x0,y0,x1,y1]=M.b,X=lon=>(lon-x0)/(x1-x0)*100,Y=lat=>(y1-lat)/(y1-y0)*100;
+$("mapImg").src=`https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/export?bbox=${M.b.join(",")}&bboxSR=4326&imageSR=4326&size=${M.w},${M.h}&format=jpg&f=image`;$("mapImg").style.aspectRatio=M.w+"/"+M.h;
+$("mapPins").innerHTML=M.pts.map((p,i)=>`<span style="left:${X(p[2])}%;top:${Y(p[1])}%">${esc(p[0])}</span><button data-i="${i}" style="left:${X(p[2])}%;top:${Y(p[1])}%" aria-label="${esc(p[0])}"></button>`).join("");
+$("mapSvg").setAttribute("viewBox","0 0 100 100");$("mapSvg").innerHTML=(M.routes||[]).map(([col,names])=>`<polyline fill="none" stroke="${col}" stroke-width=".5" stroke-dasharray="1.2 .8" points="${names.map(n=>{const p=M.pts.find(q=>q[0]==n);return X(p[2])+","+Y(p[1])}).join(" ")}"/>`).join("");
+$("mapInfo").innerHTML=mapK=="p"?'<span style="color:#e0443e">●</span> 1-ша подорож <span style="color:#2a7de1">●</span> 2-га <span style="color:#2f9e5b">●</span> 3-тя <span style="color:#8a4fd1">●</span> до Риму. Торкніться точки.':"Торкніться точки на мапі.";
+$("mapA").classList.toggle("on",mapK=="a");$("mapP").classList.toggle("on",mapK=="p")}
+$("mapB").onclick=()=>{$("map").hidden=false;mapUI()};$("mapX").onclick=()=>$("map").hidden=true;$("mapA").onclick=()=>{mapK="a";mapUI()};$("mapP").onclick=()=>{mapK="p";mapUI()};
+$("mapPins").onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=MAPS[mapK].pts[+b.dataset.i];document.querySelectorAll("#mapPins button").forEach(x=>x.classList.toggle("on",x===b));
+$("mapInfo").innerHTML=`<b style="color:var(--acc)">${esc(p[0])}</b> — ${esc(p[3])} <button id="mapGo" style="margin-top:8px;width:100%">${I("book")}Читати: ${esc(p[4])}</button>`;
+$("mapGo").onclick=async()=>{await loadTr(pos.tr);const r=findRef(p[4]);if(!r||!BIB[pos.tr][r.b]||!BIB[pos.tr][r.b][r.c])return;$("map").hidden=true;pos.b=r.b;pos.c=r.c;sel=new Set(r.v!=null?[r.v]:[]);showChap(r.v)}};
+/* ---------- quiz: fill in the missing word from the chapter just read ---------- */
+let QZ=null;
+function quizMake(){const ch=BIB[pos.tr][pos.b][pos.c]||[],clean=w=>w.replace(/[^\p{L}'’-]/gu,""),pool=[...new Set(ch.flatMap(t=>(t||"").split(/\s+/).map(clean)).filter(w=>w.length>=5))];
+const vs=ch.map((t,i)=>[t,i]).filter(([t])=>t&&t.split(/\s+/).some(w=>clean(w).length>=5));for(let i=vs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[vs[i],vs[j]]=[vs[j],vs[i]]}
+const qs=vs.slice(0,5).map(([t,i])=>{const ws=t.split(/\s+/),cand=ws.map((w,k)=>[clean(w),k]).filter(([w])=>w.length>=5),[ans,k]=cand.sort((a,b)=>b[0].length-a[0].length)[Math.floor(Math.random()*Math.min(3,cand.length))];
+const opts=[ans];const rest=pool.filter(w=>w.toLowerCase()!=ans.toLowerCase());while(opts.length<4&&rest.length){opts.push(rest.splice(Math.floor(Math.random()*rest.length),1)[0])}opts.sort(()=>Math.random()-.5);
+return{t:ws.map((w,n)=>n==k?w.replace(ans,"_____"):w).join(" "),v:i,ans,opts}});QZ={qs,i:0,ok:0,done:false}}
+function quizUI(){if(!QZ.qs.length){$("quizBody").innerHTML='<p class="note">У цьому розділі замало тексту для тесту.</p>';return}
+if(QZ.i>=QZ.qs.length){$("quizBody").innerHTML=`<h3 style="text-align:center;font-size:28px">${QZ.ok} з ${QZ.qs.length}</h3><p class="note" style="text-align:center">${QZ.ok==QZ.qs.length?"Чудово! Ви уважно прочитали розділ 🙌":QZ.ok>=3?"Добре! Перечитайте вірші з помилками.":"Спробуйте прочитати розділ ще раз."}</p><button id="qAgain" class="main" style="width:100%">Ще раз</button>`;$("qAgain").onclick=()=>{quizMake();quizUI()};return}
+const q=QZ.qs[QZ.i];$("quizBody").innerHTML=`<p class="note">Питання ${QZ.i+1} з ${QZ.qs.length} · вірш ${q.v+1}</p><blockquote style="font:20px/1.5 Lora,Georgia,serif;margin:0">${esc(q.t)}</blockquote><div class="qopt">${q.opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`}
+$("quizBody").onclick=e=>{const b=e.target.closest("[data-o]");if(!b||!QZ||QZ.lock)return;const q=QZ.qs[QZ.i],good=b.dataset.o==q.ans;if(good)QZ.ok++;b.classList.add(good?"ok":"no");
+if(!good)document.querySelectorAll("#quizBody [data-o]").forEach(x=>{if(x.dataset.o==q.ans)x.classList.add("ok")});QZ.lock=true;setTimeout(()=>{QZ.lock=false;QZ.i++;quizUI()},good?700:1600)};
+$("quizB").onclick=async()=>{await loadTr(pos.tr);quizMake();quizUI();$("quiz").hidden=false};$("quizX").onclick=()=>$("quiz").hidden=true;
+/* ---------- week of ideas for TikTok ---------- */
+const QS={"Надія":["Що робити, коли все погано?","Чи є вихід, коли здається, що немає?","Звідки брати сили жити далі?"],"Страх":["Що робити, коли страшно?","Як перестати тривожитись?","Хто захистить мене?"],"Любов":["Що таке справжня любов?","Чи любить мене Бог?","Як любити тих, хто ранить?"],"Втіха":["Як пережити біль утрати?","Чи бачить Бог мої сльози?","Де знайти спокій?"],"Сім'я":["Як зберегти мир у родині?","Як виховувати дітей?","Як шанувати батьків?"],"Подяка":["За що подякувати Богу сьогодні?","Як радіти кожному дню?","Чому важливо дякувати?"]};
+let wkSeed=0;
+function rnd(n){wkSeed=(wkSeed*9301+49297)%233280;return Math.floor(wkSeed/233280*n)}
+async function weekUI(){let d;try{d=await loadTr("uk")}catch(e){return}const base=new Date();wkSeed=(+localStorage.getItem("wkSeed")||0)+base.getFullYear()*400+Math.floor((base-new Date(base.getFullYear(),0,1))/864e5/7)*13;
+let h="";WK=[];for(let i=0;i<7;i++){const day=new Date();day.setDate(day.getDate()+i);const t=THM[rnd(THM.length)],r=t[5][rnd(t[5].length)],q=QS[t[0]][rnd(3)];
+let v=(d[r[0]][r[1]-1]||[])[r[2]-1]||"";v=v.replace(/^Давидів\.\s*/,"").replace(/[„“]/g,"").replace(/[,;:—–\s]+$/,"");v=v.charAt(0).toUpperCase()+v.slice(1);const ref=`${BN.uk[r[0]]} ${r[1]}:${r[2]}`;WK.push({t,v,ref,q});
+h+=`<div class="wk"><div><b>${day.toLocaleDateString("uk-UA",{weekday:"short",day:"numeric",month:"short"})} · ${t[0]}</b>${esc(q)}<i>${esc(ref)}</i></div><button data-w="${i}">${I("film")}Зробити</button></div>`}$("week").innerHTML=h}
+let WK=[];
+$("week").onclick=e=>{const b=e.target.closest("[data-w]");if(!b)return;const w=WK[+b.dataset.w],t=w.t;$("txt").value=w.v;$("ref").value=w.ref;$("qText").value=w.q;bg=t[1];mus=t[2];anim=t[3];$("font").value=t[4];set.bg=bg;set.mus=mus;saveSet();
+if(ED.on)edMode(false);tab("studio");mark();restart();capEdited=false;refreshCap();scrollTo(0,0)};
+$("weekNew").onclick=()=>{try{localStorage.setItem("wkSeed",(+localStorage.getItem("wkSeed")||0)+1)}catch(e){}weekUI()};
+/* ---------- publishing calendar ---------- */
+const DN=["Пн","Вт","Ср","Чт","Пт","Сб","Нд"];let POST={days:0,hour:18};try{Object.assign(POST,JSON.parse(localStorage.getItem("post")||"{}"))}catch(e){}
+$("postH").innerHTML=[...Array(17)].map((_,i)=>`<option value="${i+6}">${i+6}:00</option>`).join("");
+function postUI(){$("postDays").innerHTML=DN.map((d,i)=>`<button data-d="${i}" class="${POST.days&(1<<i)?"on":""}">${d}</button>`).join("");$("postH").value=POST.hour;
+const n=DN.filter((_,i)=>POST.days&(1<<i));$("postNote").textContent=n.length?`Нагадування: ${n.join(", ")} о ${POST.hour}:00.`+(window.AndroidBridge&&AndroidBridge.postSet?"":" Працює в застосунку для Android."):"Виберіть дні публікацій."}
+function postSave(){try{localStorage.setItem("post",JSON.stringify(POST))}catch(e){}const A=window.AndroidBridge;if(A&&A.postSet)A.postSet(POST.days,POST.hour);postUI()}
+$("postDays").onclick=e=>{const b=e.target.closest("[data-d]");if(!b)return;POST.days^=1<<+b.dataset.d;postSave()};$("postH").onchange=()=>{POST.hour=+$("postH").value;postSave()};postUI();
 pick(0);mark();showShare();refreshCap();window.refreshCap=refreshCap;
 tab(localStorage.getItem("tab")||"day");
 document.fonts?.ready.then(restart);

@@ -296,6 +296,12 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void postSet(int days, int hour) {
+            getSharedPreferences("post", 0).edit().putInt("days", days).putInt("hour", hour).apply();
+            PostReceiver.schedule(MainActivity.this);
+        }
+
+        @JavascriptInterface
         public void planSet(long start, String labels) {
             getSharedPreferences("votd", 0).edit().putLong("planStart", start).putString("plan", labels).apply();
         }
