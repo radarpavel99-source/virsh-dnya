@@ -183,7 +183,7 @@ public class MainActivity extends Activity {
             tts.setSpeechRate(rate);
             android.speech.tts.Voice v = bestVoice(lang);
             if (v != null && !v.equals(tts.getVoice())) tts.setVoice(v);
-            tts.setPitch(0.96f);
+            tts.setPitch(pitch());
             /* calmer reading: a pause after every verse, like a person taking a breath */
             int r2 = tts.speak(text.replaceAll("\\s*[—–]\\s*", ", "), TextToSpeech.QUEUE_ADD, null, id);
             tts.playSilentUtterance(id.endsWith("h") ? 700 : 450, TextToSpeech.QUEUE_ADD, id + "p");
@@ -202,11 +202,21 @@ public class MainActivity extends Activity {
                 if (!v.getLocale().getLanguage().equals(l2)) continue;
                 if (v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
                 if (v.getName().equals(want)) return v;
-                int sc = v.getQuality() * 10 + (v.isNetworkConnectionRequired() ? 5 : 0) - v.getLatency();
+                int sc = (female() && isFemale(v.getName()) ? 100000 : 0) + v.getQuality() * 10 + (v.isNetworkConnectionRequired() ? 5 : 0) - v.getLatency();
                 if (sc > bs) { bs = sc; best = v; }
             }
             return best;
         }
+
+        private boolean female() { return getSharedPreferences("tts", MODE_PRIVATE).getBoolean("female", true); }
+        private boolean isFemale(String n) { return n.toLowerCase().matches(".*(female|smtf|-x-(hfd|sfg|iob|iog|tpc|tpf|ruc|rue|gba|gbc|gbg|cfn)).*"); }
+        private float pitch() { return female() ? 1.05f : 0.96f; }
+
+        @JavascriptInterface
+        public void ttsFemale(boolean on) { getSharedPreferences("tts", MODE_PRIVATE).edit().putBoolean("female", on).apply(); }
+
+        @JavascriptInterface
+        public boolean ttsIsFemale() { return female(); }
 
         @JavascriptInterface
         public String ttsVoices(String lang) {
@@ -217,7 +227,7 @@ public class MainActivity extends Activity {
                     if (!v.getLocale().getLanguage().equals(l2)) continue;
                     if (v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
                     org.json.JSONObject o = new org.json.JSONObject();
-                    o.put("name", v.getName()); o.put("q", v.getQuality()); o.put("net", v.isNetworkConnectionRequired());
+                    o.put("name", v.getName()); o.put("q", v.getQuality()); o.put("net", v.isNetworkConnectionRequired()); o.put("f", isFemale(v.getName()));
                     a.put(o);
                 }
                 android.speech.tts.Voice b = bestVoice(lang);
@@ -233,7 +243,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String ttsSample(String lang, String text) {
             if (!ttsReady) return "init";
-            tts.stop(); tts.setLanguage(Locale.forLanguageTag(lang)); tts.setSpeechRate(0.95f);
+            tts.stop(); tts.setLanguage(Locale.forLanguageTag(lang)); tts.setSpeechRate(0.95f); tts.setPitch(pitch());
             android.speech.tts.Voice v = bestVoice(lang); if (v != null) tts.setVoice(v);
             return tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "sample") == TextToSpeech.SUCCESS ? "ok" : "error";
         }
@@ -273,7 +283,7 @@ public class MainActivity extends Activity {
             int r = tts.setLanguage(Locale.forLanguageTag(lang));
             if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) return "missing";
             android.speech.tts.Voice v = bestVoice(lang); if (v != null) tts.setVoice(v);
-            tts.setSpeechRate(rate); tts.setPitch(0.96f);
+            tts.setSpeechRate(rate); tts.setPitch(pitch());
             java.io.File f = new java.io.File(getCacheDir(), "voice.wav");
             return tts.synthesizeToFile(text.replaceAll("\\s*[—–]\\s*", ", "), null, f, "tofile") == TextToSpeech.SUCCESS ? "ok" : "error";
         }

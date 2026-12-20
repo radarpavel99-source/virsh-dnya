@@ -254,6 +254,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 </div>
 <div id="voiceBox"><h3>Голос читання Біблії</h3>
 <div class="row"><select id="vcLang" aria-label="Мова"><option value="uk-UA">Українська</option><option value="ru-RU">Русский</option><option value="en-US">English</option></select></div>
+<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;font-weight:400;margin-top:10px"><input type="checkbox" id="vcFem"> Жіночий голос (м'якший тон)</label>
 <select id="vcSel" aria-label="Голос" style="margin-top:8px"></select>
 <div class="row" style="margin-top:8px"><button id="vcTry"><svg class="i"><use href="#i-sound"/></svg>Прослухати</button><button id="vcMore">Завантажити голоси</button></div>
 <p class="note" id="vcNote" style="margin-top:8px">Найприродніше звучать голоси «онлайн» (нейронні голоси Google, потрібен інтернет). Якщо голосів мало, натисніть «Завантажити голоси», встановіть «Синтезатор мовлення Google» і завантажте в ньому голоси потрібної мови.</p></div>
@@ -522,9 +523,10 @@ $("tSet").onclick=openSet;$("setX").onclick=()=>$("set").hidden=true;$("set").on
 const SAMPLE={"uk-UA":"Бо так полюбив Бог світ, що дав Сина Свого Однородженого.","ru-RU":"Ибо так возлюбил Бог мир, что отдал Сына Своего Единородного.","en-US":"For God so loved the world, that he gave his only begotten Son."};
 function vcFill(){const A=window.AndroidBridge;if(!A||!A.ttsVoices){$("voiceBox").hidden=true;return}let d;try{d=JSON.parse(A.ttsVoices($("vcLang").value))}catch(e){d={list:[],cur:""}}
 const L=d.list.sort((a,b)=>(b.q+(b.net?5:0))-(a.q+(a.net?5:0)));
-$("vcSel").innerHTML=L.length?L.map((v,i)=>{const g=/female|#f|-f\d|fem/i.test(v.name)?"жіночий":/male|#m|-m\d/i.test(v.name)?"чоловічий":"";return`<option value="${esc(v.name)}">Голос ${i+1}${g?" · "+g:""} · ${v.net?"онлайн, найприродніший":v.q>=400?"висока якість":"звичайний"}</option>`}).join(""):'<option value="">Голосів для цієї мови немає</option>';
-$("vcSel").value=d.cur}
+$("vcSel").innerHTML=L.length?L.map((v,i)=>{const g=v.f?"жіночий":"";return`<option value="${esc(v.name)}">Голос ${i+1}${g?" · "+g:""} · ${v.net?"онлайн, найприродніший":v.q>=400?"висока якість":"звичайний"}</option>`}).join(""):'<option value="">Голосів для цієї мови немає</option>';
+$("vcSel").value=d.cur;if(A.ttsIsFemale)$("vcFem").checked=A.ttsIsFemale()}
 $("vcLang").onchange=vcFill;
+$("vcFem").onchange=()=>{const A=window.AndroidBridge;A.ttsFemale($("vcFem").checked);A.ttsSetVoice($("vcLang").value,"");vcFill();A.ttsSample($("vcLang").value,SAMPLE[$("vcLang").value])};
 $("vcSel").onchange=()=>{const A=window.AndroidBridge;A.ttsSetVoice($("vcLang").value,$("vcSel").value);A.ttsSample($("vcLang").value,SAMPLE[$("vcLang").value])};
 $("vcTry").onclick=()=>{const A=window.AndroidBridge;if(A&&A.ttsSample)A.ttsSample($("vcLang").value,SAMPLE[$("vcLang").value])};
 $("vcMore").onclick=()=>{const A=window.AndroidBridge;A&&A.ttsSettings&&A.ttsSettings()};
