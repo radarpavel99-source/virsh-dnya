@@ -97,8 +97,8 @@ public class MainActivity extends Activity {
         tts = new TextToSpeech(this, st -> ttsReady = st == TextToSpeech.SUCCESS);
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
             @Override public void onStart(String id) { js("start", id); }
-            @Override public void onDone(String id) { js("done", id); }
-            @Override public void onError(String id) { js("error", id); }
+            @Override public void onDone(String id) { if (id.equals("tofile")) fileDone(true); else js("done", id); }
+            @Override public void onError(String id) { if (id.equals("tofile")) fileDone(false); else js("error", id); }
         });
         updater = new Updater(this);
         updater.check(false);
@@ -112,6 +112,17 @@ public class MainActivity extends Activity {
             pick.onReceiveValue(u == null ? null : new Uri[]{u});
             pick = null;
         }
+    }
+
+    /* a voice-over spoken by the phone's voice: hand the WAV to the page */
+    private void fileDone(boolean ok) {
+        String b64 = "";
+        try {
+            java.io.File f = new java.io.File(getCacheDir(), "voice.wav");
+            if (ok) b64 = Base64.encodeToString(java.nio.file.Files.readAllBytes(f.toPath()), Base64.NO_WRAP);
+        } catch (Exception ignored) { }
+        final String data = b64;
+        web.post(() -> web.evaluateJavascript("window.ttsFileDone&&ttsFileDone('" + data + "')", null));
     }
 
     private void js(String type, String id) {
@@ -254,6 +265,17 @@ public class MainActivity extends Activity {
             String v = getIntent() == null ? null : getIntent().getStringExtra("votd");
             if (v != null) getIntent().removeExtra("votd");
             return v == null ? "" : v;
+        }
+
+        @JavascriptInterface
+        public String ttsToFile(String text, String lang, float rate) {
+            if (!ttsReady) return "init";
+            int r = tts.setLanguage(Locale.forLanguageTag(lang));
+            if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) return "missing";
+            android.speech.tts.Voice v = bestVoice(lang); if (v != null) tts.setVoice(v);
+            tts.setSpeechRate(rate); tts.setPitch(0.96f);
+            java.io.File f = new java.io.File(getCacheDir(), "voice.wav");
+            return tts.synthesizeToFile(text.replaceAll("\\s*[—–]\\s*", ", "), null, f, "tofile") == TextToSpeech.SUCCESS ? "ok" : "error";
         }
 
         @JavascriptInterface

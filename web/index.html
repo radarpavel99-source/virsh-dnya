@@ -192,6 +192,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 </div>
 <div class="card">
 <h2><svg class="i"><use href="#i-mic"/></svg>Озвучка своїм голосом</h2>
+<button id="vTts" class="main" hidden><svg class="i"><use href="#i-sound"/></svg>Озвучити вірш голосом телефона</button>
 <div class="row"><button id="vRec"><svg class="i"><use href="#i-mic"/></svg>Записати голос</button><button id="vFile"><svg class="i"><use href="#i-folder"/></svg>Готовий запис</button></div>
 <div class="row" id="vCtl" hidden><button id="vPlay"><svg class="i"><use href="#i-play"/></svg>Прослухати з відео</button><button id="vDel"><svg class="i"><use href="#i-trash"/></svg>Видалити озвучку</button></div>
 <input type="file" id="vIn" accept="audio/*" style="display:none">
@@ -592,6 +593,17 @@ try{voiceBuf=await audio().decodeAudioData(await new Blob(ch).arrayBuffer());$("
 restart();vRec.start();vUI();const t1=performance.now();vTimer=setInterval(()=>{const left=Math.ceil(D-(performance.now()-t1)/1000);$("vNote").textContent=`● Читайте вголос… ${Math.max(0,left)} с`;if(left<=0&&vRec)vRec.stop()},200)}
 $("vRec").onclick=()=>{if(vRec)return vRec.stop();vStart()};
 $("vFile").onclick=()=>$("vIn").click();
+/* voice-over read by the phone's text-to-speech (same voice as Bible listening) */
+if(window.AndroidBridge&&window.AndroidBridge.ttsToFile)$("vTts").hidden=false;
+$("vTts").onclick=()=>{const t=$("txt").value.trim(),r=$("ref").value.trim();if(!t)return;
+const lang=/[іїєґ]/i.test(t)?"uk-UA":/[а-яё]/i.test(t)?"ru-RU":"en-US";
+const res=window.AndroidBridge.ttsToFile(t+(r?". "+r+".":""),lang,.9);
+$("vNote").textContent=res=="ok"?"Озвучую вірш…":res=="missing"?"На телефоні немає голосу для цієї мови — завантажте його в ⚙ Налаштуваннях → «Голос читання Біблії».":"Синтез мовлення ще запускається, спробуйте за секунду."};
+window.ttsFileDone=async b64=>{if(!b64){$("vNote").textContent="Не вдалося озвучити вірш.";return}
+try{const u=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));voiceBuf=await audio().decodeAudioData(u.buffer);
+const need=voiceBuf.duration+1.5,o=[...$("dur").options].map(x=>+x.value).find(x=>x>=need);if(o&&+$("dur").value<need)$("dur").value=o;
+$("vNote").textContent=`Готово: вірш озвучено (${voiceBuf.duration.toFixed(1)} с). Голос увійде у відео, музика під ним стане тихішою. Голос можна змінити в ⚙ Налаштуваннях.`;vUI();restart()}
+catch(e){$("vNote").textContent="Не вдалося відкрити озвучку."}};
 $("vIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("vNote").textContent="Відкриваю запис…";try{voiceBuf=await audio().decodeAudioData(await f.arrayBuffer());const D=+$("dur").value;$("vNote").textContent=`Озвучка: ${f.name} (${voiceBuf.duration.toFixed(1)} с).`+(voiceBuf.duration>D+.5?` Запис довший за відео — збільште «Тривалість» до ${Math.ceil(voiceBuf.duration)} с або більше.`:"");vUI()}catch(err){$("vNote").textContent="Не вдалося відкрити цей файл. Спробуйте MP3 або M4A."}e.target.value=""};
 $("vPlay").onclick=()=>{restart();playMusic(+$("dur").value)};
 $("vDel").onclick=()=>{voiceBuf=null;stopMusic();$("vNote").textContent="Озвучку видалено.";vUI()};
