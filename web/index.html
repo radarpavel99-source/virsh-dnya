@@ -209,9 +209,12 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 <form class="nav2" id="sf"><input id="q" type="search" placeholder="Пошук у цьому перекладі…" aria-label="Пошук"><button>Знайти</button></form>
 <div class="listen">
 <button id="lsn" class="main"><svg class="i"><use href="#i-sound"/></svg>Слухати розділ</button>
-<select id="rate" aria-label="Швидкість читання"><option value="0.8">0.8×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
+<select id="rate" aria-label="Швидкість читання"><option value="0.8">0.8×</option><option value="0.9" selected>0.9×</option><option value="1">1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
 <label><input type="checkbox" id="autoNext" checked> Далі сам</label>
 </div>
+<div class="listen"><button id="auAdd"><svg class="i"><use href="#i-music"/></svg>Аудіо-Біблія з файлів</button><button id="auDel" hidden><svg class="i"><use href="#i-trash"/></svg>Прибрати аудіо розділу</button></div>
+<input type="file" id="auIn" accept="audio/*" multiple style="display:none">
+<audio id="au" controls hidden style="width:100%;margin-top:8px"></audio>
 <p class="note" id="lsnNote" hidden></p>
 <div id="verses"><p class="note">Завантажую Біблію…</p></div>
 </section>
@@ -327,7 +330,7 @@ const trL=()=>(TR[pos.tr]||TR.uk).l;
 if(!TR[pos.tr])pos.tr="uk";
 function fillTr(){const o=Object.entries(TR).map(([k,t])=>`<option value="${k}">${esc(t.n)}</option>`).join("");$("tr").innerHTML=o+'<option value="__add">＋ Додати переклад з файлу…</option>';$("sTr").innerHTML=o;$("tr").value=pos.tr;
 $("impList").innerHTML=IMP.map(t=>`<div class="imp"><span>${esc(t.n)}</span><button data-del="${t.id}" aria-label="Видалити">${I("trash")}</button></div>`).join("")}
-function idb(mode,f){return new Promise((res,rej)=>{const q=indexedDB.open("virsh",1);q.onupgradeneeded=()=>q.result.createObjectStore("tr");q.onerror=()=>rej(q.error);q.onsuccess=()=>{const t=q.result.transaction("tr",mode),r=f(t.objectStore("tr"));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}})}
+function idb(mode,f,st="tr"){return new Promise((res,rej)=>{const q=indexedDB.open("virsh",2);q.onupgradeneeded=()=>{const d=q.result;for(const n of ["tr","audio"])if(!d.objectStoreNames.contains(n))d.createObjectStore(n)};q.onerror=()=>rej(q.error);q.onsuccess=()=>{const t=q.result.transaction(st,mode),r=f(t.objectStore(st));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}})}
 async function loadTr(code){if(BIB[code])return BIB[code];$("verses").innerHTML='<p class="note">Завантажую переклад…</p>';
 if(TR[code]&&TR[code].imp){const d=await idb("readonly",s=>s.get(code));if(!d)throw new Error("немає даних перекладу");return BIB[code]=d}
 const r=await fetch("bible/"+code+".json");BIB[code]=await r.json();return BIB[code]}
@@ -366,13 +369,13 @@ function refOf(){const v=[...sel].sort((a,b)=>a-b);if(!v.length)return"";let par
 function upd(){const n=sel.size;$("pickbar").hidden=!n;$("pickinfo").textContent=n?refOf()+(n>1?` · ${n} вірші`:""):"";document.querySelectorAll("#verses p[data-v]").forEach(p=>p.classList.toggle("sel",sel.has(+p.dataset.v)))}
 async function showChap(scrollTo){searchMode=false;const d=await loadTr(pos.tr);fillBooks();fillChaps();const ch=d[pos.b][pos.c];
 $("verses").innerHTML=`<h2>${esc(BN[trL()][pos.b])} ${pos.c+1}</h2>`+(ch.some(Boolean)?ch.map((t,i)=>t?`<p data-v="${i}"><sup>${i+1}</sup>${esc(t)}</p>`:"").join(""):'<p class="note">У цьому перекладі немає тексту цієї книги чи розділу.</p>')+`<div class="chs"><button id="pv">‹ Назад</button><button id="nx">Далі ›</button></div>`;
-upd();try{localStorage.setItem("bpos",JSON.stringify(pos))}catch(e){}
+upd();auUI();try{localStorage.setItem("bpos",JSON.stringify(pos))}catch(e){}
 if(scrollTo!=null){const el=document.querySelector(`#verses p[data-v="${scrollTo}"]`);el&&el.scrollIntoView({block:"center"})}else scrollTo===undefined&&$("bible").scrollIntoView()}
 /* ---------- listening (text-to-speech) ---------- */
 const LANG={uk:"uk-UA",ru:"ru-RU",en:"en-US"},CHW={uk:"розділ",ru:"глава",en:"chapter"};
 let tts={on:false,run:0,last:null};
 function ttsNote(t){$("lsnNote").hidden=!t;$("lsnNote").textContent=t||""}
-function ttsUI(){$("lsn").innerHTML=tts.on?I("stop")+"Зупинити":I("sound")+"Слухати розділ";if(!tts.on)document.querySelectorAll("#verses p.now").forEach(p=>p.classList.remove("now"))}
+function ttsUI(){$("lsn").innerHTML=tts.on?I("stop")+"Зупинити":I("sound")+"Слухати розділ";if(!tts.on)auUI();if(!tts.on)document.querySelectorAll("#verses p.now").forEach(p=>p.classList.remove("now"))}
 function ttsStop(){tts.on=false;tts.run++;const AB=window.AndroidBridge;try{if(AB&&AB.ttsStop)AB.ttsStop();else if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}ttsUI()}
 function ttsMark(id){const m=/^r(\d+)v(\d+)$/.exec(id||"");if(!m||+m[1]!==tts.run)return;document.querySelectorAll("#verses p.now").forEach(p=>p.classList.remove("now"));const el=document.querySelector(`#verses p[data-v="${m[2]}"]`);if(el){el.classList.add("now");el.scrollIntoView({block:"center",behavior:"smooth"})}}
 async function ttsDone(id){if(id!==tts.last||!tts.on)return;if($("autoNext").checked){const d=BIB[pos.tr];if(pos.c+1<d[pos.b].length||pos.b+1<d.length){step(1);await new Promise(r=>setTimeout(r,400));return ttsPlay(0)}}ttsStop()}
@@ -385,7 +388,21 @@ if(!window.speechSynthesis){ttsStop();ttsNote("Цей браузер не вмі
 speechSynthesis.cancel();const voices=speechSynthesis.getVoices(),v=voices.find(x=>x.lang.replace("_","-").toLowerCase().startsWith(lang.slice(0,2)));
 if(voices.length&&!v)ttsNote("У цьому браузері немає голосу для цієї мови — читатиме голос за замовчуванням.");
 for(const [id,t] of items){const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=rate;if(v)u.voice=v;u.onstart=()=>ttsEvent("start",id);u.onend=()=>ttsEvent("done",id);speechSynthesis.speak(u)}}
-$("lsn").onclick=()=>{if(tts.on)return ttsStop();const first=[...sel].sort((a,b)=>a-b)[0];ttsPlay(first??0)};
+/* human-read audio Bible: the user's own mp3 files, one per chapter, kept on the device */
+let auKeys=new Set();idb("readonly",s=>s.getAllKeys(),"audio").then(k=>{auKeys=new Set(k||[]);auUI()}).catch(()=>{});
+const auKey=()=>pos.b+"."+(pos.c+1);
+function auUI(){const has=auKeys.has(auKey());$("auDel").hidden=!has;if(!has){$("au").hidden=true;$("au").pause()}if(!tts.on)$("lsn").lastChild.textContent=has?"Слухати аудіо":"Слухати розділ"}
+async function auPlay(){const blob=await idb("readonly",s=>s.get(auKey()),"audio");if(!blob)return false;const a=$("au");if(a.src)URL.revokeObjectURL(a.src);a.src=URL.createObjectURL(blob);a.hidden=false;a.playbackRate=+$("rate").value;await a.play().catch(()=>{});return true}
+$("au").onended=()=>{if(!$("autoNext").checked)return;step(1);setTimeout(()=>{if(auKeys.has(auKey()))auPlay();else ttsPlay(0)},400)};
+$("auAdd").onclick=()=>$("auIn").click();
+$("auIn").onchange=async e=>{const fs=[...e.target.files];e.target.value="";let n=0;
+for(const f of fs){const nums=(f.name.replace(/\.[^.]+$/,"").match(/\d+/g)||[]).map(Number);let b=pos.b,c=pos.c+1;
+if(fs.length>1){if(nums.length>=2&&nums[nums.length-2]>=1&&nums[nums.length-2]<=66){b=nums[nums.length-2]-1;c=nums[nums.length-1]}else if(nums.length)c=nums[nums.length-1]}
+if(!BIB[pos.tr]||!BIB[pos.tr][b]||c<1||c>BIB[pos.tr][b].length)continue;
+await idb("readwrite",s=>s.put(f,b+"."+c),"audio");auKeys.add(b+"."+c);n++}
+ttsNote(n?`Додано аудіо: ${n} розд. ${fs.length>1?"Номери книги і розділу взято з назв файлів (наприклад 43_03.mp3 = Івана 3).":"Для розділу «"+BN[trL()][pos.b]+" "+(pos.c+1)+"»."}`:"Не вдалося зіставити файли з розділами. Назвіть їх так: номер книги_номер розділу, напр. 43_03.mp3.");auUI()};
+$("auDel").onclick=async()=>{await idb("readwrite",s=>s.delete(auKey()),"audio");auKeys.delete(auKey());auUI()};
+$("lsn").onclick=async()=>{if(!$("au").paused){$("au").pause();return}if(auKeys.has(auKey())&&!tts.on){ttsStop();if(await auPlay())return}if(tts.on)return ttsStop();const first=[...sel].sort((a,b)=>a-b)[0];ttsPlay(first??0)};
 $("rate").onchange=()=>{if(tts.on){const cur=document.querySelector("#verses p.now");ttsPlay(cur?+cur.dataset.v:0)}};
 function step(k){const d=BIB[pos.tr];let b=pos.b,c=pos.c+k;if(c<0){b--;if(b<0)return;c=d[b].length-1}else if(c>=d[b].length){b++;if(b>=d.length)return;c=0}pos.b=b;pos.c=c;sel.clear();showChap()}
 $("verses").onclick=e=>{if(e.target.id=="pv"){ttsStop();return step(-1)}if(e.target.id=="nx"){ttsStop();return step(1)}

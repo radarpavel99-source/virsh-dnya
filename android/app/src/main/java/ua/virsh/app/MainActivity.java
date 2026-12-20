@@ -156,7 +156,11 @@ public class MainActivity extends Activity {
             tts.setSpeechRate(rate);
             android.speech.tts.Voice v = bestVoice(lang);
             if (v != null && !v.equals(tts.getVoice())) tts.setVoice(v);
-            return tts.speak(text, TextToSpeech.QUEUE_ADD, null, id) == TextToSpeech.SUCCESS ? "ok" : "error";
+            tts.setPitch(0.96f);
+            /* calmer reading: a pause after every verse, like a person taking a breath */
+            int r2 = tts.speak(text.replaceAll("\\s*[—–]\\s*", ", "), TextToSpeech.QUEUE_ADD, null, id);
+            tts.playSilentUtterance(id.endsWith("h") ? 700 : 450, TextToSpeech.QUEUE_ADD, id + "p");
+            return r2 == TextToSpeech.SUCCESS ? "ok" : "error";
         }
 
         /* the most natural voice for a language: the one the user picked, else the highest quality one (network voices are neural) */
