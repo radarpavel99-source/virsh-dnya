@@ -474,7 +474,7 @@ const trL=()=>(TR[pos.tr]||TR.uk).l;
 if(!TR[pos.tr])pos.tr="uk";
 function fillTr(){const o=Object.entries(TR).map(([k,t])=>`<option value="${k}">${esc(t.n)}</option>`).join("");$("tr2").innerHTML='<option value="">Другий переклад: немає</option>'+Object.entries(TR).map(([k,t])=>`<option value="${k}">+ ${esc(t.n)}</option>`).join("");$("tr2").value=TR[tr2]?tr2:"";$("tr").innerHTML=o+'<option value="__add">＋ Додати переклад з файлу…</option>';$("sTr").innerHTML=o;$("tr").value=pos.tr;
 $("impList").innerHTML=IMP.map(t=>`<div class="imp"><span>${esc(t.n)}</span><button data-del="${t.id}" aria-label="Видалити">${I("trash")}</button></div>`).join("")}
-function idb(mode,f,st="tr"){return new Promise((res,rej)=>{const q=indexedDB.open("virsh",2);q.onupgradeneeded=()=>{const d=q.result;for(const n of ["tr","audio"])if(!d.objectStoreNames.contains(n))d.createObjectStore(n)};q.onerror=()=>rej(q.error);q.onsuccess=()=>{const t=q.result.transaction(st,mode),r=f(t.objectStore(st));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}})}
+function idb(mode,f,st="tr"){return new Promise((res,rej)=>{const q=indexedDB.open("virsh",3);q.onupgradeneeded=()=>{const d=q.result;for(const n of ["tr","audio","ed"])if(!d.objectStoreNames.contains(n))d.createObjectStore(n)};q.onerror=()=>rej(q.error);q.onsuccess=()=>{const t=q.result.transaction(st,mode),r=f(t.objectStore(st));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}})}
 async function loadTr(code){if(BIB[code])return BIB[code];$("verses").innerHTML='<p class="note">Завантажую переклад…</p>';
 if(TR[code]&&TR[code].imp){const d=await idb("readonly",s=>s.get(code));if(!d)throw new Error("немає даних перекладу");return BIB[code]=d}
 const r=await fetch("bible/"+code+".json");BIB[code]=await r.json();return BIB[code]}
@@ -1057,7 +1057,7 @@ const ED={on:false,ver:0,t:0,playing:false,z:40,sel:null,clips:[],nodes:[],id:1,
 const TRK=[["v1","Відео / фото"],["v2","Накладка"],["t","Текст"],["a1","Музика / звук"],["a2","Голос"]];
 function edDur(){return Math.min(600,Math.max(3,...ED.clips.map(c=>c.start+c.len)))}
 function vDur(){return ED.on?edDur():+$("dur").value}
-function edChanged(){ED.ver++;edTL();edProps()}
+function edChanged(){ED.ver++;edTL();edProps();edSave()}
 function edEndOf(tr){return Math.max(0,...ED.clips.filter(c=>c.tr==tr).map(c=>c.start+c.len))}
 function edAdd(c){c.id=ED.id++;ED.clips.push(c);ED.sel=c.id;edChanged();return c}
 function edGet(){return ED.clips.find(c=>c.id==ED.sel)}
@@ -1132,7 +1132,7 @@ if(c.tr=="v1")h+=chk("fade","Плавний перехід")+chk("kb","Пові�
 if(c.tr=="v2")h+=chk("fade","Плавний перехід")+rng("size","Розмір",.2,.9,.01)+rng("px","Положення ↔",.1,.9,.01)+rng("py","Положення ↕",.1,.9,.01);
 if(c.tr=="a1"||c.tr=="a2")h+=rng("vol","Гучність",0,150,1)+chk("fade","Плавно на початку й у кінці");
 h+=`<div class="row"><button data-act="split">${I("cut")}Розрізати</button><button data-act="dup">${I("copy")}Копія</button><button data-act="del">${I("trash")}Видалити</button></div>`;P.innerHTML=h}
-$("edProps").addEventListener("input",e=>{const c=edGet(),k=e.target.dataset.k;if(!c||!k)return;c[k]=e.target.type=="checkbox"?e.target.checked:e.target.type=="range"?+e.target.value:e.target.value;if(k=="text")c.name=c.text.slice(0,30);const pv=$("pv_"+k);if(pv)pv.textContent=c[k];ED.ver++;if(k=="text")edTL()});
+$("edProps").addEventListener("input",e=>{const c=edGet(),k=e.target.dataset.k;if(!c||!k)return;c[k]=e.target.type=="checkbox"?e.target.checked:e.target.type=="range"?+e.target.value:e.target.value;if(k=="text")c.name=c.text.slice(0,30);const pv=$("pv_"+k);if(pv)pv.textContent=c[k];ED.ver++;edSave();if(k=="text")edTL()});
 $("edProps").addEventListener("click",e=>{const b=e.target.closest("[data-act]"),c=edGet();if(!b||!c)return;const a=b.dataset.act;
 if(a=="del"){ED.clips=ED.clips.filter(k=>k!==c);ED.sel=null}
 if(a=="dup"){const n={...c,id:ED.id++,start:c.start+c.len};if(c.kind=="video"){n.el=vidEl(c.url)}ED.clips.push(n);ED.sel=n.id}
@@ -1141,12 +1141,12 @@ edChanged()});
 /* ---- adding clips ---- */
 function vidEl(u){const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=u;v.load();return v}
 function thumbOf(el,w,h){try{const c=document.createElement("canvas");c.width=80;c.height=Math.round(80*h/w)||80;c.getContext("2d").drawImage(el,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.6)}catch(e){return""}}
-async function edFile(f,tr){const u=URL.createObjectURL(f),nm=f.name.replace(/\.[^.]+$/,"");
-if(f.type.startsWith("image")){const im=new Image();im.src=u;await im.decode().catch(()=>{});const t2=tr||"v1";edAdd({tr:t2,kind:"image",el:im,name:nm,start:t2=="v2"?ED.t:edEndOf(t2),len:4,fade:true,kb:true,dim:25,size:.45,px:.5,py:.25,thumb:thumbOf(im,im.naturalWidth,im.naturalHeight)});return}
+async function edFile(f,tr){const u=URL.createObjectURL(f),nm=f.name.replace(/\.[^.]+$/,""),mk=await edPut(f);
+if(f.type.startsWith("image")){const im=new Image();im.src=u;await im.decode().catch(()=>{});const t2=tr||"v1";edAdd({tr:t2,kind:"image",el:im,media:mk,name:nm,start:t2=="v2"?ED.t:edEndOf(t2),len:4,fade:true,kb:true,dim:25,size:.45,px:.5,py:.25,thumb:thumbOf(im,im.naturalWidth,im.naturalHeight)});return}
 if(f.type.startsWith("video")){const v=vidEl(u);await new Promise(r=>{v.onloadeddata=r;v.onerror=r;setTimeout(r,8000)});const len=isFinite(v.duration)?v.duration:5,t2=tr||"v1",st=t2=="v2"?ED.t:edEndOf(t2);
-edAdd({tr:t2,kind:"video",el:v,url:u,name:nm,start:st,len,in:0,srcLen:len,fade:false,kb:false,dim:20,size:.45,px:.5,py:.25,thumb:thumbOf(v,v.videoWidth,v.videoHeight)});
-try{const buf=await audio().decodeAudioData(await f.arrayBuffer());edAdd({tr:"a1",kind:"audio",buf,name:"Звук: "+nm,start:st,len:Math.min(len,buf.duration),in:0,srcLen:buf.duration,vol:100,fade:false})}catch(e){}return}
-if(f.type.startsWith("audio")||/\.(mp3|m4a|wav|ogg|aac|opus)$/i.test(f.name)){try{const buf=await audio().decodeAudioData(await f.arrayBuffer());const t2=tr||"a1";edAdd({tr:t2,kind:"audio",buf,name:nm,start:t2=="a1"?ED.t:ED.t,len:Math.min(buf.duration,Math.max(edDur(),buf.duration>edDur()&&ED.clips.length?edDur():buf.duration)),in:0,srcLen:buf.duration,vol:t2=="a1"?70:110,fade:t2=="a1"})}catch(e){$("edInfo").textContent="Не вдалося прочитати аудіо: "+f.name}}}
+edAdd({tr:t2,kind:"video",el:v,url:u,media:mk,name:nm,start:st,len,in:0,srcLen:len,fade:false,kb:false,dim:20,size:.45,px:.5,py:.25,thumb:thumbOf(v,v.videoWidth,v.videoHeight)});
+try{const buf=await audio().decodeAudioData(await f.arrayBuffer());edAdd({tr:"a1",kind:"audio",buf,media:mk,name:"Звук: "+nm,start:st,len:Math.min(len,buf.duration),in:0,srcLen:buf.duration,vol:100,fade:false})}catch(e){}return}
+if(f.type.startsWith("audio")||/\.(mp3|m4a|wav|ogg|aac|opus)$/i.test(f.name)){try{const buf=await audio().decodeAudioData(await f.arrayBuffer());const t2=tr||"a1";edAdd({tr:t2,kind:"audio",buf,media:mk,name:nm,start:t2=="a1"?ED.t:ED.t,len:Math.min(buf.duration,Math.max(edDur(),buf.duration>edDur()&&ED.clips.length?edDur():buf.duration)),in:0,srcLen:buf.duration,vol:t2=="a1"?70:110,fade:t2=="a1"})}catch(e){$("edInfo").textContent="Не вдалося прочитати аудіо: "+f.name}}}
 let edTr=null;
 $("edIn").onchange=async e=>{const fs=[...e.target.files];e.target.value="";$("edInfo").textContent="Додаю…";for(const f of fs)await edFile(f,edTr);edTr=null;edChanged()};
 $("edAddV").onclick=()=>{edTr="v1";$("edIn").accept="video/*,image/*";$("edIn").click()};
@@ -1156,14 +1156,33 @@ $("edAddT").onclick=()=>edAdd({tr:"t",kind:"text",name:"Ваш текст",text:
 $("edAddVerse").onclick=()=>{const txt=$("txt").value.trim(),ref=$("ref").value.trim(),st=ED.t,len=Math.max(5,Math.min(20,txt.split(/\s+/).length*.45+2));
 edAdd({tr:"t",kind:"text",name:txt.slice(0,30),text:"«"+txt+"»",start:st,len,anim:"words",font:$("font").value,size:txt.length>200?52:txt.length>100?66:84,y:.42,col:"#ffffff",band:false});
 if(ref)edAdd({tr:"t",kind:"text",name:ref,text:ref,start:st+1,len:len-1,anim:"fade",font:"sans",size:50,y:.66,col:"#ffd27f",band:false})};
-$("edAddM").onclick=async()=>{const kind=mus=="none"||mus=="own"?"calm":mus,D=Math.max(8,Math.ceil(edDur()));$("edInfo").textContent="Створюю мелодію…";try{const buf=await renderMusic(kind,D);edAdd({tr:"a1",kind:"audio",buf,name:"Мелодія: "+(MUS.find(m=>m[0]==kind)||[0,kind])[1],start:0,len:D,in:0,srcLen:buf.duration,vol:60,fade:true})}catch(e){$("edInfo").textContent="Не вдалося: "+e.message}};
-$("edAddVo").onclick=()=>{if(!voiceBuf){$("edInfo").textContent="Спершу запишіть озвучку в простому режимі («Озвучка своїм голосом») або додайте аудіофайл.";edTr="a2";$("edIn").accept="audio/*";$("edIn").click();return}edAdd({tr:"a2",kind:"audio",buf:voiceBuf,name:"Озвучка",start:ED.t,len:voiceBuf.duration,in:0,srcLen:voiceBuf.duration,vol:115,fade:false})};
+$("edAddM").onclick=async()=>{const kind=mus=="none"||mus=="own"?"calm":mus,D=Math.max(8,Math.ceil(edDur()));$("edInfo").textContent="Створюю мелодію…";try{const buf=await renderMusic(kind,D),mk=await edPut(wavOf(buf));edAdd({tr:"a1",kind:"audio",buf,media:mk,name:"Мелодія: "+(MUS.find(m=>m[0]==kind)||[0,kind])[1],start:0,len:D,in:0,srcLen:buf.duration,vol:60,fade:true})}catch(e){$("edInfo").textContent="Не вдалося: "+e.message}};
+$("edAddVo").onclick=()=>{if(!voiceBuf){$("edInfo").textContent="Спершу запишіть озвучку в простому режимі («Озвучка своїм голосом») або додайте аудіофайл.";edTr="a2";$("edIn").accept="audio/*";$("edIn").click();return}edPut(wavOf(voiceBuf)).then(mk=>edAdd({tr:"a2",kind:"audio",buf:voiceBuf,media:mk,name:"Озвучка",start:ED.t,len:voiceBuf.duration,in:0,srcLen:voiceBuf.duration,vol:115,fade:false}))};
 $("edPlay").onclick=edPlay;$("edZm").onclick=()=>{ED.z=Math.max(8,ED.z/1.5);edTL()};$("edZp").onclick=()=>{ED.z=Math.min(200,ED.z*1.5);edTL()};
-$("edSig").onchange=()=>{ED.sig=$("edSig").checked;ED.ver++};
+$("edSig").onchange=()=>{ED.sig=$("edSig").checked;ED.ver++;edSave()};
 $("edClear").onclick=()=>{if(!ED.clips.length||confirm("Очистити всі доріжки?")){edPause();ED.clips=[];ED.sel=null;ED.t=0;edChanged()}};
-function edMode(on){ED.on=on;$("mSimple").classList.toggle("on",!on);$("mEdit").classList.toggle("on",on);$("edPanel").hidden=!on;document.querySelectorAll("#studio .panel>.card").forEach(c=>c.hidden=on&&!c.classList.contains("keep"));$("play").hidden=on;
+function edMode(on){ED.on=on;try{localStorage.setItem("edOn",on?"1":"")}catch(e){}$("mSimple").classList.toggle("on",!on);$("mEdit").classList.toggle("on",on);$("edPanel").hidden=!on;document.querySelectorAll("#studio .panel>.card").forEach(c=>c.hidden=on&&!c.classList.contains("keep"));$("play").hidden=on;
 if(on){stopMusic();if(!ED.clips.length){ED.sig=true;$("edSig").checked=true;$("edAddVerse").click()}edTL();edProps()}else{edPause();restart()}ED.ver++}
-$("mSimple").onclick=()=>edMode(false);$("mEdit").onclick=()=>edMode(true);
+$("mSimple").onclick=()=>edMode(false);$("mEdit").onclick=async()=>{$("edInfo").textContent="Відкриваю збережений монтаж…";await ED.ready;edMode(true)};
+/* ---- keeping the project between launches: clip list + the media files in IndexedDB ---- */
+async function edPut(blob){const k="m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);try{await idb("readwrite",s=>s.put(blob,k),"ed")}catch(e){}return k}
+function wavOf(b){const ch=Math.min(2,b.numberOfChannels),n=b.length,sr=b.sampleRate,buf=new ArrayBuffer(44+n*ch*2),v=new DataView(buf),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+w(0,"RIFF");v.setUint32(4,36+n*ch*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,sr,true);v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*ch*2,true);
+const d=[...Array(ch)].map((_,i)=>b.getChannelData(i));let o=44;for(let i=0;i<n;i++)for(let c=0;c<ch;c++){const s=Math.max(-1,Math.min(1,d[c][i]));v.setInt16(o,s<0?s*32768:s*32767,true);o+=2}return new Blob([buf],{type:"audio/wav"})}
+let edSaveT=null;
+function edSave(){clearTimeout(edSaveT);edSaveT=setTimeout(async()=>{const clips=ED.clips.map(c=>{const o={};for(const k in c)if(!["el","buf","url","_ln"].includes(k))o[k]=c[k];return o});
+try{await idb("readwrite",s=>s.put({clips,id:ED.id,z:ED.z,sig:ED.sig,t:ED.t},"proj"),"ed");const used=new Set(clips.map(c=>c.media));const keys=await idb("readonly",s=>s.getAllKeys(),"ed");
+for(const k of keys||[])if(k!="proj"&&!used.has(k))await idb("readwrite",s=>s.delete(k),"ed")}catch(e){}},700)}
+async function edLoad(){let p;try{p=await idb("readonly",s=>s.get("proj"),"ed")}catch(e){return}if(!p||!p.clips||!p.clips.length)return;
+const blobs={},bufs={};const getB=async k=>k in blobs?blobs[k]:(blobs[k]=await idb("readonly",s=>s.get(k),"ed").catch(()=>null));
+for(const o of p.clips){const c={...o},b=c.media?await getB(c.media):null;
+if(c.kind=="text"){ED.clips.push(c);continue}if(!b)continue;
+if(c.kind=="image"){const im=new Image();im.src=URL.createObjectURL(b);await im.decode().catch(()=>{});c.el=im}
+else if(c.kind=="video"){if(!b.__u)b.__u=URL.createObjectURL(b);c.url=b.__u;c.el=vidEl(c.url)}
+else if(c.kind=="audio"){try{if(!bufs[c.media])bufs[c.media]=await audio().decodeAudioData(await b.arrayBuffer());c.buf=bufs[c.media]}catch(e){continue}}
+ED.clips.push(c)}
+ED.id=Math.max(p.id||1,...ED.clips.map(c=>c.id+1));ED.z=p.z||40;ED.sig=p.sig!==false;ED.t=p.t||0;$("edSig").checked=ED.sig;ED.ver++}
+ED.ready=edLoad().catch(()=>{});ED.ready.then(()=>{if(localStorage.getItem("edOn"))edMode(true)});
 
 pick(0);mark();showShare();refreshCap();window.refreshCap=refreshCap;
 tab(localStorage.getItem("tab")||"day");
