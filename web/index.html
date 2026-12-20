@@ -68,6 +68,14 @@ video{width:min(100%,240px);border-radius:16px;display:none}
 .listen label{display:flex;gap:6px;align-items:center;margin:0;color:var(--ink);font-weight:400;font-size:15px}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 #lsnNote{margin:6px 0 0}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tools button{flex:1 1 auto;padding:0 12px}.tools select{flex:2 1 150px;width:auto}.tools #fsM,.tools #fsP,.tools #thB{flex:0 0 48px;padding:0}
+#verses .p2{display:block;font:15px/1.45 Manrope,sans-serif;color:var(--mut);margin:2px 0 4px}
+#verses .nt{display:block;font:14px/1.4 Manrope,sans-serif;color:var(--acc2);margin-top:2px}
+#verses p.m-y{background:#f5c95433}#verses p.m-g{background:#5fd39a30}#verses p.m-b{background:#6aa8ff30}#verses p.m-p{background:#ff85973a}
+#verses.light{background:#fbf6ef;color:#2b1a21;border-color:#e8dccf}#verses.light .p2{color:#6d5862}#verses.light .nt{color:#a8452f}#verses.light sup{color:#c2405a}
+#verses.light p.sel{background:#ff85972e}#verses.light .chs button{background:#efe4d8;color:#2b1a21;border-color:#e0d2c4}
+.dots{display:flex;gap:10px}.dots button{width:44px;padding:0;border-radius:50%}
+.pbtn{flex-wrap:wrap}.pbtn button{flex:1 1 28%}
 #verses sup{font:700 12px Manrope,sans-serif;color:var(--acc);margin-right:6px}
 .hit{font:15px/1.45 Manrope,sans-serif;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
 .hit:last-child{border-bottom:0}
@@ -75,7 +83,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 .chs{display:flex;justify-content:space-between;gap:8px;margin:20px 10px 0}
 .pickbar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:12;max-width:600px;margin:auto;background:#2a1624ee;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 50px #000a;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center}
 .pickbar span{width:100%;font-size:14px;color:var(--mut);text-align:center}
-.pbtn{display:flex;gap:6px;width:100%}.pbtn button{flex:1 1 0;min-width:0;padding:0 6px;gap:6px;font-size:13px;white-space:nowrap;overflow:hidden}.pbtn #unpick{flex:0 0 44px}
+.pbtn{display:flex;gap:6px;width:100%}.pbtn button{flex:1 1 28%;min-width:0;padding:0 6px;gap:6px;font-size:13px;white-space:nowrap;overflow:hidden}.pbtn #unpick{flex:0 0 44px}
 .pbtn .i{width:18px;height:18px}
 #parBody h3{margin:16px 0 4px}#parBody h3:first-child{margin-top:0}
 .imp{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.imp span{flex:1;font-size:14px}.imp button{flex:none;width:44px;padding:0}
@@ -227,6 +235,11 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 <form class="nav2" id="auUrlF" hidden><input id="auUrl" type="url" placeholder="https://… .zip або .mp3" aria-label="Посилання на аудіо"><button>Скачати</button></form>
 <audio id="au" controls hidden style="width:100%;margin-top:8px"></audio>
 <p class="note" id="lsnNote" hidden></p>
+<div class="tools">
+<button id="bmB"><svg class="i"><use href="#i-book"/></svg>Закладки</button><button id="planB"><svg class="i"><use href="#i-spark"/></svg>План</button>
+<select id="tr2" aria-label="Другий переклад"></select>
+<button id="fsM" aria-label="Менший шрифт">A−</button><button id="fsP" aria-label="Більший шрифт">A+</button><button id="thB" aria-label="Світла або темна сторінка">☀</button>
+</div>
 <div id="verses"><p class="note">Завантажую Біблію…</p></div>
 </section>
 <div class="ov" id="set" hidden>
@@ -276,7 +289,22 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 <p class="note" id="verTxt">Оновлення працюють у застосунку для Android.</p>
 <button id="updBtn" hidden>Перевірити оновлення</button></div>
 </div></div>
-<div class="pickbar" id="pickbar" hidden><span id="pickinfo"></span><div class="pbtn"><button id="unpick" aria-label="Зняти виділення"><svg class="i"><use href="#i-x"/></svg></button><button id="cp"><svg class="i"><use href="#i-copy"/></svg>Копіювати</button><button id="parB"><svg class="i"><use href="#i-link"/></svg>Паралельні</button><button id="mkAll" hidden><svg class="i"><use href="#i-film"/></svg>Серія</button><button id="mk" class="main"><svg class="i"><use href="#i-film"/></svg>Відео</button></div></div>
+<div class="pickbar" id="pickbar" hidden><span id="pickinfo"></span><div class="pbtn"><button id="unpick" aria-label="Зняти виділення"><svg class="i"><use href="#i-x"/></svg></button><button id="mkB"><svg class="i"><use href="#i-spark"/></svg>Позначка</button><button id="cp"><svg class="i"><use href="#i-copy"/></svg>Копіювати</button><button id="parB"><svg class="i"><use href="#i-link"/></svg>Паралельні</button><button id="mkAll" hidden><svg class="i"><use href="#i-film"/></svg>Серія</button><button id="mk" class="main"><svg class="i"><use href="#i-film"/></svg>Відео</button></div></div>
+<div class="ov" id="mark" hidden><div class="sheet" role="dialog" aria-label="Позначка">
+<h2>Позначка <button id="markX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2>
+<div><h3 id="markRef"></h3><div class="dots" id="dots"><button data-c="y" style="background:#f5c954" aria-label="Жовтий"></button><button data-c="g" style="background:#5fd39a" aria-label="Зелений"></button><button data-c="b" style="background:#6aa8ff" aria-label="Синій"></button><button data-c="p" style="background:#ff8597" aria-label="Рожевий"></button><button data-c="" aria-label="Без кольору"><svg class="i"><use href="#i-x"/></svg></button></div>
+<label for="noteT" style="margin-top:14px">Нотатка</label><textarea id="noteT" placeholder="Ваші думки до вірша…"></textarea>
+<div class="row" style="margin-top:10px"><button id="markSave" class="main">Зберегти</button><button id="markDel"><svg class="i"><use href="#i-trash"/></svg>Видалити</button></div></div>
+</div></div>
+<div class="ov" id="bm" hidden><div class="sheet" role="dialog" aria-label="Закладки">
+<h2>Закладки <button id="bmX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2>
+<div><h3>Продовжити читання</h3><div id="histL"></div></div>
+<div><h3>Позначки й нотатки</h3><div id="bmL"></div></div>
+</div></div>
+<div class="ov" id="plan" hidden><div class="sheet" role="dialog" aria-label="План читання">
+<h2>Біблія за рік <button id="planX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2>
+<div id="planBody"></div>
+</div></div>
 <div class="ov" id="par" hidden><div class="sheet" role="dialog" aria-label="Паралельні місця">
 <h2>Паралельні місця <button id="parX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2>
 <div id="parBody"></div>
@@ -352,7 +380,7 @@ let IMP=[];try{IMP=JSON.parse(localStorage.getItem("imports")||"[]")}catch(e){}
 for(const t of IMP)TR[t.id]=t;
 const trL=()=>(TR[pos.tr]||TR.uk).l;
 if(!TR[pos.tr])pos.tr="uk";
-function fillTr(){const o=Object.entries(TR).map(([k,t])=>`<option value="${k}">${esc(t.n)}</option>`).join("");$("tr").innerHTML=o+'<option value="__add">＋ Додати переклад з файлу…</option>';$("sTr").innerHTML=o;$("tr").value=pos.tr;
+function fillTr(){const o=Object.entries(TR).map(([k,t])=>`<option value="${k}">${esc(t.n)}</option>`).join("");$("tr2").innerHTML='<option value="">Другий переклад: немає</option>'+Object.entries(TR).map(([k,t])=>`<option value="${k}">+ ${esc(t.n)}</option>`).join("");$("tr2").value=TR[tr2]?tr2:"";$("tr").innerHTML=o+'<option value="__add">＋ Додати переклад з файлу…</option>';$("sTr").innerHTML=o;$("tr").value=pos.tr;
 $("impList").innerHTML=IMP.map(t=>`<div class="imp"><span>${esc(t.n)}</span><button data-del="${t.id}" aria-label="Видалити">${I("trash")}</button></div>`).join("")}
 function idb(mode,f,st="tr"){return new Promise((res,rej)=>{const q=indexedDB.open("virsh",2);q.onupgradeneeded=()=>{const d=q.result;for(const n of ["tr","audio"])if(!d.objectStoreNames.contains(n))d.createObjectStore(n)};q.onerror=()=>rej(q.error);q.onsuccess=()=>{const t=q.result.transaction(st,mode),r=f(t.objectStore(st));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}})}
 async function loadTr(code){if(BIB[code])return BIB[code];$("verses").innerHTML='<p class="note">Завантажую переклад…</p>';
@@ -390,10 +418,58 @@ try{await idb("readwrite",s=>s.delete(id))}catch(err){}IMP=IMP.filter(t=>t.id!=i
 function fillBooks(){const n=BN[trL()];$("book").innerHTML=n.map((b,i)=>`<option value="${i}">${esc(b)}</option>`).join("");$("book").value=pos.b}
 function fillChaps(){const B=BIB[pos.tr][pos.b];$("chap").innerHTML=B.map((_,i)=>`<option value="${i}">${i+1}</option>`).join("");if(pos.c>=B.length)pos.c=0;$("chap").value=pos.c}
 function refOf(){const v=[...sel].sort((a,b)=>a-b);if(!v.length)return"";let parts=[],st=v[0],pr=v[0];for(const x of v.slice(1).concat([null])){if(x===pr+1){pr=x;continue}parts.push(st==pr?`${st+1}`:`${st+1}–${pr+1}`);st=pr=x}return`${BN[trL()][pos.b]} ${pos.c+1}:${parts.join(",")}`}
+/* ---------- marks, notes, history, reading plan, reading view ---------- */
+let MK={},HIST=[],RD={fs:21,light:false},tr2="";
+try{MK=JSON.parse(localStorage.getItem("marks")||"{}");HIST=JSON.parse(localStorage.getItem("hist")||"[]");Object.assign(RD,JSON.parse(localStorage.getItem("read")||"{}"));tr2=localStorage.getItem("tr2")||""}catch(e){}
+const saveMK=()=>localStorage.setItem("marks",JSON.stringify(MK));
+function histAdd(){HIST=HIST.filter(h=>!(h.b==pos.b&&h.c==pos.c));HIST.unshift({b:pos.b,c:pos.c,t:Date.now()});HIST=HIST.slice(0,15);localStorage.setItem("hist",JSON.stringify(HIST))}
+function rdApply(){$("verses").style.fontSize=RD.fs+"px";$("verses").classList.toggle("light",RD.light);$("thB").textContent=RD.light?"☾":"☀";localStorage.setItem("read",JSON.stringify(RD))}
+$("fsM").onclick=()=>{RD.fs=Math.max(15,RD.fs-2);rdApply()};$("fsP").onclick=()=>{RD.fs=Math.min(34,RD.fs+2);rdApply()};$("thB").onclick=()=>{RD.light=!RD.light;rdApply()};
+$("tr2").onchange=()=>{tr2=$("tr2").value;localStorage.setItem("tr2",tr2);showChap(null)};
+let mkKeys=[];
+$("mkB").onclick=()=>{const vs=[...sel].sort((a,b)=>a-b);mkKeys=vs.map(v=>pos.b+"."+(pos.c+1)+"."+(v+1));const m=MK[mkKeys[0]]||{};$("markRef").textContent=refOf();$("noteT").value=m.n||"";
+document.querySelectorAll("#dots button").forEach(b=>b.classList.toggle("on",b.dataset.c==(m.c||"")));$("mark").hidden=false};
+$("dots").onclick=e=>{const b=e.target.closest("button");if(b)document.querySelectorAll("#dots button").forEach(x=>x.classList.toggle("on",x===b))};
+$("markSave").onclick=()=>{const c=(document.querySelector("#dots button.on")||{dataset:{c:""}}).dataset.c,n=$("noteT").value.trim();
+mkKeys.forEach((k,i)=>{if(!c&&!n)delete MK[k];else MK[k]={c,n:i==0?n:(MK[k]&&MK[k].n)||"",t:Date.now()}});saveMK();$("mark").hidden=true;sel.clear();showChap(null)};
+$("markDel").onclick=()=>{mkKeys.forEach(k=>delete MK[k]);saveMK();$("mark").hidden=true;sel.clear();showChap(null)};
+$("markX").onclick=()=>$("mark").hidden=true;
+const keyRef=k=>{const [b,c,v]=k.split(".").map(Number);return{b,c:c-1,v:v-1,r:`${BN[trL()][b]} ${c}:${v}`}};
+$("bmB").onclick=async()=>{const d=await loadTr(pos.tr);
+$("histL").innerHTML=HIST.length?HIST.slice(0,8).map(h=>`<div class="hit" data-b="${h.b}" data-c="${h.c}" data-v="0"><b>${esc(BN[trL()][h.b])} ${h.c+1}</b>${new Date(h.t).toLocaleDateString("uk-UA")}</div>`).join(""):'<p class="note">Тут з\'являться розділи, які ви читали.</p>';
+const ks=Object.keys(MK).sort((a,b)=>MK[b].t-MK[a].t);
+$("bmL").innerHTML=ks.length?ks.map(k=>{const r=keyRef(k),t=((d[r.b]||[])[r.c]||[])[r.v]||"",m=MK[k];return`<div class="hit" data-b="${r.b}" data-c="${r.c}" data-v="${r.v}"><b>${m.c?`<i class="sw" style="display:inline-block;width:12px;height:12px;margin:0 6px 0 0;background:${{y:"#f5c954",g:"#5fd39a",b:"#6aa8ff",p:"#ff8597"}[m.c]}"></i>`:""}${esc(r.r)}</b>${esc(t)}${m.n?`<span class="nt" style="display:block;color:var(--acc2)">✎ ${esc(m.n)}</span>`:""}</div>`}).join(""):'<p class="note">Виділіть вірш і натисніть «Позначка», щоб додати колір чи нотатку.</p>';
+$("bm").hidden=false};
+$("bmX").onclick=()=>$("bm").hidden=true;
+for(const id of ["bm","plan","mark"])$(id).addEventListener("click",e=>{if(e.target.id==id)$(id).hidden=true});
+$("bm").addEventListener("click",e=>{const h=e.target.closest(".hit");if(!h)return;ttsStop();pos.b=+h.dataset.b;pos.c=+h.dataset.c;sel=new Set(+h.dataset.v?[+h.dataset.v]:[]);$("bm").hidden=true;showChap(+h.dataset.v)});
+/* Bible in a year: 1189 chapters spread over 365 days */
+const CC=[50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22];
+const ALLC=CC.flatMap((n,b)=>Array.from({length:n},(_,c)=>[b,c]));
+const planDay=i=>ALLC.slice(Math.floor(i*ALLC.length/365),Math.floor((i+1)*ALLC.length/365));
+function planLabel(i,bn){const L=planDay(i),g=[];for(const [b,c] of L){const l=g[g.length-1];if(l&&l.b==b&&l.e==c-1)l.e=c;else g.push({b,s:c,e:c})}return g.map(x=>`${bn[x.b]} ${x.s+1}${x.e>x.s?"–"+(x.e+1):""}`).join(", ")}
+let PLAN=null;try{PLAN=JSON.parse(localStorage.getItem("plan")||"null")}catch(e){}
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+function planToday(){return Math.min(364,Math.max(0,Math.round((today0()-PLAN.start)/864e5)))}
+function planSync(){const A=window.AndroidBridge;if(!A||!A.planSet)return;if(!PLAN)return A.planSet(0,"[]");const bn=BN.uk;A.planSet(PLAN.start,JSON.stringify(Array.from({length:365},(_,i)=>planLabel(i,bn))))}
+function planDraw(){const bn=BN[trL()];if(!PLAN){$("planBody").innerHTML=`<div><p>Щодня 3–4 розділи — і за рік уся Біблія. Нагадування приходитиме разом з віршем дня.</p><button id="planGo" class="main" style="width:100%;margin-top:10px">Почати сьогодні</button></div>`;return}
+const i=planToday(),done=PLAN.done||[],n=done.length;
+$("planBody").innerHTML=`<div><h3>День ${i+1} з 365</h3><p class="note">Прочитано днів: ${n} · ${Math.round(n/3.65)}%</p><div style="height:8px;border-radius:4px;background:var(--field);margin:10px 0"><div style="height:8px;border-radius:4px;width:${n/3.65}%;background:linear-gradient(90deg,var(--acc2),var(--acc))"></div></div>
+<p style="font-size:18px">${esc(planLabel(i,bn))}</p><div class="row"><button id="planOpen" class="main">Читати</button><button id="planDone">${done.includes(i)?"✓ Прочитано":"Позначити прочитаним"}</button></div></div>
+<div><h3>Наступні дні</h3>${[1,2,3].map(k=>i+k<365?`<p class="note" style="margin:4px 0">День ${i+k+1}: ${esc(planLabel(i+k,bn))}</p>`:"").join("")}<button id="planStop" style="width:100%;margin-top:12px">Скинути план</button></div>`}
+$("planB").onclick=()=>{planDraw();$("plan").hidden=false};$("planX").onclick=()=>$("plan").hidden=true;
+$("planBody").onclick=e=>{const id=e.target.closest("button")?.id;if(!id)return;
+if(id=="planGo"){PLAN={start:today0(),done:[]};}
+if(id=="planStop"&&confirm("Скинути план читання?"))PLAN=null;
+if(id=="planDone"){const i=planToday();PLAN.done=PLAN.done.includes(i)?PLAN.done.filter(x=>x!=i):[...PLAN.done,i]}
+if(id=="planOpen"){const [b,c]=planDay(planToday())[0];$("plan").hidden=true;ttsStop();pos.b=b;pos.c=c;sel.clear();showChap(null);return}
+localStorage.setItem("plan",JSON.stringify(PLAN));planSync();planDraw()};
 function upd(){const n=sel.size;$("mkAll").hidden=n<2;$("pickbar").hidden=!n;$("pickinfo").textContent=n?refOf()+(n>1?` · ${n} вірші`:""):"";document.querySelectorAll("#verses p[data-v]").forEach(p=>p.classList.toggle("sel",sel.has(+p.dataset.v)))}
 async function showChap(scrollTo){searchMode=false;const d=await loadTr(pos.tr);fillBooks();fillChaps();const ch=d[pos.b][pos.c];
-$("verses").innerHTML=`<h2>${esc(BN[trL()][pos.b])} ${pos.c+1}</h2>`+(ch.some(Boolean)?ch.map((t,i)=>t?`<p data-v="${i}"><sup>${i+1}</sup>${esc(t)}</p>`:"").join(""):'<p class="note">У цьому перекладі немає тексту цієї книги чи розділу.</p>')+`<div class="chs"><button id="pv">‹ Назад</button><button id="nx">Далі ›</button></div>`;
-upd();auUI();try{localStorage.setItem("bpos",JSON.stringify(pos))}catch(e){}
+const d2=tr2&&TR[tr2]&&tr2!=pos.tr?await loadTr(tr2).catch(()=>null):null,c2=d2&&d2[pos.b]?d2[pos.b][pos.c]||[]:null;
+histAdd();
+$("verses").innerHTML=`<h2>${esc(BN[trL()][pos.b])} ${pos.c+1}</h2>`+(ch.some(Boolean)?ch.map((t,i)=>{if(!t)return"";const m=MK[pos.b+"."+(pos.c+1)+"."+(i+1)];return`<p data-v="${i}" class="${m&&m.c?"m-"+m.c:""}"><sup>${i+1}</sup>${esc(t)}${c2&&c2[i]?`<span class="p2">${esc(c2[i])}</span>`:""}${m&&m.n?`<span class="nt">✎ ${esc(m.n)}</span>`:""}</p>`}).join(""):'<p class="note">У цьому перекладі немає тексту цієї книги чи розділу.</p>')+`<div class="chs"><button id="pv">‹ Назад</button><button id="nx">Далі ›</button></div>`;
+upd();auUI();rdApply();try{localStorage.setItem("bpos",JSON.stringify(pos))}catch(e){}
 if(scrollTo!=null){const el=document.querySelector(`#verses p[data-v="${scrollTo}"]`);el&&el.scrollIntoView({block:"center"})}else scrollTo===undefined&&$("bible").scrollIntoView()}
 /* ---------- listening (text-to-speech) ---------- */
 const LANG={uk:"uk-UA",ru:"ru-RU",en:"en-US"},CHW={uk:"розділ",ru:"глава",en:"chapter"};
@@ -573,7 +649,7 @@ const save=()=>A.votdSet($("votdOn").checked,+$("votdH").value);$("votdOn").onch
 window.openVotd=()=>{const A=window.AndroidBridge;const v=A&&A.takeVotd?A.takeVotd():"";if(!v)return;const [t,r]=v.split("|");$("txt").value=t;$("ref").value=r;tab("studio");restart();capEdited=false;refreshCap();scrollTo(0,0)};
 setTimeout(()=>window.openVotd(),300);
 $("updBtn").onclick=()=>window.AndroidBridge&&window.AndroidBridge.checkUpdates();
-addEventListener("keydown",e=>{if(e.key=="Escape"){$("set").hidden=true;$("par").hidden=true}});
+addEventListener("keydown",e=>{if(e.key=="Escape")for(const id of ["set","par","bm","plan","mark"])$(id).hidden=true});
 /* apply saved settings */
 $("tag").value=set.tag;$("handle").value=set.handle;$("dim").value=set.dim;
 if(set.bg&&BG.find(b=>b[0]==set.bg))bg=set.bg;if(set.mus&&MUS.find(m=>m[0]==set.mus&&m[0]!="own"))mus=set.mus;

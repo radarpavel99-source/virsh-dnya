@@ -287,6 +287,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void planSet(long start, String labels) {
+            getSharedPreferences("votd", 0).edit().putLong("planStart", start).putString("plan", labels).apply();
+        }
+
+        @JavascriptInterface
         public String votdGet() {
             android.content.SharedPreferences p = getSharedPreferences("votd", 0);
             return (p.getBoolean("on", true) ? "1" : "0") + "," + p.getInt("hour", 7);
