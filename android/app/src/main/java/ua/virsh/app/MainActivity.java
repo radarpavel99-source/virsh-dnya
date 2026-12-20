@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
     }
     private WebView web;
     private AudioStore audio;
+    private boolean lastImage = false;
     private final AudioStore.Cb audioCb = (t, d) -> web.post(() -> web.evaluateJavascript("window.audioEvent&&audioEvent(" + org.json.JSONObject.quote(t) + "," + org.json.JSONObject.quote(d) + ")", null));
     private Uri lastUri;
     private ValueCallback<Uri[]> pick;
@@ -172,11 +173,28 @@ public class MainActivity extends Activity {
                 Uri uri = cr.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, cv);
                 if (uri == null) return "не вдалося створити файл";
                 try (OutputStream os = cr.openOutputStream(uri)) { os.write(data); }
-                lastUri = uri;
+                lastUri = uri; lastImage = false;
                 return "ok";
             } catch (Exception e) {
                 return String.valueOf(e.getMessage());
             }
+        }
+
+        @JavascriptInterface
+        public String saveImage(String b64, String filename) {
+            try {
+                byte[] data = Base64.decode(b64, Base64.DEFAULT);
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.Images.Media.DISPLAY_NAME, filename);
+                cv.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                cv.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/BibleVerses");
+                ContentResolver cr = getContentResolver();
+                Uri uri = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+                if (uri == null) return "не вдалося створити файл";
+                try (OutputStream os = cr.openOutputStream(uri)) { os.write(data); }
+                lastUri = uri; lastImage = true;
+                return "ok";
+            } catch (Exception e) { return String.valueOf(e.getMessage()); }
         }
 
         @JavascriptInterface
@@ -353,7 +371,7 @@ public class MainActivity extends Activity {
             final String pkg = found;
             runOnUiThread(() -> {
                 Intent i = new Intent(Intent.ACTION_SEND);
-                i.setType("video/*");
+                i.setType(lastImage ? "image/*" : "video/*");
                 i.putExtra(Intent.EXTRA_STREAM, lastUri);
                 i.putExtra(Intent.EXTRA_TEXT, caption);
                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -371,7 +389,7 @@ public class MainActivity extends Activity {
             if (lastUri == null) return;
             runOnUiThread(() -> {
                 Intent i = new Intent(Intent.ACTION_SEND);
-                i.setType("video/*");
+                i.setType(lastImage ? "image/*" : "video/*");
                 i.putExtra(Intent.EXTRA_STREAM, lastUri);
                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 startActivity(Intent.createChooser(i, "Поділитися відео"));
