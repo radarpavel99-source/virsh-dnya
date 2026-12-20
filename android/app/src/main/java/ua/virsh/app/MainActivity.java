@@ -118,6 +118,14 @@ public class MainActivity extends Activity {
             pick.onReceiveValue(u == null ? null : new Uri[]{u});
             pick = null;
         }
+        if (req == 8) {
+            String t = "";
+            if (res == RESULT_OK && data != null) {
+                java.util.ArrayList<String> r = data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+                if (r != null && !r.isEmpty()) t = r.get(0);
+            }
+            web.evaluateJavascript("window.voiceResult&&voiceResult(" + org.json.JSONObject.quote(t) + ")", null);
+        }
     }
 
     /* a voice-over spoken by the phone's voice: hand the WAV to the page */
@@ -290,6 +298,38 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void planSet(long start, String labels) {
             getSharedPreferences("votd", 0).edit().putLong("planStart", start).putString("plan", labels).apply();
+        }
+
+        /* voice search: the phone's own speech recognition */
+        @JavascriptInterface
+        public void voiceInput(String lang) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, lang);
+                i.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Скажіть місце або слово");
+                try { startActivityForResult(i, 8); }
+                catch (Exception e) { web.evaluateJavascript("window.voiceResult&&voiceResult('')", null); }
+            });
+        }
+
+        /* backup through the share sheet, e.g. to Google Drive */
+        @JavascriptInterface
+        public String shareText(String text, String filename) {
+            try {
+                java.io.File dir = new java.io.File(getCacheDir(), "updates");
+                dir.mkdirs();
+                java.io.File f = new java.io.File(dir, filename);
+                try (java.io.FileOutputStream os = new java.io.FileOutputStream(f)) { os.write(text.getBytes("UTF-8")); }
+                Uri u = androidx.core.content.FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("application/json");
+                i.putExtra(Intent.EXTRA_STREAM, u);
+                i.putExtra(Intent.EXTRA_SUBJECT, filename);
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> startActivity(Intent.createChooser(i, "Зберегти копію на…")));
+                return "ok";
+            } catch (Exception e) { return String.valueOf(e.getMessage()); }
         }
 
         @JavascriptInterface

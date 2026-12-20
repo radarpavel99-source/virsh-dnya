@@ -24,8 +24,8 @@ nav button.on{background:linear-gradient(135deg,var(--acc2),var(--acc));color:va
 main{max-width:1140px;margin:auto;padding:12px 16px 40px;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.1fr);gap:22px;align-items:start}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
 .stage{position:sticky;top:76px;display:flex;flex-direction:column;align-items:center;gap:12px}
-@media(max-width:760px){.stage{position:static}canvas{width:min(78%,320px)}}
-canvas{width:min(100%,360px);aspect-ratio:9/16;border-radius:28px;background:#000;box-shadow:0 0 0 1px #ffffff1c,0 0 0 7px #0d0509,0 0 0 8px #ffffff14,0 34px 80px -18px #ff6f9166}
+@media(max-width:760px){.stage{position:static}canvas{width:min(78%,320px)}canvas.wide{width:100%}}
+canvas{width:min(100%,360px);border-radius:28px;background:#000;box-shadow:0 0 0 1px #ffffff1c,0 0 0 7px #0d0509,0 0 0 8px #ffffff14,0 34px 80px -18px #ff6f9166}
 .stage>.row,#sharePanel{width:min(100%,380px)}
 .panel{display:flex;flex-direction:column;gap:14px}
 .card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -88,6 +88,12 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 #parBody h3{margin:16px 0 4px}#parBody h3:first-child{margin-top:0}
 .imp{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.imp span{flex:1;font-size:14px}.imp button{flex:none;width:44px;padding:0}
 [hidden]{display:none!important}
+body.light{color-scheme:light;--bg:#fbf4f1;--bg2:#f4e8e4;--card:#ffffff;--card2:#f7ebe8;--line:#ead6d4;--ink:#2b1520;--mut:#7d5c69;--acc:#d6475f;--acc2:#e0784c;--on:#fff;--field:#fff8f6}
+mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
+.memo{font:22px/1.6 Lora,Georgia,serif;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--field)}
+.memo span.h{background:var(--acc);color:transparent;border-radius:6px;cursor:pointer;user-select:none}
+.pr{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}.pr p{flex:1;margin:0;font-size:15px}.pr.ok p{text-decoration:line-through;opacity:.6}.pr small{display:block;color:var(--mut);font-size:12px}.pr button{flex:0 0 40px;padding:0;min-height:40px}
+.streak{font-size:13px;color:var(--acc2)}
 .ov{position:fixed;inset:0;background:#0a0307b3;display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .sheet{background:var(--bg);width:100%;max-width:580px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;border:1px solid var(--line);border-bottom:0;padding:18px 14px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
 @media(min-width:700px){.ov{align-items:center}.sheet{border-radius:26px;border-bottom:1px solid var(--line)}}
@@ -127,6 +133,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></symbol>
 <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2.2 6.3L20.5 12l-6.3 2.2L12 20.5l-2.2-6.3L3.5 12l6.3-2.7z"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
 <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></symbol>
 </svg>
@@ -148,6 +155,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 <h2><svg class="i"><use href="#i-share"/></svg>Поділитися</h2>
 <div class="shareGrid" id="shareGrid"></div>
 <button id="save" style="width:100%"><svg class="i"><use href="#i-save"/></svg>Зберегти відео в Галерею</button>
+<button id="coverB" style="width:100%"><svg class="i"><use href="#i-image"/></svg>Обкладинка для профілю (єдиний стиль)</button>
 <div class="row"><button id="imgSave"><svg class="i"><use href="#i-image"/></svg>Картинка / обкладинка</button><button id="imgShare" hidden><svg class="i"><use href="#i-share"/></svg>Надіслати картинку</button></div>
 <p class="note" id="capNote" style="text-align:center"></p>
 <div><label for="capTitle">Назва відео</label>
@@ -171,6 +179,10 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 <div><label for="txt">Текст вірша</label>
 <textarea id="txt"></textarea></div>
 <div><label for="ref">Посилання</label><input id="ref"></div>
+<div><label>Готові теми — вірш, фон і музика одним дотиком</label><div class="chips" id="themes"></div></div>
+<div><label for="qText">Питання на початку (необов'язково)</label><input id="qText" placeholder="Напр.: Що робити, коли страшно?"></div>
+<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;font-weight:400;margin:0"><input type="checkbox" id="ctaOn"> Заклик у кінці відео</label>
+<input id="ctaT" value="Підпишись — щодня новий вірш 🙏" aria-label="Текст заклику">
 </div>
 <div class="card">
 <h2><svg class="i"><use href="#i-user"/></svg>Підпис під віршем</h2>
@@ -185,6 +197,8 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 <div class="row">
 <div><label for="dur">Тривалість, с</label>
 <select id="dur"><option>8</option><option selected>12</option><option>15</option><option>20</option><option>30</option><option>45</option><option>60</option></select></div>
+<div><label for="fmt">Формат</label>
+<select id="fmt"><option value="9:16">9:16 TikTok, Reels, Shorts</option><option value="1:1">1:1 Instagram, Facebook</option><option value="4:5">4:5 Instagram-стрічка</option><option value="16:9">16:9 YouTube</option></select></div>
 <div><label for="font">Шрифт</label>
 <select id="font"><option value="serif">Класичний</option><option value="sans">Сучасний</option><option value="hand">Рукописний</option><option value="slav">Старослов'янський</option><option value="bold">Жирний сучасний</option></select></div>
 </div>
@@ -225,7 +239,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 <select id="book" aria-label="Книга"></select>
 <select id="chap" aria-label="Розділ"></select>
 </div>
-<form class="nav2" id="sf"><input id="q" type="search" placeholder="Пошук у цьому перекладі…" aria-label="Пошук"><button>Знайти</button></form>
+<form class="nav2" id="sf"><input id="q" type="search" placeholder="Слово або місце: Івана 3:16" aria-label="Пошук"><button type="button" id="micB" aria-label="Голосовий пошук"><svg class="i"><use href="#i-mic"/></svg></button><button>Знайти</button></form>
 <div class="listen">
 <button id="lsn" class="main"><svg class="i"><use href="#i-sound"/></svg>Слухати розділ</button>
 <select id="rate" aria-label="Швидкість читання"><option value="0.8">0.8×</option><option value="0.9" selected>0.9×</option><option value="1">1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
@@ -239,7 +253,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 <audio id="au" controls hidden style="width:100%;margin-top:8px"></audio>
 <p class="note" id="lsnNote" hidden></p>
 <div class="tools">
-<button id="bmB"><svg class="i"><use href="#i-book"/></svg>Закладки</button><button id="planB"><svg class="i"><use href="#i-spark"/></svg>План</button>
+<button id="bmB"><svg class="i"><use href="#i-book"/></svg>Закладки</button><button id="planB"><svg class="i"><use href="#i-spark"/></svg>План</button><button id="prayB"><svg class="i"><use href="#i-heart"/></svg>Молитви</button><button id="memoB"><svg class="i"><use href="#i-text"/></svg>Напам'ять</button><span class="streak" id="streak"></span>
 <select id="tr2" aria-label="Другий переклад"></select>
 <button id="fsM" aria-label="Менший шрифт">A−</button><button id="fsP" aria-label="Більший шрифт">A+</button><button id="thB" aria-label="Світла або темна сторінка">☀</button>
 </div>
@@ -288,15 +302,17 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;font-weight:400"><input type="checkbox" id="votdOn"> Щодня показувати вірш у сповіщеннях</label>
 <div class="row" style="align-items:center;margin-top:8px"><label for="votdH" style="margin:0;flex:0 0 auto">Коли</label><select id="votdH"></select></div>
 <p class="note" style="margin-top:8px">Вірш з'являється в сповіщеннях і на екрані блокування. Торкніться його, щоб одразу зробити з ним відео.</p></div>
+<div><h3>Вигляд</h3><label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;font-weight:400"><input type="checkbox" id="uiLight"> Світла тема всієї програми</label></div>
 <div><h3>Резервна копія</h3>
 <div class="row"><button id="bkOut"><svg class="i"><use href="#i-save"/></svg>Зберегти копію</button><button id="bkIn"><svg class="i"><use href="#i-folder"/></svg>Відновити</button></div>
+<button id="bkSync" style="width:100%;margin-top:8px"><svg class="i"><use href="#i-share"/></svg>Синхронізувати через Google Диск</button>
 <input type="file" id="bkFile" accept=".json,application/json" style="display:none">
-<p class="note" id="bkNote" style="margin-top:8px">Налаштування, закладки, нотатки, план читання, аватарка і фото — в один файл у «Завантаження». На новому телефоні натисніть «Відновити» і виберіть цей файл.</p></div>
+<p class="note" id="bkNote" style="margin-top:8px">Налаштування, закладки, нотатки, молитви, план читання, аватарка і фото — в один файл. «Синхронізувати» відправляє його на Google Диск; на іншому телефоні відкрийте Диск, завантажте файл і натисніть «Відновити».</p></div>
 <div><h3>Оновлення програми</h3>
 <p class="note" id="verTxt">Оновлення працюють у застосунку для Android.</p>
 <button id="updBtn" hidden>Перевірити оновлення</button></div>
 </div></div>
-<div class="pickbar" id="pickbar" hidden><span id="pickinfo"></span><div class="pbtn"><button id="unpick" aria-label="Зняти виділення"><svg class="i"><use href="#i-x"/></svg></button><button id="mkB"><svg class="i"><use href="#i-spark"/></svg>Позначка</button><button id="cp"><svg class="i"><use href="#i-copy"/></svg>Копіювати</button><button id="parB"><svg class="i"><use href="#i-link"/></svg>Паралельні</button><button id="mkAll" hidden><svg class="i"><use href="#i-film"/></svg>Серія</button><button id="mk" class="main"><svg class="i"><use href="#i-film"/></svg>Відео</button></div></div>
+<div class="pickbar" id="pickbar" hidden><span id="pickinfo"></span><div class="pbtn"><button id="unpick" aria-label="Зняти виділення"><svg class="i"><use href="#i-x"/></svg></button><button id="mkB"><svg class="i"><use href="#i-spark"/></svg>Позначка</button><button id="cp"><svg class="i"><use href="#i-copy"/></svg>Копіювати</button><button id="parB"><svg class="i"><use href="#i-link"/></svg>Паралельні</button><button id="memoAdd"><svg class="i"><use href="#i-text"/></svg>Напам'ять</button><button id="mkAll" hidden><svg class="i"><use href="#i-film"/></svg>Серія</button><button id="mk" class="main"><svg class="i"><use href="#i-film"/></svg>Відео</button></div></div>
 <div class="ov" id="mark" hidden><div class="sheet" role="dialog" aria-label="Позначка">
 <h2>Позначка <button id="markX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2>
 <div><h3 id="markRef"></h3><div class="dots" id="dots"><button data-c="y" style="background:#f5c954" aria-label="Жовтий"></button><button data-c="g" style="background:#5fd39a" aria-label="Зелений"></button><button data-c="b" style="background:#6aa8ff" aria-label="Синій"></button><button data-c="p" style="background:#ff8597" aria-label="Рожевий"></button><button data-c="" aria-label="Без кольору"><svg class="i"><use href="#i-x"/></svg></button></div>
@@ -311,6 +327,15 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 <div class="ov" id="plan" hidden><div class="sheet" role="dialog" aria-label="План читання">
 <h2>Біблія за рік <button id="planX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2>
 <div id="planBody"></div>
+</div></div>
+<div class="ov" id="pray" hidden><div class="sheet" role="dialog" aria-label="Молитви">
+<h2>Зошит молитов <button id="prayX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2>
+<form id="prayF" class="nav2"><input id="prayT" placeholder="За що молитесь?" aria-label="Нова молитва"><button>Додати</button></form>
+<div id="prayL"></div><p class="note">Торкніться ✓, коли прийде відповідь, — молитва залишиться з датою відповіді.</p>
+</div></div>
+<div class="ov" id="memo" hidden><div class="sheet" role="dialog" aria-label="Напам'ять">
+<h2>Вчимо напам'ять <button id="memoX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2>
+<div id="memoBody"></div>
 </div></div>
 <div class="ov" id="par" hidden><div class="sheet" role="dialog" aria-label="Паралельні місця">
 <h2>Паралельні місця <button id="parX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2>
@@ -336,10 +361,10 @@ const V=[
 ];
 const ANIM=[["karaoke","Субтитри під голос"],["words","Слово за словом"],["type","Друкарська машинка"],["glow","Сяйво"],["rise","Рядки знизу"]];
 const BG=[["night","Нічне небо",["#0b0a1f","#2a1b4d","#f2c14e"],"dust"],["dawn","Світанок",["#2b1055","#d16ba5","#ffd27f"],"dust"],["sea","Море",["#021b2e","#0e6b8a","#bff3ff"],"waves"],["gold","Золото",["#1a0f00","#6b4300","#ffe08a"],"dust"],["forest","Ліс",["#06140d","#1d4a34","#d8ffb0"],"dust"],
-["heaven","Небесне світло",["#071a33","#3d7fc4","#fff6d6"],"rays"],["desert","Пустеля",["#2a1406","#b5652a","#ffd9a0"],"rays"],["lavender","Лаванда",["#1d1330","#7a5ca8","#f3e6ff"],"bokeh"],["rose","Троянда",["#1f0610","#8a1c3d","#ffd1dc"],"bokeh"],["candle","Свічка",["#0a0603","#3b1d08","#ffb347"],"embers"],["winter","Зима",["#0b1726","#4a6a8a","#ffffff"],"snow"],["stars","Зорепад",["#02030a","#131a3a","#e8f0ff"],"meteors"]];
+["heaven","Небесне світло",["#071a33","#3d7fc4","#fff6d6"],"rays"],["desert","Пустеля",["#2a1406","#b5652a","#ffd9a0"],"rays"],["lavender","Лаванда",["#1d1330","#7a5ca8","#f3e6ff"],"bokeh"],["rose","Троянда",["#1f0610","#8a1c3d","#ffd1dc"],"bokeh"],["candle","Свічка",["#0a0603","#3b1d08","#ffb347"],"embers"],["winter","Зима",["#0b1726","#4a6a8a","#ffffff"],"snow"],["stars","Зорепад",["#02030a","#131a3a","#e8f0ff"],"meteors"],["orbs","Живе світло",["#120a24","#3a1f5c","#ffc9e8"],"orbs"],["pulse","Хвилі звуку",["#050d1a","#14325a","#7fe0ff"],"eq"]];
 const MUS=[["calm","Спокій"],["hope","Надія"],["prayer","Молитва"],["piano","Піаніно"],["choir","Хорал"],["strings","Струни"],["musicbox","Скринька"],["harp","Арфа"],["own","Своя пісня"],["none","Без музики"]];
 const I=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const $=i=>document.getElementById(i),cv=$("cv"),x=cv.getContext("2d"),W=1080,H=1920;
+const $=i=>document.getElementById(i),cv=$("cv"),x=cv.getContext("2d");let W=1080,H=1920,coverMode=false;
 let anim="words",bg="night",mus="calm",ownBuf=null,t0=performance.now(),parts=[];
 for(let i=0;i<70;i++)parts.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,s:.2+Math.random()*.6,p:Math.random()*6,q:Math.random()});
 /* background effects: each draws over the gradient using the background's light colour */
@@ -351,6 +376,8 @@ embers(t,c){const g=x.createRadialGradient(W/2,H*1.05,0,W/2,H*1.05,H*.7);x.globa
 for(const p of parts){const life=(t*p.s*.35+p.q)%1,yy=H-life*H*1.1,xx=p.x+Math.sin(t*1.3+p.p)*30*life;x.globalAlpha=(1-life)*.8;x.fillStyle=c;x.beginPath();x.arc(xx,yy,p.r*1.3,0,7);x.fill()}},
 snow(t,c){x.fillStyle=c;for(const p of parts){const yy=(p.y+t*p.s*90)%H,xx=(p.x+Math.sin(t*.8+p.p)*35+W)%W;x.globalAlpha=.45+.4*p.q;x.beginPath();x.arc(xx,yy,p.r*1.6,0,7);x.fill()}},
 waves(t,c){FX.dust(t,c);x.strokeStyle=c;x.lineWidth=3;for(let k=0;k<6;k++){x.globalAlpha=.06+k*.02;x.beginPath();for(let xx=0;xx<=W;xx+=20){const yy=H*.78+k*55+Math.sin(xx/170+t*(.8+k*.15)+k)*22;xx?x.lineTo(xx,yy):x.moveTo(xx,yy)}x.stroke()}},
+orbs(t,c){for(let i=0;i<26;i++){const sp=.03+(i%5)*.012,y=H-((t*sp*H+i*H/26*3.7)%(H*1.2))+H*.1,xx=W*(.5+.45*Math.sin(i*2.3+t*.3+i)),r=18+(i*13%40);const g=x.createRadialGradient(xx,y,0,xx,y,r*2.5);g.addColorStop(0,c);g.addColorStop(1,"transparent");x.globalAlpha=.25+.2*Math.sin(t*1.3+i)**2;x.fillStyle=g;x.beginPath();x.arc(xx,y,r*2.5,0,7);x.fill()}x.globalAlpha=1},
+eq(t,c){FX.dust(t,c);const n=48,d=new Uint8Array(64);if(an)an.getByteFrequencyData(d);const live=d.some(v=>v>0),bw=W/n;x.fillStyle=c;for(let i=0;i<n;i++){const v=live?d[Math.floor(i*40/n)+1]/255:.25+.2*Math.sin(t*3+i*.5)*Math.sin(t*1.7+i*.23);const h=Math.max(6,v*H*.16);x.globalAlpha=.35;x.fillRect(i*bw+3,H*.9-h,bw-6,h);x.globalAlpha=.12;x.fillRect(i*bw+3,H*.9+4,bw-6,h*.5)}x.globalAlpha=1},
 meteors(t,c){FX.dust(t,c);for(let i=0;i<4;i++){const per=3.5+i,ph=((t+i*1.9)%per)/per;if(ph>.35)continue;const k=ph/.35,sx=W*(.2+.25*i)+k*W*.5,sy=H*(.05+.08*i)+k*H*.3;const g=x.createLinearGradient(sx,sy,sx-260,sy-160);g.addColorStop(0,c);g.addColorStop(1,"transparent");x.globalAlpha=Math.sin(k*Math.PI);x.strokeStyle=g;x.lineWidth=4;x.beginPath();x.moveTo(sx,sy);x.lineTo(sx-260,sy-160);x.stroke()}}};
 $("vlist").innerHTML=V.map((v,i)=>`<button data-i="${i}"><b>${v[1]}</b>${v[0]}</button>`).join("");
 $("anims").innerHTML=ANIM.map(a=>`<button data-a="${a[0]}">${a[1]}</button>`).join("");
@@ -491,7 +518,7 @@ localStorage.setItem("plan",JSON.stringify(PLAN));planSync();planDraw()};
 function upd(){const n=sel.size;$("mkAll").hidden=n<2;$("pickbar").hidden=!n;$("pickinfo").textContent=n?refOf()+(n>1?` · ${n} вірші`:""):"";document.querySelectorAll("#verses p[data-v]").forEach(p=>p.classList.toggle("sel",sel.has(+p.dataset.v)))}
 async function showChap(scrollTo){searchMode=false;const d=await loadTr(pos.tr);fillBooks();fillChaps();const ch=d[pos.b][pos.c];
 const d2=tr2&&TR[tr2]&&tr2!=pos.tr?await loadTr(tr2).catch(()=>null):null,c2=d2&&d2[pos.b]?d2[pos.b][pos.c]||[]:null;
-histAdd();
+histAdd();dayMark();
 $("verses").innerHTML=`<h2>${esc(BN[trL()][pos.b])} ${pos.c+1}</h2>`+(ch.some(Boolean)?ch.map((t,i)=>{if(!t)return"";const m=MK[pos.b+"."+(pos.c+1)+"."+(i+1)];return`<p data-v="${i}" class="${m&&m.c?"m-"+m.c:""}"><sup>${i+1}</sup>${esc(t)}${c2&&c2[i]?`<span class="p2">${esc(c2[i])}</span>`:""}${m&&m.n?`<span class="nt">✎ ${esc(m.n)}</span>`:""}</p>`}).join(""):'<p class="note">У цьому перекладі немає тексту цієї книги чи розділу.</p>')+`<div class="chs"><button id="pv">‹ Назад</button><button id="nx">Далі ›</button></div>`;
 upd();auUI();rdApply();try{localStorage.setItem("bpos",JSON.stringify(pos))}catch(e){}
 if(scrollTo!=null){const el=document.querySelector(`#verses p[data-v="${scrollTo}"]`);el&&el.scrollIntoView({block:"center"})}else scrollTo===undefined&&$("bible").scrollIntoView()}
@@ -559,10 +586,17 @@ const p=e.target.closest("p[data-v]");if(!p)return;const v=+p.dataset.v;sel.has(
 $("tr").onchange=()=>{if($("tr").value=="__add"){$("tr").value=pos.tr;$("impIn").click();return}ttsStop();pos.tr=$("tr").value;sel.clear();showChap()};
 $("book").onchange=()=>{ttsStop();pos.b=+$("book").value;pos.c=0;sel.clear();showChap()};
 $("chap").onchange=()=>{ttsStop();pos.c=+$("chap").value;sel.clear();showChap()};
+function findRef(q){const m=q.trim().match(/^(.+?)[\s.]*(\d+)(?:\s*[:.,]\s*(\d+))?$/);if(!m)return null;let name=m[1].trim().toLowerCase().replace(/[.'’ʼ]/g,"");if(!name)return null;
+for(const lg of [trL(),"uk","ru","en"]){const names=BN[lg].map(n=>n.toLowerCase().replace(/[.'’ʼ]/g,""));let b=names.findIndex(n=>n==name);if(b<0)b=names.findIndex(n=>n.startsWith(name)||name.startsWith(n));if(b<0&&/^псал/.test(name))b=18;if(b>=0)return{b,c:+m[2]-1,v:m[3]?+m[3]-1:null}}return null}
 $("sf").onsubmit=async e=>{e.preventDefault();const q=$("q").value.trim().toLowerCase();if(q.length<2)return showChap();const d=await loadTr(pos.tr),res=[];
+const fr=findRef(q);if(fr&&d[fr.b]&&d[fr.b][fr.c]){ttsStop();pos.b=fr.b;pos.c=fr.c;sel=new Set(fr.v!=null&&fr.v<d[fr.b][fr.c].length?[fr.v]:[]);return showChap(fr.v)}
 for(let b=0;b<d.length&&res.length<200;b++)for(let c=0;c<d[b].length&&res.length<200;c++)d[b][c].forEach((t,v)=>{if(res.length<200&&t.toLowerCase().includes(q))res.push([b,c,v,t])});
 searchMode=true;sel.clear();upd();
-$("verses").innerHTML=`<h2>Знайдено: ${res.length}${res.length==200?"+":""}</h2>`+res.map(([b,c,v,t])=>`<div class="hit" data-b="${b}" data-c="${c}" data-v="${v}"><b>${esc(BN[trL()][b])} ${c+1}:${v+1}</b>${esc(t)}</div>`).join("")};
+$("verses").innerHTML=`<h2>Знайдено: ${res.length}${res.length==200?"+":""}</h2>`+res.map(([b,c,v,t])=>`<div class="hit" data-b="${b}" data-c="${c}" data-v="${v}"><b>${esc(BN[trL()][b])} ${c+1}:${v+1}</b>${hl(esc(t),q)}</div>`).join("")};
+function hl(h,q){const e=esc(q).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return h.replace(new RegExp(e,"gi"),m=>`<mark>${m}</mark>`)}
+/* voice search: the phone's speech recognition, or the browser's */
+window.voiceResult=t=>{if(!t){$("q").placeholder="Не почув — спробуйте ще";return}$("q").value=t;$("sf").requestSubmit()};
+$("micB").onclick=()=>{const A=window.AndroidBridge;if(A&&A.voiceInput){A.voiceInput(LANG[trL()]||"uk-UA");return}const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S){$("q").placeholder="Голосовий пошук працює в застосунку";return}const r=new S();r.lang=LANG[trL()]||"uk-UA";r.onresult=e=>voiceResult(e.results[0][0].transcript);r.start();$("q").placeholder="Говоріть…"};
 $("unpick").onclick=()=>{sel.clear();upd()};
 /* a series: one video per selected verse, each saved to the gallery */
 $("mkAll").onclick=async()=>{const ch=BIB[pos.tr][pos.b][pos.c],vs=[...sel].sort((a,b)=>a-b),bn=BN[trL()][pos.b],c=pos.c+1;sel.clear();upd();tab("studio");scrollTo(0,0);
@@ -672,7 +706,7 @@ $("votdH").innerHTML=Array.from({length:18},(_,i)=>`<option value="${i+5}">${Str
 const save=()=>A.votdSet($("votdOn").checked,+$("votdH").value);$("votdOn").onchange=save;$("votdH").onchange=save})();
 window.openVotd=()=>{const A=window.AndroidBridge;const v=A&&A.takeVotd?A.takeVotd():"";if(!v)return;const [t,r]=v.split("|");$("txt").value=t;$("ref").value=r;tab("studio");restart();capEdited=false;refreshCap();scrollTo(0,0)};
 setTimeout(()=>window.openVotd(),300);
-const BK=["settings","marks","hist","plan","read","tr2","capTitle","bpos","avatar","photo","lv"];
+const BK=["settings","marks","hist","plan","read","tr2","capTitle","bpos","avatar","photo","lv","prayers","memo","days"];
 $("bkOut").onclick=()=>{const o={app:"virsh-dnya",v:1,date:new Date().toISOString(),data:{}};for(const k of BK){const v=localStorage.getItem(k);if(v!=null)o.data[k]=v}
 const txt=JSON.stringify(o),name="virsh-dnya-backup-"+new Date().toLocaleDateString("uk-UA").replace(/\./g,"-")+".json",A=window.AndroidBridge;
 if(A&&A.saveText){const r=A.saveText(txt,name);$("bkNote").textContent=r=="ok"?`Копію збережено в «Завантаження»: ${name}`:"Не вдалося зберегти: "+r;return}
@@ -690,9 +724,9 @@ try{const p0=localStorage.getItem("photo");if(p0)setPhoto(p0,false,set.bg=="phot
 if(!TR[set.tr])set.tr="uk";fillTr();
 
 /* ---------- music ---------- */
-let ac=null,dest=null,master=null,stopMusic=()=>{};
+let an=null,ac=null,dest=null,master=null,stopMusic=()=>{};
 function audio(){if(ac)return ac;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();dest=ac.createMediaStreamDestination();
-const comp=ac.createDynamicsCompressor();comp.connect(ac.destination);comp.connect(dest);master=comp;return ac}
+const comp=ac.createDynamicsCompressor();comp.connect(ac.destination);comp.connect(dest);master=comp;an=ac.createAnalyser();an.fftSize=128;comp.connect(an);return ac}
 const hz=m=>440*2**((m-69)/12);
 function reverb(c,out){const len=c.sampleRate*3.2,b=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**2.6}
 const cv=c.createConvolver();cv.buffer=b;const w=c.createGain();w.gain.value=.55;cv.connect(w);w.connect(out);return cv}
@@ -774,16 +808,22 @@ const a=wordStarts.a;return .25+(k<a.length?a[k]/wordStarts.n:1)*voiceBuf.durati
 return .4+k/Math.max(1,total)*Math.max(2,D*.62)}
 let voiceTts=false,vidBg=null;
 function draw(now){
-const t=(now-t0)/1000,D=+$("dur").value,B0=BG.find(b=>b[0]==bg)||BG[0],c=B0[2],FN=FONTS[$("font").value]||FONTS.serif;
+let t=(now-t0)/1000,D=+$("dur").value;const B0=BG.find(b=>b[0]==bg)||BG[0],c=B0[2],FN=FONTS[$("font").value]||FONTS.serif;
 if((bg!="photo"||!photo)&&!(bg=="video"&&vidBg)){const g=x.createLinearGradient(0,0,W*.3,H);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
 const rg=x.createRadialGradient(W/2,H*.42,0,W/2,H*.42,W*.9);rg.addColorStop(0,c[2]+"33");rg.addColorStop(1,"transparent");x.fillStyle=rg;x.fillRect(0,0,W,H)}
 if(bg=="photo"&&photo){const k=Math.max(W/photo.width,H/photo.height)*(1+.05*Math.min(1,t/D)),pw=photo.width*k,ph=photo.height*k;x.drawImage(photo,(W-pw)/2,(H-ph)/2,pw,ph);x.globalAlpha=set.dim/100;x.fillStyle="#000";x.fillRect(0,0,W,H);x.globalAlpha=1}
 if(bg=="video"&&vidBg&&vidBg.readyState>=2){const k=Math.max(W/vidBg.videoWidth,H/vidBg.videoHeight),pw=vidBg.videoWidth*k,ph=vidBg.videoHeight*k;x.drawImage(vidBg,(W-pw)/2,(H-ph)/2,pw,ph);x.globalAlpha=set.dim/100;x.fillStyle="#000";x.fillRect(0,0,W,H);x.globalAlpha=1}
 (FX[B0[3]]||FX.dust)(t,c[2]);
 x.globalAlpha=1;
+if(coverMode)return drawCover(c,FN);
+const Q=$("qText").value.trim(),qd=Q?Math.min(3.5,D*.3):0;
+if(Q&&t<qd+.4){const a=Math.max(0,Math.min(1,t/.4,(qd+.4-t)/.5));x.save();x.globalAlpha=a;x.textAlign="center";x.textBaseline="middle";let qf=Math.round(90*sc());x.font=`700 ${qf}px Manrope,sans-serif`;let QL=wrap(Q,W-200);if(QL.length>4){qf=Math.round(qf*.75);x.font=`700 ${qf}px Manrope,sans-serif`;QL=wrap(Q,W-200)}
+const qt=H*.45-(QL.length-1)*qf*.65;x.fillStyle=c[2];x.font=`600 ${Math.round(40*sc())}px Manrope,sans-serif`;x.fillText("❓",W/2,qt-qf*1.3);x.font=`700 ${qf}px Manrope,sans-serif`;x.fillStyle="#fff";x.shadowColor=c[2];x.shadowBlur=24;QL.forEach((l,i)=>x.fillText(l.join(" "),W/2,qt+i*qf*1.3));x.restore()}
+if(qd){t-=qd;D-=qd;if(t<0){t=-1}}
+if(t<0)return;
 const fade=Math.min(1,(D-t)/.8,t/.4);const out=Math.max(0,Math.min(1,fade));
 const txt=$("txt").value.trim(),len=txt.length;
-const fs=Math.round((len>520?40:len>380?46:len>260?54:len>160?62:len>100?72:len>60?84:96)*FN[2]);
+const fs=Math.round((len>520?40:len>380?46:len>260?54:len>160?62:len>100?72:len>60?84:96)*FN[2]*sc());
 x.font=`${FN[0]} ${fs}px ${FN[1]}`;
 x.textAlign="center";x.textBaseline="middle";
 const sub=bg=="video"&&vidBg&&anim=="karaoke";
@@ -808,10 +848,10 @@ x.fillText(w,cx+ww/2,y+(anim=="words"?(1-a)*30:0));x.shadowBlur=0;cx+=ww+sp;k++}
 });
 const ra=ease((t-.6-span)/.8)*out,ry=top+L.length*lh+40;
 x.globalAlpha=ra;x.strokeStyle=c[2];x.lineWidth=3;x.beginPath();x.moveTo(W/2-ra*90,ry);x.lineTo(W/2+ra*90,ry);x.stroke();
-x.fillStyle=c[2];x.font=`600 52px Manrope,sans-serif`;x.fillText($("ref").value,W/2,ry+70);
+x.fillStyle=c[2];x.font=`600 ${Math.round(52*sc())}px Manrope,sans-serif`;x.fillText($("ref").value,W/2,ry+70*sc());
 /* signature: avatar + page name + TikTok handle, fades in after the reference */
 {const name=$("tag").value.trim(),hd=$("handle").value.trim(),sa=Math.min(out,ease((t-.9-span)/1));const showA=set.ava&&avaImg.complete&&avaImg.naturalWidth;
-if(name||hd||showA){x.save();x.globalAlpha=sa;x.textAlign="left";const R=62,cyy=H-300;
+if(name||hd||showA){x.save();x.globalAlpha=sa;x.textAlign="left";const R=62,cyy=H-Math.round(H*.156);
 x.font="700 46px Manrope,sans-serif";const nw=name?x.measureText(name).width+(name?54:0):0;x.font="400 34px Manrope,sans-serif";const hw=hd?x.measureText(hd).width:0;
 const tw=Math.max(nw,hw),gap=showA?28:0,total=(showA?R*2:0)+gap+tw;let lx=W/2-total/2;
 if(showA){x.save();x.beginPath();x.arc(lx+R,cyy,R,0,7);x.closePath();x.clip();x.drawImage(avaImg,lx,cyy-R,R*2,R*2);x.restore();x.strokeStyle=c[2];x.lineWidth=4;x.beginPath();x.arc(lx+R,cyy,R+3,0,7);x.stroke();lx+=R*2+gap}
@@ -819,12 +859,21 @@ const ty=hd&&name?cyy-22:cyy;x.shadowColor="#0008";x.shadowBlur=10;
 if(name){x.font="700 46px Manrope,sans-serif";x.fillStyle="#fff";x.fillText(name,lx,ty);const cx2=lx+x.measureText(name).width+30;x.fillStyle=c[2];x.fillRect(cx2-4,ty-24,8,44);x.fillRect(cx2-15,ty-12,30,8)}
 if(hd){x.font="400 34px Manrope,sans-serif";x.fillStyle="#ffffffcc";x.fillText(hd,lx,name?cyy+28:cyy)}
 x.restore()}}
+if($("ctaOn").checked&&$("ctaT").value.trim()){const ca=Math.max(0,Math.min(1,(t-(D-3.2))/.5))*out;if(ca>0){x.save();x.globalAlpha=ca;x.textAlign="center";x.textBaseline="middle";x.font=`700 ${Math.round(44*sc())}px Manrope,sans-serif`;const ct=$("ctaT").value.trim(),cw=x.measureText(ct).width+80,cy=H*.09+(1-ca)*-30;x.fillStyle=c[2];x.beginPath();x.roundRect(W/2-cw/2,cy-45,cw,90,45);x.fill();x.fillStyle="#1a0a12";x.fillText(ct,W/2,cy+2);x.restore()}}
 x.globalAlpha=1;
 }
+function sc(){return Math.min(1,H/1920*1.45,W/1080)}
+function drawCover(c,FN){const ref=$("ref").value.trim(),ti=($("capTitle").value.trim()||"Вірш дня").toUpperCase(),w=$("txt").value.trim().split(/\s+/);
+x.textAlign="center";x.textBaseline="middle";x.fillStyle="#0006";x.fillRect(0,0,W,H);
+x.fillStyle=c[2];x.font=`700 ${Math.round(56*sc())}px Manrope,sans-serif`;x.fillText(ti,W/2,H*.3);
+x.fillStyle="#fff";x.shadowColor=c[2];x.shadowBlur=30;let f=Math.round(150*sc()*FN[2]);x.font=`${FN[0]} ${f}px ${FN[1]}`;while(x.measureText(ref).width>W-120&&f>60){f-=6;x.font=`${FN[0]} ${f}px ${FN[1]}`}x.fillText(ref,W/2,H*.45);x.shadowBlur=0;
+const ph=w.slice(0,7).join(" ")+(w.length>7?"…":"");x.font=`italic 400 ${Math.round(54*sc())}px Lora,Georgia,serif`;x.fillStyle="#ffffffdd";wrap(ph,W-220).forEach((l,i)=>x.fillText(l.join(" "),W/2,H*.58+i*70*sc()));
+x.strokeStyle=c[2];x.lineWidth=4;x.beginPath();x.moveTo(W/2-90,H*.37);x.lineTo(W/2+90,H*.37);x.stroke();
+const nm=$("tag").value.trim();if(nm){x.font=`600 ${Math.round(42*sc())}px Manrope,sans-serif`;x.fillStyle="#ffffffcc";x.fillText(nm,W/2,H*.86)}}
 function loop(now){if(!recording&&(now-t0)/1000>+$("dur").value+1.2)t0=now;draw(now);requestAnimationFrame(loop)}
 let recording=false,blob=null,ext="webm";
 /* the video is made on demand: sharing or saving records it if the current one is out of date */
-function stateKey(){return JSON.stringify([vidBg?vidBg.src:"",$("txt").value,$("ref").value,$("tag").value,$("handle").value,$("font").value,$("dur").value,$("vol").value,anim,bg,mus,set.dim,set.ava,voiceBuf?voiceBuf.length:0,ownBuf?ownBuf.length:0,photo?photo.src.length:0,avaImg.src.length])}
+function stateKey(){return JSON.stringify([W,H,$("qText").value,$("ctaOn").checked,$("ctaT").value,vidBg?vidBg.src:"",$("txt").value,$("ref").value,$("tag").value,$("handle").value,$("font").value,$("dur").value,$("vol").value,anim,bg,mus,set.dim,set.ava,voiceBuf?voiceBuf.length:0,ownBuf?ownBuf.length:0,photo?photo.src.length:0,avaImg.src.length])}
 let blobKey=null,making=null;const badTypes=new Set();
 function makeVideo(){if(blob&&blobKey===stateKey())return Promise.resolve(true);if(making)return making;
 making=new Promise(done=>{
@@ -877,6 +926,69 @@ $("imgShare").onclick=()=>{const A=window.AndroidBridge;const r=A.shareTo("other
 $("shareGrid").onclick=async e=>{const b=e.target.closest("button");if(!b||!AB||making)return;if(!await ensureSaved())return;
 const cap=caption();try{AB.copyText&&AB.copyText(cap)}catch(err){}
 const r=AB.shareTo(b.dataset.sh,cap);$("status").textContent=r=="ok"?"Відкриваю… Опис скопійовано — вставте його в поле підпису.":r=="missing"?"Цей застосунок не встановлено — відкриваю список інших.":"Не вдалося поділитися: "+r};
+/* ---------- formats ---------- */
+const FMT={"9:16":[1080,1920],"1:1":[1080,1080],"4:5":[1080,1350],"16:9":[1920,1080]};
+function setFmt(f){const d=FMT[f]||FMT["9:16"];W=d[0];H=d[1];cv.width=W;cv.height=H;cv.classList.toggle("wide",W>H);$("fmt").value=f;restart()}
+$("fmt").onchange=()=>{set.fmt=$("fmt").value;saveSet();setFmt(set.fmt)};
+setFmt(set.fmt||"9:16");
+["qText","ctaT"].forEach(id=>$(id).addEventListener("input",restart));$("ctaOn").onchange=()=>{set.cta=$("ctaOn").checked;saveSet();restart()};$("ctaOn").checked=!!set.cta;
+/* ---------- profile cover: same layout for every video so the grid looks tidy ---------- */
+$("coverB").onclick=()=>{coverMode=true;draw(performance.now());const u=cv.toDataURL("image/png");coverMode=false;const A=window.AndroidBridge,name="Обкладинка "+fileName().replace(/\.[^.]+$/,"")+".png";
+if(A&&A.saveImage){const r=A.saveImage(u.slice(u.indexOf(",")+1),name);$("status").textContent=r=="ok"?"Обкладинку збережено в Галерею. У TikTok: «Обкладинка» → «Завантажити» і виберіть її.":"Не вдалося зберегти: "+r;$("imgShare").hidden=r!="ok";return}
+const a=document.createElement("a");a.href=u;a.download=name;a.click();$("status").textContent="Обкладинку збережено."};
+/* ---------- ready themes: a verse, look and music for a topic ---------- */
+const THM=[["Надія","dawn","hope","rise","serif",[[23,29,11],[44,15,13],[22,40,31],[24,3,22],[57,11,1],[44,8,28]]],
+["Страх","heaven","strings","glow","serif",[[22,41,10],[18,23,4],[18,27,1],[54,1,7],[5,1,9],[18,91,11]]],
+["Любов","rose","harp","words","hand",[[45,13,4],[45,13,13],[42,15,13],[61,4,8],[61,4,19],[42,3,16]]],
+["Втіха","night","calm","glow","serif",[[39,11,28],[46,1,3],[65,21,4],[42,14,27],[39,5,4],[18,23,1]]],
+["Сім'я","candle","piano","rise","hand",[[5,24,15],[48,6,1],[19,22,6],[45,16,14],[1,20,12],[50,3,13]]],
+["Подяка","gold","choir","words","slav",[[51,5,18],[18,136,1],[18,100,4],[50,3,17],[49,4,6],[18,118,24]]]];
+$("themes").innerHTML=THM.map((t,i)=>`<button data-th="${i}">${t[0]}</button>`).join("");
+$("themes").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const t=THM[+b.dataset.th];let d;try{d=await loadTr("uk")}catch(err){return}
+const r=t[5][Math.floor(Math.random()*t[5].length)];let v=(d[r[0]][r[1]-1]||[])[r[2]-1]||"";v=v.replace(/^Давидів\.\s*/,"").replace(/[„“]/g,"").replace(/[,;:—–\s]+$/,"");v=v.charAt(0).toUpperCase()+v.slice(1);
+$("txt").value=v;$("ref").value=`${BN.uk[r[0]]} ${r[1]}:${r[2]}`;bg=t[1];mus=t[2];anim=t[3];$("font").value=t[4];set.bg=bg;set.mus=mus;saveSet();
+document.querySelectorAll("#themes button").forEach(x=>x.classList.toggle("on",x===b));document.fonts&&document.fonts.load(`40px ${FONTS[t[4]][1]}`).then(restart);mark();restart();capEdited=false;refreshCap()};
+/* ---------- reading streak ---------- */
+function dkey(d){return d.toISOString().slice(0,10)}
+function dayMark(){let D=[];try{D=JSON.parse(localStorage.getItem("days")||"[]")}catch(e){}const k=dkey(new Date());if(!D.includes(k)){D.push(k);D=D.slice(-400);try{localStorage.setItem("days",JSON.stringify(D))}catch(e){}}streakUI(D)}
+function streakUI(D){if(!D){try{D=JSON.parse(localStorage.getItem("days")||"[]")}catch(e){D=[]}}const S=new Set(D);let n=0,d=new Date();if(!S.has(dkey(d)))d.setDate(d.getDate()-1);while(S.has(dkey(d))){n++;d.setDate(d.getDate()-1)}
+$("streak").textContent=n?`🔥 ${n} ${n%10==1&&n%100!=11?"день":n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"дні":"днів"} поспіль`:"";$("streak").title="Скільки днів поспіль ви читаєте Біблію"}
+streakUI();
+/* ---------- prayer journal ---------- */
+let PR=[];try{PR=JSON.parse(localStorage.getItem("prayers")||"[]")}catch(e){}
+const fd=t=>new Date(t).toLocaleDateString("uk-UA");
+function prSave(){try{localStorage.setItem("prayers",JSON.stringify(PR))}catch(e){}prUI()}
+function prUI(){$("prayL").innerHTML=PR.length?PR.map((p,i)=>`<div class="pr${p.a?" ok":""}"><p>${esc(p.t)}<small>${fd(p.d)}${p.a?" · відповідь "+fd(p.a):""}</small></p><button data-ok="${i}" aria-label="Є відповідь">✓</button><button data-del="${i}" aria-label="Видалити">${I("trash")}</button></div>`).join(""):'<p class="note">Тут поки порожньо. Запишіть, за що молитесь.</p>'}
+$("prayB").onclick=()=>{prUI();$("pray").hidden=false};$("prayX").onclick=()=>$("pray").hidden=true;
+$("prayF").onsubmit=e=>{e.preventDefault();const t=$("prayT").value.trim();if(!t)return;PR.unshift({t,d:Date.now()});$("prayT").value="";prSave()};
+$("prayL").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.ok!=null){const p=PR[+b.dataset.ok];p.a=p.a?0:Date.now()}else if(confirm("Видалити цю молитву?"))PR.splice(+b.dataset.del,1);prSave()};
+/* ---------- memorise: words disappear step by step ---------- */
+let MEM=[];try{MEM=JSON.parse(localStorage.getItem("memo")||"[]")}catch(e){}let mi=0,lvl=1,shown=new Set();
+function memSave(){try{localStorage.setItem("memo",JSON.stringify(MEM))}catch(e){}}
+function memUI(){if(!MEM.length){$("memoBody").innerHTML='<p class="note">Виділіть вірш у Біблії і натисніть «Напам\'ять», або додайте вірш зі студії.</p><button id="memoCur" style="width:100%">Додати вірш зі студії</button>';return}
+mi=Math.min(mi,MEM.length-1);const m=MEM[mi],w=m.t.split(/\s+/),hide=new Set();let seed=mi*7+3;const want=Math.round(w.length*[0,.25,.5,.75,1][lvl]);
+const order=w.map((_,i)=>i).sort((a,b)=>((a*31+seed)%17)-((b*31+seed)%17));order.slice(0,want).forEach(i=>hide.add(i));
+$("memoBody").innerHTML=`<h3>${esc(m.r)} <small style="color:var(--mut)">(${mi+1} з ${MEM.length})</small></h3><div class="memo">${w.map((x,i)=>hide.has(i)&&!shown.has(i)?`<span class="h" data-w="${i}">${esc(x)}</span>`:esc(x)).join(" ")}</div>
+<p class="note">Рівень ${lvl} з 4 — проговоріть вірш вголос, торкніться приховане слово, щоб підглянути.</p>
+<div class="row"><button id="mLess">Легше</button><button id="mMore" class="main">Складніше</button></div>
+<div class="row"><button id="mPrev">← Попередній</button><button id="mNext">Наступний →</button></div>
+<div class="row"><button id="mVid">${I("film")}Відео з віршем</button><button id="mDel">${I("trash")}Вивчено</button></div>`}
+function memAdd(t,r){if(!t)return;if(!MEM.some(m=>m.r==r))MEM.push({t,r});memSave();mi=MEM.findIndex(m=>m.r==r);lvl=1;shown.clear()}
+$("memoB").onclick=()=>{memUI();$("memo").hidden=false};$("memoX").onclick=()=>$("memo").hidden=true;
+$("memoAdd").onclick=()=>{const ch=BIB[pos.tr][pos.b][pos.c];memAdd([...sel].sort((a,b)=>a-b).map(v=>ch[v]).join(" "),refOf());sel.clear();upd();memUI();$("memo").hidden=false};
+$("memoBody").onclick=e=>{const h=e.target.closest("[data-w]");if(h){shown.add(+h.dataset.w);return memUI()}const b=e.target.closest("button");if(!b)return;shown.clear();
+if(b.id=="memoCur"){memAdd($("txt").value.trim(),$("ref").value.trim())}
+if(b.id=="mLess")lvl=Math.max(0,lvl-1);if(b.id=="mMore")lvl=Math.min(4,lvl+1);if(b.id=="mPrev")mi=(mi-1+MEM.length)%MEM.length,lvl=1;if(b.id=="mNext")mi=(mi+1)%MEM.length,lvl=1;
+if(b.id=="mDel"){MEM.splice(mi,1);memSave();lvl=1}
+if(b.id=="mVid"){const m=MEM[mi];$("txt").value=m.t;$("ref").value=m.r;$("memo").hidden=true;tab("studio");restart();capEdited=false;refreshCap();scrollTo(0,0);return}memUI()};
+/* ---------- light theme for the whole app ---------- */
+function uiTheme(){document.body.classList.toggle("light",!!set.light);$("uiLight").checked=!!set.light}
+$("uiLight").onchange=()=>{set.light=$("uiLight").checked;saveSet();uiTheme()};uiTheme();
+/* ---------- sync: backup file to Google Drive (or anywhere) through the share sheet ---------- */
+$("bkSync").onclick=async()=>{const o={app:"virsh-dnya",v:1,date:new Date().toISOString(),data:{}};for(const k of BK){const v=localStorage.getItem(k);if(v!=null)o.data[k]=v}
+const txt=JSON.stringify(o),name="virsh-dnya-backup.json",A=window.AndroidBridge;
+if(A&&A.shareText){const r=A.shareText(txt,name);$("bkNote").textContent=r=="ok"?"Виберіть «Диск» (Google Drive) і збережіть файл. На іншому телефоні завантажте його з Диска і натисніть «Відновити».":"Не вдалося: "+r;return}
+const f=new File([txt],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name})}catch(e){}}else $("bkOut").click()};
 pick(0);mark();showShare();refreshCap();window.refreshCap=refreshCap;
 document.fonts?.ready.then(restart);
 requestAnimationFrame(loop);
