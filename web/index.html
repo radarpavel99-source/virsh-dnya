@@ -18,9 +18,11 @@ header{padding:22px 16px 4px;max-width:1140px;margin:auto;display:flex;align-ite
 h1{font:600 clamp(34px,6vw,48px)/1 "Cormorant Garamond",serif;margin:0;letter-spacing:.2px}
 header p{color:var(--mut);margin:4px 0 0;font-size:14px}
 nav{position:sticky;top:0;z-index:15;display:flex;gap:6px;max-width:1140px;margin:12px auto 0;padding:10px 16px;background:linear-gradient(#14090ff2,#14090fd9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-nav button{flex:1;max-width:220px;border-radius:999px;background:var(--card);border-color:transparent;color:var(--mut)}
+nav button{flex:1;max-width:220px;padding:0 6px;font-size:14px;white-space:nowrap;gap:5px;border-radius:999px;background:var(--card);border-color:transparent;color:var(--mut)}
 nav button.on{background:linear-gradient(135deg,var(--acc2),var(--acc));color:var(--on);border-color:transparent}
 #tSet{flex:none;max-width:none;width:48px;padding:0;margin-left:auto}
+@media(max-width:460px){nav{gap:4px;padding:10px 8px}nav button .i{display:none}nav #tSet .i{display:inline}nav #tSet{flex:0 0 44px}}
+main.one{grid-template-columns:minmax(0,1fr);max-width:640px}.dayc blockquote{font:26px/1.5 Lora,Georgia,serif;margin:6px 0;color:var(--ink)}.dayc #dayRef{color:var(--acc);font-weight:700;margin:0}.dayc h2{color:var(--acc2)}
 main{max-width:1140px;margin:auto;padding:12px 16px 40px;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.1fr);gap:22px;align-items:start}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
 .stage{position:sticky;top:76px;display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -142,15 +144,22 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <div><h1>Вірш дня</h1>
 <p>Студія відео з біблійними віршами для TikTok</p></div>
 </header>
-<nav><button id="tStudio" class="on"><svg class="i"><use href="#i-film"/></svg>Студія</button><button id="tBible"><svg class="i"><use href="#i-book"/></svg>Біблія</button><button id="tSet" aria-label="Налаштування"><svg class="i"><use href="#i-gear"/></svg></button></nav>
-<main id="studio">
-<section class="stage">
-<canvas id="cv" width="1080" height="1920"></canvas>
-<div class="row">
-<button id="play" class="main"><svg class="i"><use href="#i-play"/></svg>Переглянути</button>
-</div>
-<div id="status"></div>
+<nav><button id="tDay"><svg class="i"><use href="#i-spark"/></svg>Вірш дня</button><button id="tBible"><svg class="i"><use href="#i-book"/></svg>Біблія</button><button id="tStudio" class="on"><svg class="i"><use href="#i-film"/></svg>Відео</button><button id="tTik"><svg class="i"><use href="#i-share"/></svg>TikTok</button><button id="tSet" aria-label="Налаштування"><svg class="i"><use href="#i-gear"/></svg></button></nav>
+<main id="day" class="one" hidden>
+<div class="card dayc"><p class="note" id="dayDate"></p><h2 id="dayTitle">Вірш дня</h2><blockquote id="dayTxt"></blockquote><p id="dayRef"></p>
+<div class="row"><button id="dayVid" class="main"><svg class="i"><use href="#i-film"/></svg>Зробити відео</button><button id="dayRead"><svg class="i"><use href="#i-book"/></svg>Читати розділ</button></div>
+<div class="row"><button id="dayCopy"><svg class="i"><use href="#i-copy"/></svg>Копіювати</button><button id="dayMemo"><svg class="i"><use href="#i-text"/></svg>Напам'ять</button><button id="dayMore"><svg class="i"><use href="#i-reset"/></svg>Інший</button></div>
+<p class="streak" id="dayStreak"></p></div>
+<div class="card"><h2><svg class="i"><use href="#i-book"/></svg>Попередні дні</h2><div id="dayPast"></div></div>
+</main>
+<main id="tik" hidden>
+<section class="stage"><div class="card" style="width:100%"><h2><svg class="i"><use href="#i-film"/></svg>Готове відео</h2>
+<p class="note" id="tikInfo"></p>
+<button id="tikMake" class="main" style="width:100%"><svg class="i"><use href="#i-play"/></svg>Створити відео</button>
+<div id="status2" class="note" style="text-align:center"></div>
 <video id="out" controls playsinline></video>
+<button id="tikEdit" style="width:100%"><svg class="i"><use href="#i-film"/></svg>Змінити у відеоредакторі</button></div></section>
+<section class="panel">
 <div id="sharePanel" class="card">
 <h2><svg class="i"><use href="#i-share"/></svg>Поділитися</h2>
 <div class="shareGrid" id="shareGrid"></div>
@@ -164,6 +173,24 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <textarea id="cap" rows="12" style="min-height:270px;font-size:14px"></textarea></div>
 <div class="row"><button id="capCopy"><svg class="i"><use href="#i-copy"/></svg>Копіювати опис</button><button id="capReset"><svg class="i"><use href="#i-reset"/></svg>Скинути</button></div>
 </div>
+<div class="card">
+<h2><svg class="i"><use href="#i-user"/></svg>Підпис під віршем</h2>
+<div class="row">
+<div><label for="tag">Назва сторінки</label><input id="tag" value="дорога до мрії"></div>
+<div><label for="handle">Нік у TikTok</label><input id="handle" value="@road__to__dream"></div>
+</div>
+<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;font-weight:400;margin:0"><input type="checkbox" id="ctaOn"> Заклик у кінці відео</label>
+<input id="ctaT" value="Підпишись — щодня новий вірш 🙏" aria-label="Текст заклику">
+</div>
+</section>
+</main>
+<main id="studio">
+<section class="stage">
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div class="row">
+<button id="play"><svg class="i"><use href="#i-play"/></svg>Переглянути</button><button id="toTik" class="main"><svg class="i"><use href="#i-share"/></svg>Далі: TikTok</button>
+</div>
+<div id="status"></div>
 </section>
 
 <section class="panel">
@@ -181,15 +208,6 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <div><label for="ref">Посилання</label><input id="ref"></div>
 <div><label>Готові теми — вірш, фон і музика одним дотиком</label><div class="chips" id="themes"></div></div>
 <div><label for="qText">Питання на початку (необов'язково)</label><input id="qText" placeholder="Напр.: Що робити, коли страшно?"></div>
-<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;font-weight:400;margin:0"><input type="checkbox" id="ctaOn"> Заклик у кінці відео</label>
-<input id="ctaT" value="Підпишись — щодня новий вірш 🙏" aria-label="Текст заклику">
-</div>
-<div class="card">
-<h2><svg class="i"><use href="#i-user"/></svg>Підпис під віршем</h2>
-<div class="row">
-<div><label for="tag">Назва сторінки</label><input id="tag" value="дорога до мрії"></div>
-<div><label for="handle">Нік у TikTok</label><input id="handle" value="@road__to__dream"></div>
-</div>
 </div>
 <div class="card">
 <h2><svg class="i"><use href="#i-spark"/></svg>Анімація</h2>
@@ -622,8 +640,30 @@ $("parB").onclick=showPar;
 $("parX").onclick=()=>$("par").hidden=true;
 $("par").onclick=e=>{if(e.target.id=="par")return $("par").hidden=true;const h=e.target.closest(".hit");if(!h)return;ttsStop();pos.b=+h.dataset.b;pos.c=+h.dataset.c;sel=new Set();for(let i=+h.dataset.v;i<=+h.dataset.e;i++)sel.add(i);$("par").hidden=true;showChap(+h.dataset.v)};
 $("mk").onclick=()=>{const ch=BIB[pos.tr][pos.b][pos.c];$("txt").value=[...sel].sort((a,b)=>a-b).map(v=>ch[v]).join(" ");$("ref").value=refOf();sel.clear();upd();tab("studio");restart();capEdited=false;refreshCap();scrollTo(0,0)};
-function tab(t){$("studio").hidden=t!="studio";$("bible").hidden=t!="bible";$("tStudio").classList.toggle("on",t=="studio");$("tBible").classList.toggle("on",t=="bible");if(t!="bible")$("pickbar").hidden=true;else{upd();if(!searchMode&&!$("verses").querySelector("h2"))$("tr").value=pos.tr,showChap(null)}}
-$("tStudio").onclick=()=>tab("studio");$("tBible").onclick=()=>tab("bible");
+function tab(t){for(const [m,b] of [["studio","tStudio"],["bible","tBible"],["day","tDay"],["tik","tTik"]]){$(m).hidden=t!=m;$(b).classList.toggle("on",t==m)}if(t=="day")dayUI();if(t=="tik")tikUI();try{localStorage.setItem("tab",t)}catch(e){}if(t!="bible")$("pickbar").hidden=true;else{upd();if(!searchMode&&!$("verses").querySelector("h2"))$("tr").value=pos.tr,showChap(null)}}
+$("tStudio").onclick=()=>tab("studio");$("tBible").onclick=()=>tab("bible");$("tDay").onclick=()=>tab("day");$("tTik").onclick=()=>tab("tik");$("toTik").onclick=()=>{tab("tik");scrollTo(0,0)};$("tikEdit").onclick=()=>{tab("studio");scrollTo(0,0)};
+/* ---------- TikTok tab ---------- */
+function tikUI(){$("tikInfo").textContent=`${$("ref").value||"Без посилання"} · ${$("dur").value} с · ${$("fmt").value}`;const ok=blob&&blobKey===stateKey();$("out").style.display=ok?"block":"none";$("tikMake").hidden=!!ok;refreshCap()}
+$("tikMake").onclick=async()=>{$("tikMake").disabled=true;await makeVideo();$("tikMake").disabled=false;tikUI()};
+new MutationObserver(()=>{$("status2").textContent=$("status").textContent}).observe($("status"),{childList:true,characterData:true,subtree:true});
+/* ---------- verse of the day: the same verse as the notification and the widget ---------- */
+function easterD(y){const a=y%4,b=y%7,c=y%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7,m=Math.floor((d+e+114)/31),dd=(d+e+114)%31+1;const r=new Date(y,m-1,dd);r.setDate(r.getDate()+13);return r}
+function feastOf(t){const m=t.getMonth()+1,d=t.getDate();if(m==12&&d==25)return"christmas";if(m==1&&d==1)return"newyear";if(m==1&&d==6)return"epiphany";if(m==3&&d==25)return"annunciation";if(m==8&&d==6)return"transfiguration";if(m==12&&d==6)return"stnicholas";if(m==5&&t.getDay()==0&&d>=8&&d<=14)return"mother";
+const df=Math.round((new Date(t.getFullYear(),t.getMonth(),d)-easterD(t.getFullYear()))/864e5);return{0:"easter","-7":"palm","-2":"goodfriday",39:"ascension",49:"pentecost"}[df]||null}
+let VOTD=null,FEAST=null,dayExtra=0;
+async function votdFor(t){if(!VOTD){VOTD=await (await fetch("bible/votd.json")).json();FEAST=await (await fetch("bible/feasts.json")).json()}const f=feastOf(t);if(f&&FEAST[f])return FEAST[f];
+const doy=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(t.getFullYear(),0,0))/864e5),v=VOTD[(doy+t.getFullYear()*7)%VOTD.length];return[v[0],v[1],"Вірш дня"]}
+let dayCur=null;
+async function dayUI(){const t=new Date();let v;try{v=await votdFor(t)}catch(e){$("dayTxt").textContent="Не вдалося завантажити вірш.";return}
+if(dayExtra){const w=VOTD[(VOTD.indexOf(VOTD.find(x=>x[1]==v[1]))+dayExtra*17+VOTD.length)%VOTD.length]||VOTD[dayExtra%VOTD.length];v=[w[0],w[1],"Ще один вірш"]}
+dayCur=v;$("dayDate").textContent=t.toLocaleDateString("uk-UA",{weekday:"long",day:"numeric",month:"long"});$("dayTitle").textContent=v[2];$("dayTxt").textContent="«"+v[0]+"»";$("dayRef").textContent=v[1];$("dayStreak").textContent=$("streak").textContent;
+let h="";for(let i=1;i<=6;i++){const d=new Date();d.setDate(d.getDate()-i);const p=await votdFor(d);h+=`<div class="hit" data-t="${esc(p[0])}" data-r="${esc(p[1])}"><b>${d.toLocaleDateString("uk-UA",{day:"numeric",month:"long"})} · ${esc(p[1])}</b>${esc(p[0])}</div>`}$("dayPast").innerHTML=h}
+$("dayPast").onclick=e=>{const h=e.target.closest(".hit");if(!h)return;dayCur=[h.dataset.t,h.dataset.r,"Вірш"];$("dayTxt").textContent="«"+dayCur[0]+"»";$("dayRef").textContent=dayCur[1];$("dayTitle").textContent="Вірш за "+h.querySelector("b").textContent.split(" · ")[0];scrollTo(0,0)};
+$("dayVid").onclick=()=>{if(!dayCur)return;$("txt").value=dayCur[0];$("ref").value=dayCur[1];tab("studio");restart();capEdited=false;refreshCap();scrollTo(0,0)};
+$("dayCopy").onclick=async()=>{if(dayCur){await copyOut(`«${dayCur[0]}»\n— ${dayCur[1]}`);$("dayStreak").textContent="Скопійовано ✓"}};
+$("dayMemo").onclick=()=>{if(!dayCur)return;memAdd(dayCur[0],dayCur[1]);memUI();$("memo").hidden=false};
+$("dayMore").onclick=()=>{dayExtra++;dayUI()};
+$("dayRead").onclick=async()=>{if(!dayCur)return;pos.tr=pos.tr||"uk";await loadTr(pos.tr);const r=findRef(dayCur[1].replace(/[–-]\d+$/,""));tab("bible");if(r&&BIB[pos.tr][r.b]&&BIB[pos.tr][r.b][r.c]){pos.b=r.b;pos.c=r.c;sel=new Set(r.v!=null?[r.v]:[]);$("tr").value=pos.tr;showChap(r.v)}};
 
 $("play").onclick=()=>{restart();playMusic(+$("dur").value)};
 
@@ -990,6 +1030,7 @@ const txt=JSON.stringify(o),name="virsh-dnya-backup.json",A=window.AndroidBridge
 if(A&&A.shareText){const r=A.shareText(txt,name);$("bkNote").textContent=r=="ok"?"Виберіть «Диск» (Google Drive) і збережіть файл. На іншому телефоні завантажте його з Диска і натисніть «Відновити».":"Не вдалося: "+r;return}
 const f=new File([txt],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name})}catch(e){}}else $("bkOut").click()};
 pick(0);mark();showShare();refreshCap();window.refreshCap=refreshCap;
+tab(localStorage.getItem("tab")||"day");
 document.fonts?.ready.then(restart);
 requestAnimationFrame(loop);
 }
