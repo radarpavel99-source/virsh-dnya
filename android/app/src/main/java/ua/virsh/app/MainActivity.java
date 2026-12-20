@@ -27,6 +27,12 @@ import java.io.OutputStream;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
+    static MainActivity self;
+    /** a button in the notification player: hand it to the page */
+    static void playerCmd(String c) {
+        MainActivity a = self;
+        if (a != null && a.web != null) a.web.post(() -> a.web.evaluateJavascript("window.playerCmd&&playerCmd('" + c + "')", null));
+    }
     private WebView web;
     private Uri lastUri;
     private ValueCallback<Uri[]> pick;
@@ -38,6 +44,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        self = this;
+        if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 11);
+        VerseReceiver.schedule(this);
         web = new WebView(this);
         setContentView(web);
         WebSettings s = web.getSettings();
@@ -118,7 +128,13 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override protected void onDestroy() { if (tts != null) tts.shutdown(); super.onDestroy(); }
+    @Override protected void onDestroy() { stopService(new Intent(this, PlayerService.class)); if (self == this) self = null; if (tts != null) tts.shutdown(); super.onDestroy(); }
+
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i); setIntent(i);
+        if (i.hasExtra("votd") && web != null) web.evaluateJavascript("window.openVotd&&openVotd()", null);
+    }
+
 
     @Override protected void onResume() { super.onResume(); if (updater != null) updater.resume(); }
 
@@ -209,6 +225,35 @@ public class MainActivity extends Activity {
             tts.stop(); tts.setLanguage(Locale.forLanguageTag(lang)); tts.setSpeechRate(0.95f);
             android.speech.tts.Voice v = bestVoice(lang); if (v != null) tts.setVoice(v);
             return tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "sample") == TextToSpeech.SUCCESS ? "ok" : "error";
+        }
+
+        @JavascriptInterface
+        public void playerShow(String title, boolean playing) {
+            Intent i = new Intent(MainActivity.this, PlayerService.class).putExtra("title", title).putExtra("playing", playing);
+            try { startForegroundService(i); } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
+        public void playerHide() { stopService(new Intent(MainActivity.this, PlayerService.class)); }
+
+        @JavascriptInterface
+        public void votdSet(boolean on, int hour) {
+            getSharedPreferences("votd", 0).edit().putBoolean("on", on).putInt("hour", hour).apply();
+            VerseReceiver.schedule(MainActivity.this);
+            if (on) VerseReceiver.show(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public String votdGet() {
+            android.content.SharedPreferences p = getSharedPreferences("votd", 0);
+            return (p.getBoolean("on", true) ? "1" : "0") + "," + p.getInt("hour", 7);
+        }
+
+        @JavascriptInterface
+        public String takeVotd() {
+            String v = getIntent() == null ? null : getIntent().getStringExtra("votd");
+            if (v != null) getIntent().removeExtra("votd");
+            return v == null ? "" : v;
         }
 
         @JavascriptInterface

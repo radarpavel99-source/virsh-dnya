@@ -256,6 +256,10 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 <select id="vcSel" aria-label="Голос" style="margin-top:8px"></select>
 <div class="row" style="margin-top:8px"><button id="vcTry"><svg class="i"><use href="#i-sound"/></svg>Прослухати</button><button id="vcMore">Завантажити голоси</button></div>
 <p class="note" id="vcNote" style="margin-top:8px">Найприродніше звучать голоси «онлайн» (нейронні голоси Google, потрібен інтернет). Якщо голосів мало, натисніть «Завантажити голоси», встановіть «Синтезатор мовлення Google» і завантажте в ньому голоси потрібної мови.</p></div>
+<div><h3>Вірш дня на екрані блокування</h3>
+<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;font-weight:400"><input type="checkbox" id="votdOn"> Щодня показувати вірш у сповіщеннях</label>
+<div class="row" style="align-items:center;margin-top:8px"><label for="votdH" style="margin:0;flex:0 0 auto">Коли</label><select id="votdH"></select></div>
+<p class="note" style="margin-top:8px">Вірш з'являється в сповіщеннях і на екрані блокування. Торкніться його, щоб одразу зробити з ним відео.</p></div>
 <div><h3>Оновлення програми</h3>
 <p class="note" id="verTxt">Оновлення працюють у застосунку для Android.</p>
 <button id="updBtn" hidden>Перевірити оновлення</button></div>
@@ -376,11 +380,11 @@ const LANG={uk:"uk-UA",ru:"ru-RU",en:"en-US"},CHW={uk:"розділ",ru:"гла�
 let tts={on:false,run:0,last:null};
 function ttsNote(t){$("lsnNote").hidden=!t;$("lsnNote").textContent=t||""}
 function ttsUI(){$("lsn").innerHTML=tts.on?I("stop")+"Зупинити":I("sound")+"Слухати розділ";if(!tts.on)auUI();if(!tts.on)document.querySelectorAll("#verses p.now").forEach(p=>p.classList.remove("now"))}
-function ttsStop(){tts.on=false;tts.run++;const AB=window.AndroidBridge;try{if(AB&&AB.ttsStop)AB.ttsStop();else if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}ttsUI()}
+function ttsStop(){tts.on=false;tts.run++;const AB=window.AndroidBridge;try{if(AB&&AB.ttsStop)AB.ttsStop();else if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}if(!tts.keep&&$("au").paused)plHide();tts.keep=0;ttsUI()}
 function ttsMark(id){const m=/^r(\d+)v(\d+)$/.exec(id||"");if(!m||+m[1]!==tts.run)return;document.querySelectorAll("#verses p.now").forEach(p=>p.classList.remove("now"));const el=document.querySelector(`#verses p[data-v="${m[2]}"]`);if(el){el.classList.add("now");el.scrollIntoView({block:"center",behavior:"smooth"})}}
 async function ttsDone(id){if(id!==tts.last||!tts.on)return;if($("autoNext").checked){const d=BIB[pos.tr];if(pos.c+1<d[pos.b].length||pos.b+1<d.length){step(1);await new Promise(r=>setTimeout(r,400));return ttsPlay(0)}}ttsStop()}
 window.ttsEvent=(type,id)=>{if(type=="start")ttsMark(id);else if(type=="done")ttsDone(id);else if(type=="error"){ttsNote("Помилка синтезу мовлення.");ttsStop()}};
-async function ttsPlay(from){const d=await loadTr(pos.tr),ch=d[pos.b][pos.c],lang=LANG[trL()],rate=+$("rate").value;tts.run++;tts.on=true;ttsUI();ttsNote("");
+async function ttsPlay(from){const d=await loadTr(pos.tr),ch=d[pos.b][pos.c],lang=LANG[trL()],rate=+$("rate").value;tts.run++;tts.on=true;ttsUI();pl.paused=null;plShow(true);ttsNote("");
 const items=[["r"+tts.run+"h",`${BN[trL()][pos.b]}, ${CHW[trL()]} ${pos.c+1}.`]];ch.forEach((t,i)=>{if(t&&i>=from)items.push(["r"+tts.run+"v"+i,t])});if(from>0)items.shift();
 tts.last=items[items.length-1][0];const AB=window.AndroidBridge;
 if(AB&&AB.ttsSpeak){AB.ttsStop();for(const [id,t] of items){const r=AB.ttsSpeak(id,t,lang,rate);if(r!=="ok"){ttsStop();ttsNote(r=="missing"?"На телефоні немає голосу для цієї мови. Відкрийте Налаштування Android → Мова → Синтез мовлення і завантажте голос (Google).":r=="init"?"Синтез мовлення ще запускається, спробуйте за секунду.":"Синтез мовлення недоступний: "+r);if(r=="missing"&&AB.ttsSettings)AB.ttsSettings();return}}return}
@@ -393,6 +397,18 @@ let auKeys=new Set();idb("readonly",s=>s.getAllKeys(),"audio").then(k=>{auKeys=n
 const auKey=()=>pos.b+"."+(pos.c+1);
 function auUI(){const has=auKeys.has(auKey());$("auDel").hidden=!has;if(!has){$("au").hidden=true;$("au").pause()}if(!tts.on)$("lsn").lastChild.textContent=has?"Слухати аудіо":"Слухати розділ"}
 async function auPlay(){const blob=await idb("readonly",s=>s.get(auKey()),"audio");if(!blob)return false;const a=$("au");if(a.src)URL.revokeObjectURL(a.src);a.src=URL.createObjectURL(blob);a.hidden=false;a.playbackRate=+$("rate").value;await a.play().catch(()=>{});return true}
+/* notification player (Android): play/pause, next chapter, stop */
+const pl={paused:null};
+const plTitle=()=>BN[trL()][pos.b]+" "+(pos.c+1);
+function plShow(p){const A=window.AndroidBridge;try{A&&A.playerShow&&A.playerShow(plTitle(),p)}catch(e){}}
+function plHide(){const A=window.AndroidBridge;try{A&&A.playerHide&&A.playerHide()}catch(e){}}
+window.playerCmd=c=>{const a=$("au");
+if(c=="stop"){pl.paused=null;a.pause();ttsStop();plHide();return}
+if(c=="next"){tts.keep=1;ttsStop();a.pause();step(1);setTimeout(()=>auKeys.has(auKey())?auPlay():ttsPlay(0),300);return}
+if(!a.hidden&&a.src&&auKeys.has(auKey())){a.paused?a.play():a.pause();return}
+if(tts.on){const cur=document.querySelector("#verses p.now");pl.paused=cur?+cur.dataset.v:0;tts.keep=1;ttsStop();plShow(false)}
+else{const v=pl.paused??0;ttsPlay(v)}};
+$("au").onplay=()=>plShow(true);$("au").onpause=()=>{if(!$("au").ended)plShow(false)};
 $("au").onended=()=>{if(!$("autoNext").checked)return;step(1);setTimeout(()=>{if(auKeys.has(auKey()))auPlay();else ttsPlay(0)},400)};
 $("auAdd").onclick=()=>$("auIn").click();
 $("auIn").onchange=async e=>{const fs=[...e.target.files];e.target.value="";let n=0;
@@ -512,6 +528,11 @@ $("vcSel").onchange=()=>{const A=window.AndroidBridge;A.ttsSetVoice($("vcLang").
 $("vcTry").onclick=()=>{const A=window.AndroidBridge;if(A&&A.ttsSample)A.ttsSample($("vcLang").value,SAMPLE[$("vcLang").value])};
 $("vcMore").onclick=()=>{const A=window.AndroidBridge;A&&A.ttsSettings&&A.ttsSettings()};
 $("tSet").addEventListener("click",()=>setTimeout(vcFill,50));
+$("votdH").innerHTML=Array.from({length:18},(_,i)=>`<option value="${i+5}">${String(i+5).padStart(2,"0")}:00</option>`).join("");
+(()=>{const A=window.AndroidBridge;if(!A||!A.votdGet){$("votdOn").closest("div").hidden=true;return}const [on,h]=A.votdGet().split(",");$("votdOn").checked=on=="1";$("votdH").value=h;
+const save=()=>A.votdSet($("votdOn").checked,+$("votdH").value);$("votdOn").onchange=save;$("votdH").onchange=save})();
+window.openVotd=()=>{const A=window.AndroidBridge;const v=A&&A.takeVotd?A.takeVotd():"";if(!v)return;const [t,r]=v.split("|");$("txt").value=t;$("ref").value=r;tab("studio");restart();capEdited=false;refreshCap();scrollTo(0,0)};
+setTimeout(()=>window.openVotd(),300);
 $("updBtn").onclick=()=>window.AndroidBridge&&window.AndroidBridge.checkUpdates();
 addEventListener("keydown",e=>{if(e.key=="Escape"){$("set").hidden=true;$("par").hidden=true}});
 /* apply saved settings */
