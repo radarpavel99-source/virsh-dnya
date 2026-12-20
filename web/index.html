@@ -215,6 +215,9 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);padding:0}
 </div>
 <div class="listen"><button id="auAdd"><svg class="i"><use href="#i-music"/></svg>Аудіо-Біблія з файлів</button><button id="auDel" hidden><svg class="i"><use href="#i-trash"/></svg>Прибрати аудіо розділу</button></div>
 <input type="file" id="auIn" accept="audio/*" multiple style="display:none">
+<div class="listen" id="auNet" hidden><button id="auUrlB"><svg class="i"><use href="#i-link"/></svg>Завантажити за посиланням</button>
+<label id="lvBox"><input type="checkbox" id="lvOn"> Англійська King James: аудіо LibriVox</label></div>
+<form class="nav2" id="auUrlF" hidden><input id="auUrl" type="url" placeholder="https://… .zip або .mp3" aria-label="Посилання на аудіо"><button>Скачати</button></form>
 <audio id="au" controls hidden style="width:100%;margin-top:8px"></audio>
 <p class="note" id="lsnNote" hidden></p>
 <div id="verses"><p class="note">Завантажую Біблію…</p></div>
@@ -395,10 +398,22 @@ speechSynthesis.cancel();const voices=speechSynthesis.getVoices(),v=voices.find(
 if(voices.length&&!v)ttsNote("У цьому браузері немає голосу для цієї мови — читатиме голос за замовчуванням.");
 for(const [id,t] of items){const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=rate;if(v)u.voice=v;u.onstart=()=>ttsEvent("start",id);u.onend=()=>ttsEvent("done",id);speechSynthesis.speak(u)}}
 /* human-read audio Bible: the user's own mp3 files, one per chapter, kept on the device */
-let auKeys=new Set();idb("readonly",s=>s.getAllKeys(),"audio").then(k=>{auKeys=new Set(k||[]);auUI()}).catch(()=>{});
+let auKeys=new Set(),nat=new Set();const AB0=window.AndroidBridge;
+function natLoad(j){try{nat=new Set(JSON.parse(j));nat.forEach(k=>auKeys.add(k))}catch(e){}}
+if(AB0&&AB0.audioList){natLoad(AB0.audioList());$("auNet").hidden=false;$("lvOn").checked=localStorage.getItem("lv")=="1"}
+idb("readonly",s=>s.getAllKeys(),"audio").then(k=>{for(const x of k||[])auKeys.add(x);auUI()}).catch(()=>{});
+let lvWant=null;
+const lvActive=()=>AB0&&AB0.audioLibrivox&&$("lvOn").checked&&trL()=="en";
+window.audioEvent=(t,d)=>{if(t=="progress")return ttsNote(d);if(t=="error"){lvWant=null;return ttsNote("Не вдалося завантажити аудіо: "+d)}
+const [j,n,key]=d.split("|");natLoad(j);auUI();ttsNote(key?"":`Аудіо додано: ${n} розд. Вони гратимуть замість синтезованого голосу.`);
+if(key&&key===lvWant&&key===auKey()){lvWant=null;auPlay()}};
+$("lvOn").onchange=()=>{localStorage.setItem("lv",$("lvOn").checked?"1":"0");if($("lvOn").checked&&trL()!="en")ttsNote("Аудіо LibriVox є лише англійською: виберіть переклад English · King James.")};
+$("auUrlB").onclick=()=>{$("auUrlF").hidden=!$("auUrlF").hidden;if(!$("auUrlF").hidden)$("auUrl").focus()};
+$("auUrlF").onsubmit=e=>{e.preventDefault();const u=$("auUrl").value.trim();if(!/^https?:\/\//.test(u))return ttsNote("Вставте посилання, що починається з https://");
+AB0.audioFromUrl(u,auKey(),pos.b);$("auUrlF").hidden=true;ttsNote("Завантажую… Архів .zip розкладеться по розділах за назвами файлів (номер книги_номер розділу), один файл — для відкритого розділу.")};
 const auKey=()=>pos.b+"."+(pos.c+1);
-function auUI(){const has=auKeys.has(auKey());$("auDel").hidden=!has;if(!has){$("au").hidden=true;$("au").pause()}if(!tts.on)$("lsn").lastChild.textContent=has?"Слухати аудіо":"Слухати розділ"}
-async function auPlay(){const blob=await idb("readonly",s=>s.get(auKey()),"audio");if(!blob)return false;const a=$("au");if(a.src)URL.revokeObjectURL(a.src);a.src=URL.createObjectURL(blob);a.hidden=false;a.playbackRate=+$("rate").value;await a.play().catch(()=>{});return true}
+function auUI(){const has=auKeys.has(auKey());if($("lvBox"))$("lvBox").style.opacity=trL()=="en"?1:.5;$("auDel").hidden=!has;if(!has){$("au").hidden=true;$("au").pause()}if(!tts.on)$("lsn").lastChild.textContent=has?"Слухати аудіо":"Слухати розділ"}
+async function auPlay(){const a=$("au");if(nat.has(auKey())){a.src="https://appassets.androidplatform.net/audio/"+auKey()+".mp3"}else{const blob=await idb("readonly",s=>s.get(auKey()),"audio");if(!blob)return false;if(a.src.startsWith("blob:"))URL.revokeObjectURL(a.src);a.src=URL.createObjectURL(blob)}a.hidden=false;a.playbackRate=+$("rate").value;await a.play().catch(()=>{});return true}
 /* notification player (Android): play/pause, next chapter, stop */
 const pl={paused:null};
 const plTitle=()=>BN[trL()][pos.b]+" "+(pos.c+1);
@@ -411,7 +426,7 @@ if(!a.hidden&&a.src&&auKeys.has(auKey())){a.paused?a.play():a.pause();return}
 if(tts.on){const cur=document.querySelector("#verses p.now");pl.paused=cur?+cur.dataset.v:0;tts.keep=1;ttsStop();plShow(false)}
 else{const v=pl.paused??0;ttsPlay(v)}};
 $("au").onplay=()=>plShow(true);$("au").onpause=()=>{if(!$("au").ended)plShow(false)};
-$("au").onended=()=>{if(!$("autoNext").checked)return;step(1);setTimeout(()=>{if(auKeys.has(auKey()))auPlay();else ttsPlay(0)},400)};
+$("au").onended=()=>{if(!$("autoNext").checked)return;step(1);setTimeout(()=>{if(auKeys.has(auKey()))auPlay();else if(lvActive()){lvWant=auKey();AB0.audioLibrivox(pos.b,pos.c+1)}else ttsPlay(0)},400)};
 $("auAdd").onclick=()=>$("auIn").click();
 $("auIn").onchange=async e=>{const fs=[...e.target.files];e.target.value="";let n=0;
 for(const f of fs){const nums=(f.name.replace(/\.[^.]+$/,"").match(/\d+/g)||[]).map(Number);let b=pos.b,c=pos.c+1;
@@ -419,8 +434,8 @@ if(fs.length>1){if(nums.length>=2&&nums[nums.length-2]>=1&&nums[nums.length-2]<=
 if(!BIB[pos.tr]||!BIB[pos.tr][b]||c<1||c>BIB[pos.tr][b].length)continue;
 await idb("readwrite",s=>s.put(f,b+"."+c),"audio");auKeys.add(b+"."+c);n++}
 ttsNote(n?`Додано аудіо: ${n} розд. ${fs.length>1?"Номери книги і розділу взято з назв файлів (наприклад 43_03.mp3 = Івана 3).":"Для розділу «"+BN[trL()][pos.b]+" "+(pos.c+1)+"»."}`:"Не вдалося зіставити файли з розділами. Назвіть їх так: номер книги_номер розділу, напр. 43_03.mp3.");auUI()};
-$("auDel").onclick=async()=>{await idb("readwrite",s=>s.delete(auKey()),"audio");auKeys.delete(auKey());auUI()};
-$("lsn").onclick=async()=>{if(!$("au").paused){$("au").pause();return}if(auKeys.has(auKey())&&!tts.on){ttsStop();if(await auPlay())return}if(tts.on)return ttsStop();const first=[...sel].sort((a,b)=>a-b)[0];ttsPlay(first??0)};
+$("auDel").onclick=async()=>{if(nat.has(auKey())){AB0.audioDelete(auKey());nat.delete(auKey())}await idb("readwrite",s=>s.delete(auKey()),"audio");auKeys.delete(auKey());auUI()};
+$("lsn").onclick=async()=>{if(!$("au").paused){$("au").pause();return}if(!auKeys.has(auKey())&&lvActive()&&!tts.on){lvWant=auKey();AB0.audioLibrivox(pos.b,pos.c+1);return}if(auKeys.has(auKey())&&!tts.on){ttsStop();if(await auPlay())return}if(tts.on)return ttsStop();const first=[...sel].sort((a,b)=>a-b)[0];ttsPlay(first??0)};
 $("rate").onchange=()=>{if(tts.on){const cur=document.querySelector("#verses p.now");ttsPlay(cur?+cur.dataset.v:0)}};
 function step(k){const d=BIB[pos.tr];let b=pos.b,c=pos.c+k;if(c<0){b--;if(b<0)return;c=d[b].length-1}else if(c>=d[b].length){b++;if(b>=d.length)return;c=0}pos.b=b;pos.c=c;sel.clear();showChap()}
 $("verses").onclick=e=>{if(e.target.id=="pv"){ttsStop();return step(-1)}if(e.target.id=="nx"){ttsStop();return step(1)}

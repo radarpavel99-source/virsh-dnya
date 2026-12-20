@@ -34,6 +34,8 @@ public class MainActivity extends Activity {
         if (a != null && a.web != null) a.web.post(() -> a.web.evaluateJavascript("window.playerCmd&&playerCmd('" + c + "')", null));
     }
     private WebView web;
+    private AudioStore audio;
+    private final AudioStore.Cb audioCb = (t, d) -> web.post(() -> web.evaluateJavascript("window.audioEvent&&audioEvent(" + org.json.JSONObject.quote(t) + "," + org.json.JSONObject.quote(d) + ")", null));
     private Uri lastUri;
     private ValueCallback<Uri[]> pick;
     private Updater updater;
@@ -54,8 +56,10 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
+        audio = new AudioStore(getFilesDir());
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
-                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .addPathHandler("/audio/", new WebViewAssetLoader.InternalStoragePathHandler(this, audio.dir())).build();
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -287,6 +291,18 @@ public class MainActivity extends Activity {
             java.io.File f = new java.io.File(getCacheDir(), "voice.wav");
             return tts.synthesizeToFile(text.replaceAll("\\s*[—–]\\s*", ", "), null, f, "tofile") == TextToSpeech.SUCCESS ? "ok" : "error";
         }
+
+        @JavascriptInterface
+        public String audioList() { return audio.list(); }
+
+        @JavascriptInterface
+        public void audioDelete(String key) { audio.delete(key); }
+
+        @JavascriptInterface
+        public void audioFromUrl(String url, String defKey, int defBook) { audio.fromUrl(url, defKey, defBook, audioCb); }
+
+        @JavascriptInterface
+        public void audioLibrivox(int book, int chapter) { audio.librivox(book, chapter, audioCb); }
 
         @JavascriptInterface
         public void ttsStop() { if (tts != null) tts.stop(); }
