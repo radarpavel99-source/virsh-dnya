@@ -37,6 +37,7 @@ nav button.on{background:linear-gradient(135deg,var(--acc2),var(--acc));color:va
 #edProps{display:flex;flex-direction:column;gap:8px}#edProps h3{margin:0;font-size:15px}
 .tl2{display:flex;flex-direction:column;border-left:3px solid var(--line);margin-left:8px}.tle{all:unset;cursor:pointer;position:relative;padding:8px 0 8px 18px;display:flex;flex-direction:column}.tle:before{content:"";position:absolute;left:-9px;top:14px;width:13px;height:13px;border-radius:50%;background:var(--c)}.tle small{color:var(--mut);font-size:12px}.tle b{font-size:16px}.tle i{color:var(--acc2);font-style:normal;font-size:13px}.gen{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.gen span,.gen .gk{padding:4px 9px;border-radius:999px;background:var(--field);font-size:14px;min-height:0}.gen .gk{background:linear-gradient(90deg,var(--acc2),var(--acc));color:var(--on);font-weight:700;border:0}.gen em{color:var(--mut);font-style:normal;font-size:12px}.dw{font-style:normal;text-decoration:underline dotted var(--acc2);text-underline-offset:3px;cursor:help}.fc{padding:22px;border-radius:18px;background:var(--field);text-align:center}.g4 button{flex:1;padding:0 4px;font-size:13px}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tiles div{background:var(--field);border-radius:14px;padding:10px;display:flex;flex-direction:column}.tiles b{font-size:20px}.tiles small{color:var(--mut);font-size:12px}.stc{width:100%;height:auto}.stc text{fill:var(--mut);font:10px Manrope,sans-serif}.colI{display:flex;flex-direction:column;gap:4px}#colF{display:flex;flex-direction:column;gap:10px}
 main.recOff{display:block!important;position:fixed;left:0;top:0;width:100vw;opacity:.01;pointer-events:none;z-index:-1}
+.wv{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.wv video{display:block;width:64px;height:114px;object-fit:cover;border-radius:10px;background:#000;flex:0 0 auto}.wv>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.wv .row{flex-direction:row;gap:6px;margin-top:4px}.wv .row button{flex:1 1 auto}.wv b{color:var(--acc);font-size:13px}.wv i{font-style:normal;color:var(--mut);font-size:13px}.wv .row button{min-height:36px;padding:0 10px;font-size:13px}#wkBar{position:sticky;top:0;z-index:5;background:linear-gradient(90deg,var(--acc2),var(--acc));color:var(--on);padding:10px 14px;border-radius:14px;display:flex;gap:8px;align-items:center;font-weight:700}#wkBar button{min-height:34px;font-size:13px}
 #mapBox{position:relative;padding:0!important;border-radius:16px;overflow:hidden;background:#cfd8c4}#mapImg{display:block;width:100%;height:auto}#mapSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #mapPins button{position:absolute;transform:translate(-50%,-50%);min-height:0;width:18px;height:18px;padding:0;border-radius:50%;background:var(--acc);border:2px solid #fff;box-shadow:0 1px 4px #0008}
 #mapPins span{position:absolute;transform:translate(-50%,-150%);font:700 11px Manrope,sans-serif;color:#1a0d12;text-shadow:0 0 3px #fff,0 0 3px #fff;white-space:nowrap;pointer-events:none}
@@ -211,12 +212,14 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <input id="ctaT" value="Підпишись — щодня новий вірш 🙏" aria-label="Текст заклику">
 </div>
 <div class="card"><h2><svg class="i"><use href="#i-spark"/></svg>Ідеї на тиждень</h2><div id="week"></div><button id="weekNew" style="width:100%"><svg class="i"><use href="#i-reset"/></svg>Інші ідеї</button><button id="weekAll" class="main" style="width:100%"><svg class="i"><use href="#i-film"/></svg>Зробити всі 7 відео</button><p class="note" id="weekNote"></p></div>
+<div class="card" id="wvCard" hidden><h2>🎞 Відео на тиждень</h2><p class="note">Перегляньте, замініть вірш або відредагуйте будь-яке відео. Вони зберігаються в застосунку.</p><div id="wv"></div></div>
 <div class="card"><h2>📅 Календар публікацій</h2><p class="note">У вибрані дні програма нагадає: «Час викласти відео».</p><div class="chips" id="postDays"></div>
 <div class="row" style="align-items:center"><label for="postH" style="margin:0;flex:0 0 auto">О котрій</label><select id="postH"></select></div><p class="note" id="postNote"></p></div>
 </section>
 </main>
 <main id="studio">
 <section class="stage">
+<div id="wkBar" hidden><span id="wkBarT" style="flex:1"></span><button id="wkPut" class="main" style="background:var(--bg);color:var(--ink)">Готово — замінити</button><button id="wkCancel" aria-label="Скасувати">✕</button></div>
 <div class="seg"><button id="mSimple" class="on">Простий</button><button id="mEdit">Монтаж (доріжки)</button></div>
 <canvas id="cv" width="1080" height="1920"></canvas>
 <div class="row">
@@ -409,6 +412,7 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <div class="ov" id="tline" hidden><div class="sheet" role="dialog" aria-label="Хронологія Біблії"><h2>Хронологія Біблії <button id="tlX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2><p class="note">Дати приблизні. Торкніться події, щоб прочитати.</p><div id="tlBody" class="tl2"></div></div></div>
 <div class="ov" id="gen" hidden><div class="sheet" role="dialog" aria-label="Родовід Ісуса"><h2>Родовід Ісуса <button id="genX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2><div id="genBody"></div></div></div>
 <div class="ov" id="reflS" hidden><div class="sheet" role="dialog" aria-label="Мої роздуми"><h2>Мої роздуми <button id="reflX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2><div id="reflBody"></div></div></div>
+<div class="ov" id="wvS" hidden><div class="sheet" role="dialog" aria-label="Перегляд"><h2 id="wvT">Відео <button id="wvX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2><video id="wvV" controls playsinline style="display:block;margin:auto;width:100%;max-height:62vh;border-radius:16px;background:#000"></video><p class="note" id="wvI"></p><div class="row"><button id="wvSave" class="main"><svg class="i"><use href="#i-share"/></svg>Зберегти й поділитися</button><button id="wvCopy"><svg class="i"><use href="#i-copy"/></svg>Опис</button></div><div class="row"><button id="wvEdit">✎ Редагувати</button><button id="wvRe">⟳ Замінити вірш</button></div><p class="note" id="wvN"></p></div></div>
 <div class="ov" id="quiz" hidden><div class="sheet" role="dialog" aria-label="Тест"><h2>Тест за розділом <button id="quizX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2><div id="quizBody"></div></div></div>
 <div class="ov" id="par" hidden><div class="sheet" role="dialog" aria-label="Паралельні місця">
 <h2>Паралельні місця <button id="parX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2>
@@ -700,7 +704,7 @@ $("mk").onclick=()=>{const ch=BIB[pos.tr][pos.b][pos.c];$("txt").value=[...sel].
 function tab(t){for(const [m,b] of [["studio","tStudio"],["bible","tBible"],["day","tDay"],["tik","tTik"]]){$(m).hidden=t!=m;$(b).classList.toggle("on",t==m)}if(t=="day")dayUI();if(t=="tik")tikUI();try{localStorage.setItem("tab",t)}catch(e){}if(t!="bible")$("pickbar").hidden=true;else{upd();if(!searchMode&&!$("verses").querySelector("h2"))$("tr").value=pos.tr,showChap(null)}}
 $("tStudio").onclick=()=>tab("studio");$("tBible").onclick=()=>tab("bible");$("tDay").onclick=()=>tab("day");$("tTik").onclick=()=>tab("tik");$("toTik").onclick=()=>{tab("tik");scrollTo(0,0)};$("tikEdit").onclick=()=>{tab("studio");scrollTo(0,0)};
 /* ---------- TikTok tab ---------- */
-function tikUI(){if(!$("week").innerHTML)weekUI();$("tikInfo").textContent=`${$("ref").value||"Без посилання"} · ${Math.round(vDur())} с · ${$("fmt").value}`;const ok=blob&&blobKey===stateKey();$("out").style.display=ok?"block":"none";$("tikMake").hidden=!!ok;refreshCap()}
+function tikUI(){if(!$("week").innerHTML){weekUI();wvUI()}$("tikInfo").textContent=`${$("ref").value||"Без посилання"} · ${Math.round(vDur())} с · ${$("fmt").value}`;const ok=blob&&blobKey===stateKey();$("out").style.display=ok?"block":"none";$("tikMake").hidden=!!ok;refreshCap()}
 $("tikMake").onclick=async()=>{$("tikMake").disabled=true;await makeVideo();$("tikMake").disabled=false;tikUI()};
 new MutationObserver(()=>{$("status2").textContent=$("status").textContent}).observe($("status"),{childList:true,characterData:true,subtree:true});
 /* ---------- verse of the day: the same verse as the notification and the widget ---------- */
@@ -1380,9 +1384,9 @@ function verseTags(t){return HT.filter(([r])=>r.test(t)).slice(0,4).map(x=>x[1])
 /* batch: all 7 ideas of the week */
 function applyIdea(i){const w=WK[i],t=w.t;$("txt").value=w.v;$("ref").value=w.ref;$("qText").value=w.q;bg=t[1];mus=t[2];anim=t[3];$("font").value=t[4];set.bg=bg;set.mus=mus;saveSet();if(ED.on)edMode(false);mark();restart();capEdited=false;refreshCap()}
 $("weekAll").onclick=async()=>{if(making||!WK.length)return;const b=$("weekAll");b.disabled=true;let ok=0;
-for(let i=0;i<WK.length;i++){blob=null;blobKey="";const ov=$("out");if(ov.src.startsWith("blob:")){ov.removeAttribute("src");ov.load()}await new Promise(r=>setTimeout(r,800));applyIdea(i);b.textContent=`Створюю ${i+1} з ${WK.length}…`;if(!await makeVideo())break;
+for(let i=0;i<WK.length;i++){blob=null;blobKey="";const ov=$("out");if(ov.src.startsWith("blob:")){ov.removeAttribute("src");ov.load()}await new Promise(r=>setTimeout(r,800));applyIdea(i);b.textContent=`Створюю ${i+1} з ${WK.length}…`;if(!await makeVideo())break;{const day=new Date();day.setDate(day.getDate()+i);await wvPut(i,{v:WK[i].v,ref:WK[i].ref,q:WK[i].q,th:WK[i].t[0],day:day.getTime()},blob)}{const day=new Date();day.setDate(day.getDate()+i);await wvPut(i,{v:WK[i].v,ref:WK[i].ref,q:WK[i].q,th:WK[i].t[0],day:day.getTime()},blob)}
 if(dl){try{await dl.save({filename:(i+1)+". "+fileName(),data:blob});savedOk=true;ok++}catch(e){}}else{const a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=(i+1)+". "+fileName();a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);ok++}}
-b.disabled=false;b.innerHTML=I("film")+"Зробити всі 7 відео";$("weekNote").textContent=`Готово: ${ok} відео збережено${AB?" в Галерею (Movies/BibleVerses)":""}. Опис до кожного можна взяти з «Ідей».`};
+b.disabled=false;b.innerHTML=I("film")+"Зробити всі 7 відео";wvUI();$("weekNote").textContent=`Готово: ${ok} відео збережено${AB?" в Галерею (Movies/BibleVerses)":""}. Опис до кожного можна взяти з «Ідей».`};
 /* typewriter: key clicks */
 function typeClicks(D){if(anim!="type"||!$("typeSnd").checked)return;const c=audio();if(!c)return;const t0=c.currentTime+.05,txt=$("txt").value.trim(),len=txt.length,Q=$("qText").value.trim(),qd=Q?Math.min(3.5,D*.3):0,D2=D-qd,span=Math.max(2,D2*.55);
 const nb=c.createBuffer(1,c.sampleRate*.03,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(c.sampleRate*.004));
@@ -1456,6 +1460,33 @@ const days=Array.from({length:14},(_,i)=>{const x=new Date();x.setDate(x.getDate
 const bw=20,gap=6,Hh=110;let svg=`<svg viewBox="0 0 ${14*(bw+gap)} ${Hh+22}" class="stc" role="img" aria-label="Активність за 14 днів">`;
 days.forEach((x,i)=>{const X=i*(bw+gap),hc=x.c/mx*Hh,hv=x.v/mx*Hh;svg+=`<rect x="${X}" y="${Hh-hc}" width="${bw}" height="${hc}" rx="3" fill="#ffb08a"/><rect x="${X}" y="${Hh-hc-hv-(hv&&hc?2:0)}" width="${bw}" height="${hv}" rx="3" fill="#ff8597"/>${x.a&&!x.c&&!x.v?`<circle cx="${X+bw/2}" cy="${Hh-4}" r="3" fill="#c8a8b5"/>`:""}<text x="${X+bw/2}" y="${Hh+16}" text-anchor="middle">${x.l}</text>`});svg+="</svg>";
 $("statBody").innerHTML=`<div class="tiles">${tiles.map(([i,n,l])=>`<div><b>${i} ${n}</b><small>${l}</small></div>`).join("")}</div><p class="note" style="margin:4px 0">Останні 14 днів: <span style="color:#ffb08a">■</span> розділи <span style="color:#ff8597">■</span> відео</p>${svg}`}
+/* ---------- videos of the week: keep, view, replace, edit ---------- */
+let WV=[];try{WV=JSON.parse(localStorage.getItem("wkVids")||"[]")}catch(e){}let wvEdit=null,wvCur=null;const wvURL={};
+function wvSaveMeta(){try{localStorage.setItem("wkVids",JSON.stringify(WV))}catch(e){}}
+async function wvPut(i,meta,b){await idb("readwrite",st=>st.put(b,"wk"+i),"ed").catch(()=>{});if(wvURL[i]){URL.revokeObjectURL(wvURL[i]);delete wvURL[i]}WV[i]={...meta,ext,cap:caption(),at:Date.now()};wvSaveMeta()}
+async function wvBlob(i){return idb("readonly",st=>st.get("wk"+i),"ed").catch(()=>null)}
+async function wvUrl(i){if(wvURL[i])return wvURL[i];const b=await wvBlob(i);return b?(wvURL[i]=URL.createObjectURL(b)):""}
+const wvDay=m=>new Date(m.day).toLocaleDateString("uk-UA",{weekday:"short",day:"numeric",month:"short"});
+async function wvUI(){$("wvCard").hidden=!WV.some(Boolean);let h="";WV.forEach((m,i)=>{if(!m)return;h+=`<div class="wv"><video data-wv="${i}" muted playsinline preload="metadata"></video><div><b>${esc(wvDay(m))} · ${esc(m.th||"")}</b>${esc(m.q||"")}<i>${esc(m.ref)}</i><div class="row"><button data-play="${i}">▶ Переглянути</button><button data-ed="${i}">✎</button><button data-re="${i}" aria-label="Замінити вірш">⟳</button></div></div></div>`});$("wv").innerHTML=h;
+for(const v of document.querySelectorAll("#wv video")){const u=await wvUrl(+v.dataset.wv);if(u)v.src=u+"#t=2"}}
+function ideaApply(m){const t=THM.find(x=>x[0]==m.th)||THM[0];$("txt").value=m.v;$("ref").value=m.ref;$("qText").value=m.q||"";bg=t[1];mus=t[2];anim=t[3];$("font").value=t[4];set.bg=bg;set.mus=mus;saveSet();if(ED.on)edMode(false);mark();restart();capEdited=false;refreshCap()}
+async function ideaNew(th,not){const d=await loadTr("uk"),t=THM.find(x=>x[0]==th)||THM[Math.floor(Math.random()*THM.length)];let r,k=0;do{r=t[5][Math.floor(Math.random()*t[5].length)];k++}while(k<20&&`${BN.uk[r[0]]} ${r[1]}:${r[2]}`==not);
+let v=(d[r[0]][r[1]-1]||[])[r[2]-1]||"";v=v.replace(/^Давидів\.\s*/,"").replace(/[„“]/g,"").replace(/[,;:—–\s]+$/,"");v=v.charAt(0).toUpperCase()+v.slice(1);return{v,ref:`${BN.uk[r[0]]} ${r[1]}:${r[2]}`,q:QS[t[0]][Math.floor(Math.random()*3)],th:t[0]}}
+async function wvMake(i,m){ideaApply(m);if(!await makeVideo())return false;await wvPut(i,m,blob);return true}
+async function wvOpen(i){wvCur=i;const m=WV[i];$("wvT").firstChild.textContent=wvDay(m)+" · "+m.ref+" ";$("wvV").src=await wvUrl(i);$("wvI").textContent=m.q?"❓ "+m.q:"";$("wvN").textContent="";$("wvS").hidden=false}
+$("wv").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;if(d.play!=null)wvOpen(+d.play);if(d.ed!=null)wvStartEdit(+d.ed);if(d.re!=null)wvReplace(+d.re)};
+$("wvX").onclick=()=>{$("wvV").pause();$("wvS").hidden=true};
+$("wvCopy").onclick=async()=>{await copyOut(WV[wvCur].cap||"");$("wvN").textContent="Опис скопійовано."};
+$("wvSave").onclick=async()=>{const m=WV[wvCur],b=await wvBlob(wvCur);if(!b)return;if(!dl){const a=document.createElement("a");a.href=await wvUrl(wvCur);a.download=m.ref.replace(/:/g,"-")+"."+(m.ext||"webm");a.click();return}
+$("wvN").textContent="Зберігаю…";try{await dl.save({filename:m.ref.replace(/:/g,"-")+" — "+$("tag").value.trim()+"."+(m.ext||"webm"),data:b});try{AB.copyText&&AB.copyText(m.cap||"")}catch(e){}if(AB&&AB.shareTo){AB.shareTo("other",m.cap||"");$("wvN").textContent="Збережено в Галерею. Опис скопійовано — оберіть, куди надіслати."}else $("wvN").textContent="Збережено."}catch(e){$("wvN").textContent="Не вдалося: "+(e.message||e)}};
+$("wvEdit").onclick=()=>{$("wvV").pause();$("wvS").hidden=true;wvStartEdit(wvCur)};
+$("wvRe").onclick=()=>{$("wvV").pause();$("wvS").hidden=true;wvReplace(wvCur)};
+async function wvReplace(i){if(making)return;const m=WV[i],n=await ideaNew(m.th,m.ref);n.day=m.day;$("weekNote").textContent=`Створюю нове відео на ${wvDay(m)}…`;tab("tik");
+if(await wvMake(i,n)){$("weekNote").textContent=`Замінено: ${wvDay(m)} — ${n.ref}.`;await wvUI();wvOpen(i)}}
+function wvStartEdit(i){wvEdit=i;ideaApply(WV[i]);tab("studio");scrollTo(0,0);$("wkBarT").textContent=`Редагуєте відео на ${wvDay(WV[i])}`;$("wkBar").hidden=false}
+$("wkCancel").onclick=()=>{wvEdit=null;$("wkBar").hidden=true};
+$("wkPut").onclick=async()=>{if(wvEdit==null||making)return;const i=wvEdit,b=$("wkPut");b.disabled=true;b.textContent="Створюю…";const m={...WV[i],v:$("txt").value.trim(),ref:$("ref").value.trim(),q:$("qText").value.trim()};
+const ok=await makeVideo();b.disabled=false;b.textContent="Готово — замінити";if(!ok)return;await wvPut(i,m,blob);wvEdit=null;$("wkBar").hidden=true;tab("tik");await wvUI();wvOpen(i)};
 /* ---------- publishing calendar ---------- */
 const DN=["Пн","Вт","Ср","Чт","Пт","Сб","Нд"];let POST={days:0,hour:18};try{Object.assign(POST,JSON.parse(localStorage.getItem("post")||"{}"))}catch(e){}
 $("postH").innerHTML=[...Array(17)].map((_,i)=>`<option value="${i+6}">${i+6}:00</option>`).join("");
