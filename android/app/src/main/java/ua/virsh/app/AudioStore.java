@@ -84,6 +84,7 @@ class AudioStore {
                             if (e.isDirectory() || !nm.matches(".*\\.(mp3|m4a|ogg|opus|wav|aac)$")) continue;
                             String key = keyOf(e.getName(), defBook);
                             if (key == null) continue;
+                            int us = defKey.indexOf('_'); if (us > 0) key = defKey.substring(0, us + 1) + key;
                             try (OutputStream out = new FileOutputStream(new File(dir, key + ".mp3"))) { copy(z, out); }
                             n++;
                         }
@@ -94,7 +95,7 @@ class AudioStore {
                     n = 1;
                 }
                 if (n == 0) throw new Exception("в архіві не знайшлося аудіофайлів з номерами книг і розділів у назвах");
-                cb.on("ready", list() + "|" + n);
+                cb.on("ready", list() + "|" + n + "|" + defKey);
             } catch (Exception e) { cb.on("error", String.valueOf(e.getMessage())); }
         }).start();
     }
@@ -103,7 +104,7 @@ class AudioStore {
     void librivox(int book, int chapter, Cb cb) {
         new Thread(() -> {
             try {
-                String key = book + "." + chapter;
+                String key = "en_" + book + "." + chapter;
                 if (new File(dir, key + ".mp3").exists()) { cb.on("ready", list() + "|0|" + key); return; }
                 cb.on("progress", "Шукаю запис у LibriVox…");
                 String num = String.format(java.util.Locale.US, "%02d", book + 1);
