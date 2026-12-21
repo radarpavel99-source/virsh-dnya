@@ -375,6 +375,29 @@ public class MainActivity extends Activity {
             });
         }
 
+        /* share this app's own APK file (copied to cache so FileProvider can serve it) */
+        @JavascriptInterface
+        public void shareApk() {
+            new Thread(() -> {
+                try {
+                    java.io.File dir = new java.io.File(getCacheDir(), "updates");
+                    dir.mkdirs();
+                    java.io.File f = new java.io.File(dir, "Virsh-dnya.apk");
+                    try (java.io.InputStream in = new java.io.FileInputStream(getApplicationInfo().sourceDir);
+                         java.io.OutputStream os = new java.io.FileOutputStream(f)) {
+                        byte[] b = new byte[65536]; int r; while ((r = in.read(b)) > 0) os.write(b, 0, r);
+                    }
+                    Uri u = androidx.core.content.FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("application/vnd.android.package-archive");
+                    i.putExtra(Intent.EXTRA_STREAM, u);
+                    i.putExtra(Intent.EXTRA_TEXT, "Вірш дня — додаток для відео з біблійними віршами. Нові версії: https://github.com/radarpavel99-source/virsh-dnya/releases/latest");
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    runOnUiThread(() -> startActivity(Intent.createChooser(i, "Поділитися додатком")));
+                } catch (Exception e) { android.util.Log.e("virsh", "shareApk", e); }
+            }).start();
+        }
+
         /* backup through the share sheet, e.g. to Google Drive */
         @JavascriptInterface
         public String shareText(String text, String filename) {

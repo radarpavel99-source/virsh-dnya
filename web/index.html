@@ -376,7 +376,7 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <p class="note" id="bkNote" style="margin-top:8px">Налаштування, закладки, нотатки, молитви, план читання, аватарка і фото — в один файл. «Синхронізувати» відправляє його на Google Диск; на іншому телефоні відкрийте Диск, завантажте файл і натисніть «Відновити».</p></div>
 <div><h3>Оновлення програми</h3>
 <p class="note" id="verTxt">Оновлення працюють у застосунку для Android.</p>
-<button id="updBtn" hidden>Перевірити оновлення</button></div>
+<button id="updBtn" hidden>Перевірити оновлення</button> <button id="shApk">Поділитися додатком (APK)</button></div>
 </div></div>
 <div class="pickbar" id="pickbar" hidden><span id="pickinfo"></span><div class="pbtn"><button id="unpick" aria-label="Зняти виділення"><svg class="i"><use href="#i-x"/></svg></button><button id="mkB"><svg class="i"><use href="#i-spark"/></svg>Позначка</button><button id="cp"><svg class="i"><use href="#i-copy"/></svg>Копіювати</button><button id="cmpB"><svg class="i"><use href="#i-book"/></svg>Порівняти</button><button id="parB"><svg class="i"><use href="#i-link"/></svg>Паралельні</button><button id="memoAdd"><svg class="i"><use href="#i-text"/></svg>Напам'ять</button><button id="mkAll" hidden><svg class="i"><use href="#i-film"/></svg>Серія</button><button id="mk" class="main"><svg class="i"><use href="#i-film"/></svg>Відео</button></div></div>
 <div class="ov" id="mark" hidden><div class="sheet" role="dialog" aria-label="Позначка">
@@ -821,6 +821,7 @@ $("bkIn").onclick=()=>$("bkFile").click();
 $("bkFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!="virsh-dnya")throw 0;
 for(const [k,v] of Object.entries(o.data||{}))if(BK.includes(k))localStorage.setItem(k,v);$("bkNote").textContent="Відновлено. Перезапускаю…";
 try{PLAN=JSON.parse(localStorage.getItem("plan")||"null");planSync()}catch(err){}setTimeout(()=>location.reload(),700)}catch(err){$("bkNote").textContent="Це не файл резервної копії «Вірш дня»."}};
+$("shApk").onclick=()=>{const A=window.AndroidBridge,L="https://github.com/radarpavel99-source/virsh-dnya/releases/latest";if(A&&A.shareApk)return A.shareApk();if(navigator.share)navigator.share({title:"Вірш дня",url:L}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(L);alert("Посилання скопійовано: "+L)}};
 $("updBtn").onclick=()=>window.AndroidBridge&&window.AndroidBridge.checkUpdates();
 addEventListener("keydown",e=>{if(e.key=="Escape")for(const id of ["set","par","bm","plan","mark"])$(id).hidden=true});
 /* apply saved settings */
