@@ -940,7 +940,7 @@ x.globalAlpha=1;
 if(coverMode)return drawCover(c,FN);
 const Q=$("qText").value.trim(),qd=Q?Math.min(3.5,D*.3):0;
 if(Q&&t<qd+.4){const a=Math.max(0,Math.min(1,t/.4,(qd+.4-t)/.5));x.save();x.globalAlpha=a;x.textAlign="center";x.textBaseline="middle";let qf=Math.round(90*sc());x.font=`700 ${qf}px Manrope,sans-serif`;let QL=wrap(Q,W-200);if(QL.length>4){qf=Math.round(qf*.75);x.font=`700 ${qf}px Manrope,sans-serif`;QL=wrap(Q,W-200)}
-const qt=H*.45-(QL.length-1)*qf*.65;x.fillStyle=c[2];x.font=`600 ${Math.round(40*sc())}px Manrope,sans-serif`;x.fillText("❓",W/2,qt-qf*1.3);x.font=`700 ${qf}px Manrope,sans-serif`;x.fillStyle="#fff";x.shadowColor=c[2];x.shadowBlur=24;QL.forEach((l,i)=>x.fillText(l.join(" "),W/2,qt+i*qf*1.3));x.restore()}
+const qt=H*.45-(QL.length-1)*qf*.65;x.fillStyle=c[2];x.font=`700 ${qf}px Manrope,sans-serif`;x.fillStyle="#fff";x.shadowColor=c[2];x.shadowBlur=24;QL.forEach((l,i)=>x.fillText(l.join(" "),W/2,qt+i*qf*1.3));x.restore()}
 if(qd){t-=qd;D-=qd;if(t<0){t=-1}}
 if(t<0)return;
 const fade=Math.min(1,(D-t)/.8,t/.4);const out=Math.max(0,Math.min(1,fade));
