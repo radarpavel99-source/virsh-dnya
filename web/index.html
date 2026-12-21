@@ -619,7 +619,7 @@ if(scrollTo!=null){const el=document.querySelector(`#verses p[data-v="${scrollTo
 const LANG={uk:"uk-UA",ru:"ru-RU",en:"en-US"},CHW={uk:"розділ",ru:"глава",en:"chapter"};
 let tts={on:false,run:0,last:null};
 function ttsNote(t){$("lsnNote").hidden=!t;$("lsnNote").textContent=t||""}
-function ttsUI(){$("lsn").innerHTML=tts.on?I("stop")+"Зупинити":I("sound")+"Слухати розділ";if(!tts.on)auUI();if(!tts.on)document.querySelectorAll("#verses p.now").forEach(p=>p.classList.remove("now"))}
+function ttsUI(){$("lsn").innerHTML=tts.on?I("stop")+"Зупинити":I("sound")+"Слухати";if(!tts.on)auUI();if(!tts.on)document.querySelectorAll("#verses p.now").forEach(p=>p.classList.remove("now"))}
 function ttsStop(){tts.on=false;tts.run++;const AB=window.AndroidBridge;try{if(AB&&AB.ttsStop)AB.ttsStop();else if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}if(!tts.keep&&$("au").paused)plHide();tts.keep=0;ttsUI()}
 function ttsMark(id){const m=/^r(\d+)v(\d+)$/.exec(id||"");if(!m||+m[1]!==tts.run)return;document.querySelectorAll("#verses p.now").forEach(p=>p.classList.remove("now"));const el=document.querySelector(`#verses p[data-v="${m[2]}"]`);if(el){el.classList.add("now");el.scrollIntoView({block:"center",behavior:"smooth"})}}
 async function ttsDone(id){if(id!==tts.last||!tts.on)return;if($("autoNext").checked){const d=BIB[pos.tr];if(pos.c+1<d[pos.b].length||pos.b+1<d.length){step(1);await new Promise(r=>setTimeout(r,400));return ttsPlay(0)}}ttsStop()}
