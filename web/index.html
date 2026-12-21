@@ -316,6 +316,7 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <input type="file" id="auIn" accept="audio/*" multiple style="display:none">
 <div class="listen" id="auNet" hidden><button id="auUrlB"><svg class="i"><use href="#i-link"/></svg>Завантажити за посиланням</button>
 <label id="lvBox"><input type="checkbox" id="lvOn"> Англійська King James: аудіо LibriVox</label>
+<div style="width:100%"><button id="bbB" style="width:100%">🎧 Bible Brain: аудіо для цього перекладу</button><div id="bbP" hidden><small>Безкоштовний ключ: зареєструйтесь на 4.dbt.io (Faith Comes By Hearing) і вставте його сюди. Ключ зберігається лише на цьому телефоні.</small><input id="bbK" placeholder="Ключ Bible Brain" style="width:100%"><button id="bbF" style="width:100%">Знайти записи</button><div id="bbL"></div></div><small id="bbS"></small></div>
 <div style="width:100%"><small id="auSrcL"></small><input id="auSrcI" style="width:100%"><small>Аудіо зберігається окремо для кожного перекладу. Шаблон: {b}/{bb} — номер книги, {c}/{cc}/{ccc} — розділ; розділ завантажиться сам при прослуховуванні.</small></div></div>
 <form class="nav2" id="auUrlF" hidden><input id="auUrl" type="url" placeholder="https://… .zip або .mp3" aria-label="Посилання на аудіо"><button>Скачати</button></form>
 <audio id="au" controls hidden style="width:100%;margin-top:8px"></audio>
@@ -640,8 +641,8 @@ AB0.audioFromUrl(u,auKey(),pos.b);$("auUrlF").hidden=true;ttsNote("Завант�
 const auKT=()=>pos.tr+"_"+pos.b+"."+(pos.c+1),auKey=()=>{const k=auKT(),o=pos.b+"."+(pos.c+1);return auKeys.has(k)||!auKeys.has(o)?k:o};
 const auSrc=()=>JSON.parse(localStorage.getItem("auSrc")||"{}"),auTpl=()=>auSrc()[pos.tr]||"";
 const auFill=t=>{const b=pos.b+1,c=pos.c+1,z=(n,w)=>String(n).padStart(w,"0");return t.replace(/\{bb\}/g,z(b,2)).replace(/\{b\}/g,b).replace(/\{ccc\}/g,z(c,3)).replace(/\{cc\}/g,z(c,2)).replace(/\{c\}/g,c)};
-function auFetch(){if(auKeys.has(auKey()))return false;if(lvActive()){lvWant=auKey();AB0.audioLibrivox(pos.b,pos.c+1);return true}const t=auTpl();if(AB0&&t&&t.includes("{c")){lvWant=auKey();ttsNote("Завантажую аудіо для перекладу «"+TR[pos.tr].n+"»…");AB0.audioFromUrl(auFill(t),auKey(),pos.b);return true}return false}
-function auUI(){const has=auKeys.has(auKey());if($("lvBox"))$("lvBox").style.opacity=trL()=="en"?1:.5;$("auDel").hidden=!has;if(!has){$("au").hidden=true;$("au").pause()}if(!tts.on)$("lsn").lastChild.textContent=has?"Слухати аудіо":"Слухати розділ";if($("auSrcI")){$("auSrcL").textContent="Джерело аудіо для «"+TR[pos.tr].n+"»:";if(document.activeElement!==$("auSrcI"))$("auSrcI").value=auTpl();$("auSrcI").placeholder=trL()=="en"?"LibriVox (галочка вище) або шаблон посилання":"https://…/{bb}_{cc}.mp3"}}
+function auFetch(){if(auKeys.has(auKey()))return false;if(lvActive()){lvWant=auKey();AB0.audioLibrivox(pos.b,pos.c+1);return true}if(bbSel()[pos.tr]&&bbKey()&&AB0){bbFetch();return true}const t=auTpl();if(AB0&&t&&t.includes("{c")){lvWant=auKey();ttsNote("Завантажую аудіо для перекладу «"+TR[pos.tr].n+"»…");AB0.audioFromUrl(auFill(t),auKey(),pos.b);return true}return false}
+function auUI(){const has=auKeys.has(auKey());if($("lvBox"))$("lvBox").style.opacity=trL()=="en"?1:.5;$("auDel").hidden=!has;if(!has){$("au").hidden=true;$("au").pause()}if(!tts.on)$("lsn").lastChild.textContent=has?"Слухати аудіо":"Слухати розділ";try{bbUI()}catch(e){}if($("auSrcI")){$("auSrcL").textContent="Джерело аудіо для «"+TR[pos.tr].n+"»:";if(document.activeElement!==$("auSrcI"))$("auSrcI").value=auTpl();$("auSrcI").placeholder=trL()=="en"?"LibriVox (галочка вище) або шаблон посилання":"https://…/{bb}_{cc}.mp3"}}
 async function auPlay(){const a=$("au");if(nat.has(auKey())){a.src="https://appassets.androidplatform.net/audio/"+auKey()+".mp3"}else{const blob=await idb("readonly",s=>s.get(auKey()),"audio");if(!blob)return false;if(a.src.startsWith("blob:"))URL.revokeObjectURL(a.src);a.src=URL.createObjectURL(blob)}a.hidden=false;a.playbackRate=+$("rate").value;await a.play().catch(()=>{});return true}
 /* notification player (Android): play/pause, next chapter, stop */
 const pl={paused:null};
@@ -1512,6 +1513,25 @@ function mirUI(){$("miT").innerHTML=MIR.map((g,i)=>`<button class="chip${i==miG?
 $("mirB").onclick=()=>{mirUI();$("mir").hidden=false};$("miX").onclick=()=>$("mir").hidden=true;
 $("miT").onclick=e=>{const b=e.target.closest("[data-g]");if(b){miG=+b.dataset.g;mirUI()}};
 $("miL").onclick=e=>{const b=e.target.closest("[data-i]");if(b){$("mir").hidden=true;openRef(MIR[miG][1][+b.dataset.i][2])}};
+
+/* ---------- Bible Brain (Faith Comes By Hearing) ---------- */
+const BBC="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
+const BBL={uk:"UKR",ru:"RUS",en:"ENG"},bbKey=()=>localStorage.getItem("bbKey")||"",bbSel=()=>JSON.parse(localStorage.getItem("bbSel")||"{}");
+async function bbGet(path){const u="https://4.dbt.io/api/"+path+(path.includes("?")?"&":"?")+"v=4&key="+encodeURIComponent(bbKey());let t;
+if(AB0&&AB0.httpGet)t=await new Promise(r=>setTimeout(()=>r(AB0.httpGet(u)),0));else t=await fetch(u).then(r=>r.ok?r.text():"ERR:"+r.status).catch(e=>"ERR:"+e.message);
+if(t.startsWith("ERR:"))throw new Error(t.slice(4,120));return JSON.parse(t)}
+function bbUI(){const o=bbSel()[pos.tr];$("bbS").textContent=o?"🎧 Bible Brain для «"+TR[pos.tr].n+"»: "+o.n+(bbKey()?"":" (немає ключа)"):""}
+$("bbB").onclick=()=>{$("bbP").hidden=!$("bbP").hidden;$("bbK").value=bbKey()};
+$("bbK").onchange=()=>{localStorage.setItem("bbKey",$("bbK").value.trim());bbUI()};
+$("bbF").onclick=async()=>{localStorage.setItem("bbKey",$("bbK").value.trim());if(!bbKey())return $("bbL").textContent="Спершу вставте ключ.";const lc=BBL[trL()]||"UKR";$("bbL").textContent="Шукаю…";
+try{const j=await bbGet("bibles?language_code="+lc+"&media=audio&limit=100");const items=[];
+for(const b of j.data||[]){const fs=Object.values(b.filesets||{}).flat().filter(f=>/^audio/.test(f.type||"")).sort((x,y)=>/drama/.test(x.type)-/drama/.test(y.type));const ot=fs.find(f=>/OT|C/.test(f.size||"")),nt=fs.find(f=>/NT|C/.test(f.size||""));if(ot||nt)items.push({n:(b.vname||b.name||b.abbr)+" ("+b.abbr+")",ot:ot&&ot.id,nt:nt&&nt.id})}
+$("bbL").innerHTML=items.length?items.map((x,i)=>`<button data-i="${i}" style="width:100%;margin-top:6px;justify-content:flex-start">${esc(x.n)}${x.ot?" · СЗ":""}${x.nt?" · НЗ":""}</button>`).join(""):"Для цієї мови аудіо не знайдено.";
+$("bbL").onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;const o=bbSel();o[pos.tr]=items[+b.dataset.i];localStorage.setItem("bbSel",JSON.stringify(o));$("bbP").hidden=true;bbUI();ttsNote("Готово: розділи завантажуватимуться самі при прослуховуванні.")}}
+catch(e){$("bbL").textContent="Помилка: "+e.message+". Перевірте ключ та інтернет."}};
+async function bbFetch(){const o=bbSel()[pos.tr];if(!o||!bbKey()||!AB0)return false;const fs=pos.b<39?o.ot:o.nt;if(!fs)return false;const key=auKey(),b=pos.b;
+ttsNote("Завантажую главу з Bible Brain…");lvWant=key;
+try{const j=await bbGet(`bibles/filesets/${fs}/${BBC[pos.b]}/${pos.c+1}`);const f=(j.data||[]).find(x=>x.path);if(!f)throw new Error("розділ не знайдено");AB0.audioFromUrl(f.path,key,b)}catch(e){lvWant=null;ttsNote("Bible Brain: "+e.message)}return true}
 /* ---------- reading backgrounds & life spans ---------- */
 const BKP=[[-4174,-1805],[-1446,-1445],[-1445,-1444],[-1444,-1406],[-1406,-1406],[-1406,-1380],[-1380,-1050],[-1100,-1080],[-1105,-1010],[-1010,-970],[-970,-850],[-850,-586],[-1040,-970],[-970,-538],[-538,-450],[-445,-430],[-480,-473],[-1900,-1800],[-1000,-450],[-970,-931],[-935,-935],[-965,-965],[-740,-680],[-627,-580],[-586,-586],[-593,-571],[-605,-536],[-760,-715],[-835,-800],[-760,-750],[-586,-580],[-785,-760],[-740,-700],[-663,-612],[-608,-598],[-640,-621],[-520,-520],[-520,-480],[-433,-430],[0,33],[0,33],[0,33],[0,33],[33,62],[57,57],[55,55],[56,56],[49,49],[60,62],[61,61],[60,62],[51,51],[51,52],[63,64],[66,67],[63,64],[60,62],[64,68],[45,50],[62,64],[66,67],[85,95],[85,95],[85,95],[65,67],[90,96]];
 const bkPer=b=>{const[a,z]=BKP[b];const f=y=>y<0?(-y)+" р. до н.е.":y==0?"рік 0 (Різдво)":y+" р. н.е.";return a==z?"~"+f(a):"~"+(a<0&&z<0?(-a)+"–"+(-z)+" р. до н.е.":f(a)+" — "+f(z))};

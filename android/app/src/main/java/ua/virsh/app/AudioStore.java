@@ -30,6 +30,19 @@ class AudioStore {
 
     void delete(String key) { new File(dir, key + ".mp3").delete(); }
 
+    /** small GET for JSON APIs (Bible Brain); returns body or "ERR:..." */
+    static String get(String url) {
+        try {
+            HttpURLConnection c = open(url);
+            int code = c.getResponseCode();
+            InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
+            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+            if (in != null) copy(in, o);
+            String b = o.toString("UTF-8");
+            return code < 400 ? b : "ERR:" + code + " " + b;
+        } catch (Exception e) { return "ERR:" + e.getMessage(); }
+    }
+
     private static HttpURLConnection open(String url) throws Exception {
         for (int i = 0; i < 6; i++) {
             HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();

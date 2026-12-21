@@ -456,6 +456,8 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String httpGet(String url) { return url.startsWith("https://4.dbt.io/") ? AudioStore.get(url) : "ERR:host"; }
+        @JavascriptInterface
         public String audioList() { return audio.list(); }
 
         @JavascriptInterface
