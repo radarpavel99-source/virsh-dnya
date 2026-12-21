@@ -36,6 +36,7 @@ nav button.on{background:linear-gradient(135deg,var(--acc2),var(--acc));color:va
 #ph{position:absolute;top:0;bottom:0;width:2px;background:var(--acc2);pointer-events:none;box-shadow:0 0 6px var(--acc2)}
 #edProps{display:flex;flex-direction:column;gap:8px}#edProps h3{margin:0;font-size:15px}
 .tl2{display:flex;flex-direction:column;border-left:3px solid var(--line);margin-left:8px}.tle{all:unset;cursor:pointer;position:relative;padding:8px 0 8px 18px;display:flex;flex-direction:column}.tle:before{content:"";position:absolute;left:-9px;top:14px;width:13px;height:13px;border-radius:50%;background:var(--c)}.tle small{color:var(--mut);font-size:12px}.tle b{font-size:16px}.tle i{color:var(--acc2);font-style:normal;font-size:13px}.gen{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.gen span,.gen .gk{padding:4px 9px;border-radius:999px;background:var(--field);font-size:14px;min-height:0}.gen .gk{background:linear-gradient(90deg,var(--acc2),var(--acc));color:var(--on);font-weight:700;border:0}.gen em{color:var(--mut);font-style:normal;font-size:12px}.dw{font-style:normal;text-decoration:underline dotted var(--acc2);text-underline-offset:3px;cursor:help}.fc{padding:22px;border-radius:18px;background:var(--field);text-align:center}.g4 button{flex:1;padding:0 4px;font-size:13px}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tiles div{background:var(--field);border-radius:14px;padding:10px;display:flex;flex-direction:column}.tiles b{font-size:20px}.tiles small{color:var(--mut);font-size:12px}.stc{width:100%;height:auto}.stc text{fill:var(--mut);font:10px Manrope,sans-serif}.colI{display:flex;flex-direction:column;gap:4px}#colF{display:flex;flex-direction:column;gap:10px}
+main.recOff{display:block!important;position:fixed;left:0;top:0;width:100vw;opacity:.01;pointer-events:none;z-index:-1}
 #mapBox{position:relative;padding:0!important;border-radius:16px;overflow:hidden;background:#cfd8c4}#mapImg{display:block;width:100%;height:auto}#mapSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #mapPins button{position:absolute;transform:translate(-50%,-50%);min-height:0;width:18px;height:18px;padding:0;border-radius:50%;background:var(--acc);border:2px solid #fff;box-shadow:0 1px 4px #0008}
 #mapPins span{position:absolute;transform:translate(-50%,-150%);font:700 11px Manrope,sans-serif;color:#1a0d12;text-shadow:0 0 3px #fff,0 0 3px #fff;white-space:nowrap;pointer-events:none}
@@ -971,6 +972,15 @@ let recording=false,blob=null,ext="webm";
 /* the video is made on demand: sharing or saving records it if the current one is out of date */
 function stateKey(){return JSON.stringify([ED.on?ED.ver:-1,W,H,$("qText").value,$("ctaOn").checked,$("ctaT").value,vidBg?vidBg.src:"",$("txt").value,$("ref").value,$("tag").value,$("handle").value,$("font").value,$("dur").value,$("vol").value,anim,bg,mus,set.dim,set.ava,voiceBuf?voiceBuf.length:0,ownBuf?ownBuf.length:0,photo?photo.src.length:0,avaImg.src.length])}
 let blobKey=null,making=null;const badTypes=new Set();
+/* MediaRecorder writes WebM without a duration: galleries then show 0:00. Add it to the header. */
+async function fixWebm(b,ms){try{const N=Math.min(b.size,262144),h=new Uint8Array(await b.slice(0,N).arrayBuffer());
+const vi=p=>{const f=h[p];let l=1,m=128;while(l<=8&&!(f&m)){l++;m>>=1}let v=f&(m-1);for(let i=1;i<l;i++)v=v*256+h[p+i];return{l,v}};
+const id=p=>{const f=h[p];let l=1,m=128;while(l<=4&&!(f&m)){l++;m>>=1}let v=0;for(let i=0;i<l;i++)v=v*256+h[p+i];return{l,v}};
+let p=0,a=id(p);if(a.v!=0x1A45DFA3)return b;let z=vi(p+a.l);p+=a.l+z.l+z.v;a=id(p);if(a.v!=0x18538067)return b;z=vi(p+a.l);p+=a.l+z.l;
+while(p<N-12){a=id(p);z=vi(p+a.l);const body=p+a.l+z.l;if(a.v==0x114D9B74||a.v==0x1F43B675)return b;
+if(a.v==0x1549A966){let q=body;const end=body+z.v;if(end>N)return b;while(q<end){const c=id(q),cz=vi(q+c.l),cb=q+c.l+cz.l;if(c.v==0x4489){const dv=new DataView(h.buffer,cb,cz.v);if(cz.v==8)dv.setFloat64(0,ms);else if(cz.v==4)dv.setFloat32(0,ms);else return b;return new Blob([h,b.slice(N)],{type:b.type})}q=cb+cz.v}
+const du=new Uint8Array(11);du.set([0x44,0x89,0x88]);new DataView(du.buffer).setFloat64(3,ms);const ns=z.v+11,sz=new Uint8Array(8);sz[0]=1;let v=ns;for(let i=7;i>0;i--){sz[i]=v%256;v=Math.floor(v/256)}
+return new Blob([h.slice(0,p+a.l),sz,h.slice(body,end),du,h.slice(end),b.slice(N)],{type:b.type})}p=body+z.v}return b}catch(e){return b}}
 function makeVideo(){if(blob&&blobKey===stateKey())return Promise.resolve(true);if(making)return making;
 making=new Promise(done=>{
 if(!window.MediaRecorder||!cv.captureStream){$("status").textContent="Браузер не підтримує запис відео. Спробуйте Chrome.";making=null;return done(false)}
@@ -981,17 +991,20 @@ const stream=cv.captureStream(30);if(withA)dest.stream.getAudioTracks().forEach(
 ext=mt.includes("mp4")?"mp4":"webm";
 const rec=new MediaRecorder(stream,{mimeType:mt,videoBitsPerSecond:8e6,audioBitsPerSecond:160000}),ch=[];
 rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
-rec.onstop=()=>{recording=false;const out=new Blob(ch,{type:mt||"video/webm"});
+rec.onstop=()=>{recording=false;stream.getVideoTracks().forEach(t=>t.stop());const out=new Blob(ch,{type:mt||"video/webm"});
 /* some devices claim MP4 support but write an empty file: then retry with the next format */
 if(out.size<20000&&mt&&!badTypes.has(mt)){badTypes.add(mt);making=null;$("status").textContent="Пробую інший формат відео…";return makeVideo().then(done)}
-blob=out;blobKey=key;statAdd("v");const v=$("out");v.src=URL.createObjectURL(blob);v.style.display="block";savedOk=false;making=null;done(true)};
-recording=true;restart();if(ED.on){edPause();ED.t=0}if(withA){ED.on?edAudio(0):playMusic(+$("dur").value)}if(!ED.on)typeClicks(+$("dur").value);rec.start();
+const st=$("studio");st.classList.remove("recOff");fixWebm(out,vDur()*1000).then(out=>{blob=out;blobKey=key;statAdd("v");const v=$("out");if(v.src.startsWith("blob:"))URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(blob);v.style.display="block";savedOk=false;making=null;done(true)})};
+if($("studio").hidden)$("studio").classList.add("recOff");recording=true;restart();if(ED.on){edPause();ED.t=0}if(withA){ED.on?edAudio(0):playMusic(+$("dur").value)}if(!ED.on)typeClicks(+$("dur").value);rec.start();
 const D=vDur();const iv=setInterval(()=>{const left=Math.ceil(D-(performance.now()-t0)/1000);$("status").textContent=`Створюю відео… ${Math.max(0,left)} с`},250);
 setTimeout(()=>{clearInterval(iv);rec.stop()},D*1000+300);
 });return making}
 /* ---------- save & share ---------- */
 const AB=window.AndroidBridge;let dl=null,savedOk=false;
-if(AB&&AB.saveVideo)dl={save:async({filename,data})=>{const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const u=fr.result;r(u.slice(u.indexOf(";base64,")+8))};fr.readAsDataURL(data)});const res=AB.saveVideo(b64,filename,data.type);if(res!=="ok")throw new Error(res)}};
+const b64of=b=>new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>{const u=fr.result;r(u.slice(u.indexOf(";base64,")+8))};fr.onerror=()=>j(fr.error);fr.readAsDataURL(b)});
+if(AB&&AB.saveBegin)dl={save:async({filename,data})=>{let r=AB.saveBegin(filename,data.type);if(r!=="ok")throw new Error(r);const N=768*1024;
+for(let o=0;o<data.size;o+=N){r=AB.saveChunk(await b64of(data.slice(o,o+N)));if(r!=="ok")throw new Error(r)}r=AB.saveEnd();if(r!=="ok")throw new Error(r)}};
+else if(AB&&AB.saveVideo)dl={save:async({filename,data})=>{const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const u=fr.result;r(u.slice(u.indexOf(";base64,")+8))};fr.readAsDataURL(data)});const res=AB.saveVideo(b64,filename,data.type);if(res!=="ok")throw new Error(res)}};
 else window.claude?.use?.("downloads").then(d=>{if(d){dl=d;showShare()}}).catch(()=>{});
 const SH=[["tiktok","TikTok","#111","♪"],["instagram","Instagram","linear-gradient(45deg,#f9a33a,#e1306c,#833ab4)","◎"],["telegram","Telegram","#229ed9","➤"],["viber","Viber","#7360f2","✆"],["whatsapp","WhatsApp","#25d366","✆"],["messenger","Messenger","linear-gradient(45deg,#0695ff,#a334fa,#ff6968)","ϟ"],["facebook","Facebook","#1877f2","f"],["other","Інше…","#3a3450","⋯"]];
 $("shareGrid").innerHTML=SH.map(([id,n,bgc,ic])=>`<button data-sh="${id}"><i style="background:${bgc}">${ic}</i>${n}</button>`).join("");
@@ -1367,8 +1380,8 @@ function verseTags(t){return HT.filter(([r])=>r.test(t)).slice(0,4).map(x=>x[1])
 /* batch: all 7 ideas of the week */
 function applyIdea(i){const w=WK[i],t=w.t;$("txt").value=w.v;$("ref").value=w.ref;$("qText").value=w.q;bg=t[1];mus=t[2];anim=t[3];$("font").value=t[4];set.bg=bg;set.mus=mus;saveSet();if(ED.on)edMode(false);mark();restart();capEdited=false;refreshCap()}
 $("weekAll").onclick=async()=>{if(making||!WK.length)return;const b=$("weekAll");b.disabled=true;let ok=0;
-for(let i=0;i<WK.length;i++){applyIdea(i);b.textContent=`Створюю ${i+1} з ${WK.length}…`;if(!await makeVideo())break;
-if(dl){try{await dl.save({filename:(i+1)+". "+fileName(),data:blob});savedOk=true;ok++}catch(e){}}else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(i+1)+". "+fileName();a.click();ok++}}
+for(let i=0;i<WK.length;i++){blob=null;blobKey="";const ov=$("out");if(ov.src.startsWith("blob:")){ov.removeAttribute("src");ov.load()}await new Promise(r=>setTimeout(r,800));applyIdea(i);b.textContent=`Створюю ${i+1} з ${WK.length}…`;if(!await makeVideo())break;
+if(dl){try{await dl.save({filename:(i+1)+". "+fileName(),data:blob});savedOk=true;ok++}catch(e){}}else{const a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=(i+1)+". "+fileName();a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);ok++}}
 b.disabled=false;b.innerHTML=I("film")+"Зробити всі 7 відео";$("weekNote").textContent=`Готово: ${ok} відео збережено${AB?" в Галерею (Movies/BibleVerses)":""}. Опис до кожного можна взяти з «Ідей».`};
 /* typewriter: key clicks */
 function typeClicks(D){if(anim!="type"||!$("typeSnd").checked)return;const c=audio();if(!c)return;const t0=c.currentTime+.05,txt=$("txt").value.trim(),len=txt.length,Q=$("qText").value.trim(),qd=Q?Math.min(3.5,D*.3):0,D2=D-qd,span=Math.max(2,D2*.55);

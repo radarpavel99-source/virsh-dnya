@@ -168,6 +168,43 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
 
     class Bridge {
+        /* video saved in pieces: a whole video as one base64 string can run the phone out of memory */
+        private OutputStream partOut; private Uri partUri;
+
+        @JavascriptInterface
+        public String saveBegin(String filename, String mime) {
+            try {
+                saveAbort();
+                String type = (mime == null || mime.isEmpty()) ? "video/webm" : mime.split(";")[0];
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.Video.Media.DISPLAY_NAME, filename.replace("virsh", "virsh_" + System.currentTimeMillis()));
+                cv.put(MediaStore.Video.Media.MIME_TYPE, type);
+                cv.put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/BibleVerses");
+                partUri = getContentResolver().insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, cv);
+                if (partUri == null) return "не вдалося створити файл";
+                partOut = getContentResolver().openOutputStream(partUri);
+                return "ok";
+            } catch (Exception e) { return String.valueOf(e.getMessage()); }
+        }
+
+        @JavascriptInterface
+        public String saveChunk(String b64) {
+            try { partOut.write(Base64.decode(b64, Base64.DEFAULT)); return "ok"; }
+            catch (Exception e) { saveAbort(); return String.valueOf(e.getMessage()); }
+        }
+
+        @JavascriptInterface
+        public String saveEnd() {
+            try { partOut.close(); partOut = null; lastUri = partUri; lastImage = false; return "ok"; }
+            catch (Exception e) { return String.valueOf(e.getMessage()); }
+        }
+
+        private void saveAbort() {
+            try { if (partOut != null) partOut.close(); } catch (Exception ignored) { }
+            if (partOut != null && partUri != null) try { getContentResolver().delete(partUri, null, null); } catch (Exception ignored) { }
+            partOut = null;
+        }
+
         @JavascriptInterface
         public String saveVideo(String b64, String filename, String mime) {
             try {
