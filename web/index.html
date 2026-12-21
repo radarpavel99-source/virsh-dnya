@@ -83,6 +83,12 @@ video{width:min(100%,240px);border-radius:16px;display:none}
 .nav2{display:flex;gap:8px;margin-top:8px}.nav2 input{flex:1}.nav2 button{flex:none}
 #verses.bg-parch{background:linear-gradient(180deg,#f3e2b8,#e3c98e);color:#3b2a12}#verses.bg-sepia{background:#efe0c6;color:#4a3420}#verses.bg-paper{background:#fbfaf6;color:#222}#verses.bg-night{background:radial-gradient(1px 1px at 20% 30%,#fff8,transparent),radial-gradient(1px 1px at 70% 60%,#fff6,transparent),linear-gradient(180deg,#0b1030,#1d1648);color:#e8e6ff}#verses.bg-sky{background:linear-gradient(180deg,#ffd9b0,#f6a6a0 50%,#9fb6e8);color:#2a2030}#verses.bg-forest{background:linear-gradient(180deg,#1f3a2a,#2f5a3c);color:#eef6e8}#verses.bg-sea{background:linear-gradient(180deg,#0d3b58,#1c6e8c);color:#eaf7ff}#verses.bg-oled{background:#000;color:#ddd;border-color:#222}
 #verses[class*="bg-"] p{color:inherit}#verses.bg-parch sup,#verses.bg-sepia sup,#verses.bg-paper sup,#verses.bg-sky sup{color:#8a5a20}
+.chipsRow{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:6px;padding-bottom:4px;scrollbar-width:none;margin-top:8px}.chipsRow::-webkit-scrollbar{display:none}.chipsRow>button{flex:0 0 auto!important;min-height:38px!important;padding:6px 12px!important;font-size:14px!important;white-space:nowrap;border-radius:999px!important}
+.rdRow{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:nowrap}.rdRow select{flex:1 1 0;min-width:0;min-height:40px;font-size:14px;padding:6px 8px}.rdRow button{flex:0 0 auto;min-height:40px;padding:6px 10px}
+#auCfg{flex:0 0 auto;padding:6px 12px}#auPanel{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:8px 10px;margin-top:8px}#auPanel small{font-size:12px}
+.listen{flex-wrap:nowrap!important}.listen #lsn{flex:1 1 auto;min-width:0}.listen label{white-space:nowrap}
+#rdBar{display:none}body.reading>header,body.reading>nav,body.reading #bible>*:not(#verses):not(#rdBar){display:none!important}body.reading #verses{margin:0 0 70px;border:0;border-radius:0;padding:18px 16px 30px}
+body.reading #rdBar{display:flex;position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:50;gap:6px;align-items:center;background:#1a0f16ee;backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:999px;padding:6px}#rdBar b{flex:1;text-align:center;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rdBar button{min-height:42px;min-width:40px;padding:0 8px;border-radius:999px}
 #verses{margin-top:14px;font:21px/1.6 "Cormorant Garamond",Georgia,serif;background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:22px;padding:20px 10px 16px}
 #verses h2{font:600 34px/1.1 "Cormorant Garamond",serif;margin:0 10px 14px}
 #verses>.note{margin:0 10px}
@@ -308,25 +314,27 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 </div>
 <form class="nav2" id="sf"><input id="q" type="search" placeholder="Слово або місце: Івана 3:16" aria-label="Пошук"><button type="button" id="micB" aria-label="Голосовий пошук"><svg class="i"><use href="#i-mic"/></svg></button><button>Знайти</button></form>
 <div class="listen">
-<button id="lsn" class="main"><svg class="i"><use href="#i-sound"/></svg>Слухати розділ</button>
+<button id="lsn" class="main"><svg class="i"><use href="#i-sound"/></svg>Слухати</button>
 <select id="rate" aria-label="Швидкість читання"><option value="0.8">0.8×</option><option value="0.9" selected>0.9×</option><option value="1">1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
-<label><input type="checkbox" id="autoNext" checked> Далі сам</label>
+<label><input type="checkbox" id="autoNext" checked> Далі</label><button id="auCfg" aria-label="Джерела аудіо" title="Джерела аудіо">🎧</button>
 </div>
-<div class="listen"><button id="auAdd"><svg class="i"><use href="#i-music"/></svg>Аудіо-Біблія з файлів</button><button id="auDel" hidden><svg class="i"><use href="#i-trash"/></svg>Прибрати аудіо розділу</button></div>
+<div id="auPanel" hidden><div class="listen"><button id="auAdd"><svg class="i"><use href="#i-music"/></svg>Аудіо-Біблія з файлів</button><button id="auDel" hidden><svg class="i"><use href="#i-trash"/></svg>Прибрати аудіо розділу</button></div>
 <input type="file" id="auIn" accept="audio/*" multiple style="display:none">
 <div class="listen" id="auNet" hidden><button id="auUrlB"><svg class="i"><use href="#i-link"/></svg>Завантажити за посиланням</button>
 <label id="lvBox"><input type="checkbox" id="lvOn"> Англійська King James: аудіо LibriVox</label>
 <div style="width:100%"><button id="bbB" style="width:100%">🎧 Bible Brain: аудіо для цього перекладу</button><div id="bbP" hidden><small>Безкоштовний ключ: зареєструйтесь на 4.dbt.io (Faith Comes By Hearing) і вставте його сюди. Ключ зберігається лише на цьому телефоні.</small><input id="bbK" placeholder="Ключ Bible Brain" style="width:100%"><button id="bbF" style="width:100%">Знайти записи</button><div id="bbL"></div></div><small id="bbS"></small></div>
 <div style="width:100%"><small id="auSrcL"></small><input id="auSrcI" style="width:100%"><small>Аудіо зберігається окремо для кожного перекладу. Шаблон: {b}/{bb} — номер книги, {c}/{cc}/{ccc} — розділ; розділ завантажиться сам при прослуховуванні.</small></div></div>
-<form class="nav2" id="auUrlF" hidden><input id="auUrl" type="url" placeholder="https://… .zip або .mp3" aria-label="Посилання на аудіо"><button>Скачати</button></form>
+<form class="nav2" id="auUrlF" hidden><input id="auUrl" type="url" placeholder="https://… .zip або .mp3" aria-label="Посилання на аудіо"><button>Скачати</button></form></div>
 <audio id="au" controls hidden style="width:100%;margin-top:8px"></audio>
 <p class="note" id="lsnNote" hidden></p>
-<div class="tools">
-<button id="bmB"><svg class="i"><use href="#i-book"/></svg>Закладки</button><button id="planB"><svg class="i"><use href="#i-spark"/></svg>План</button><button id="prayB"><svg class="i"><use href="#i-heart"/></svg>Молитви</button><button id="mapB">🗺 Мапа</button><button id="quizB">❓ Тест</button><button id="tlB">📜 Хронологія</button><button id="lifeB">⏳ Шкала життя</button><button id="mirB">✨ Чуда й події</button><button id="genB">🌳 Родовід</button><button id="dictB">📚 Словник</button><button id="memoB"><svg class="i"><use href="#i-text"/></svg>Напам'ять</button><span class="streak" id="streak"></span>
+<div class="tools chipsRow"><span class="streak" id="streak" style="flex:0 0 auto;align-self:center;white-space:nowrap"></span>
+<button id="bmB"><svg class="i"><use href="#i-book"/></svg>Закладки</button><button id="planB"><svg class="i"><use href="#i-spark"/></svg>План</button><button id="prayB"><svg class="i"><use href="#i-heart"/></svg>Молитви</button><button id="mapB">🗺 Мапа</button><button id="quizB">❓ Тест</button><button id="tlB">📜 Хронологія</button><button id="lifeB">⏳ Шкала життя</button><button id="mirB">✨ Чуда й події</button><button id="genB">🌳 Родовід</button><button id="dictB">📚 Словник</button><button id="memoB"><svg class="i"><use href="#i-text"/></svg>Напам'ять</button></div>
+<div class="rdRow"><button id="rdMode" aria-label="Режим читання" title="Режим читання">📖</button>
 <select id="tr2" aria-label="Другий переклад"></select>
 <button id="fsM" aria-label="Менший шрифт">A−</button><button id="fsP" aria-label="Більший шрифт">A+</button><button id="thB" aria-label="Світла або темна сторінка">☀</button><select id="rdBg" aria-label="Фон читання"><option value="">Фон: стандарт</option><option value="parch">Пергамент</option><option value="sepia">Сепія</option><option value="paper">Папір</option><option value="night">Нічне небо</option><option value="sky">Світанок</option><option value="forest">Ліс</option><option value="sea">Море</option><option value="oled">Чорний</option></select>
 </div>
 <div id="verses"><p class="note">Завантажую Біблію…</p></div>
+<div id="rdBar"><button id="rdPv" aria-label="Попередній розділ">◀</button><b id="rdT"></b><button id="rdAm" aria-label="Менший шрифт">A−</button><button id="rdA" aria-label="Більший шрифт">A+</button><button id="rdNx" aria-label="Наступний розділ">▶</button><button id="rdX" aria-label="Вийти з режиму читання">✕</button></div>
 </section>
 <div class="ov" id="set" hidden>
 <div class="sheet" role="dialog" aria-label="Налаштування">
@@ -642,7 +650,7 @@ const auKT=()=>pos.tr+"_"+pos.b+"."+(pos.c+1),auKey=()=>{const k=auKT(),o=pos.b+
 const auSrc=()=>JSON.parse(localStorage.getItem("auSrc")||"{}"),auTpl=()=>auSrc()[pos.tr]||"";
 const auFill=t=>{const b=pos.b+1,c=pos.c+1,z=(n,w)=>String(n).padStart(w,"0");return t.replace(/\{bb\}/g,z(b,2)).replace(/\{b\}/g,b).replace(/\{ccc\}/g,z(c,3)).replace(/\{cc\}/g,z(c,2)).replace(/\{c\}/g,c)};
 function auFetch(){if(auKeys.has(auKey()))return false;if(lvActive()){lvWant=auKey();AB0.audioLibrivox(pos.b,pos.c+1);return true}if(bbSel()[pos.tr]&&bbKey()&&AB0){bbFetch();return true}const t=auTpl();if(AB0&&t&&t.includes("{c")){lvWant=auKey();ttsNote("Завантажую аудіо для перекладу «"+TR[pos.tr].n+"»…");AB0.audioFromUrl(auFill(t),auKey(),pos.b);return true}return false}
-function auUI(){const has=auKeys.has(auKey());if($("lvBox"))$("lvBox").style.opacity=trL()=="en"?1:.5;$("auDel").hidden=!has;if(!has){$("au").hidden=true;$("au").pause()}if(!tts.on)$("lsn").lastChild.textContent=has?"Слухати аудіо":"Слухати розділ";try{bbUI()}catch(e){}if($("auSrcI")){$("auSrcL").textContent="Джерело аудіо для «"+TR[pos.tr].n+"»:";if(document.activeElement!==$("auSrcI"))$("auSrcI").value=auTpl();$("auSrcI").placeholder=trL()=="en"?"LibriVox (галочка вище) або шаблон посилання":"https://…/{bb}_{cc}.mp3"}}
+function auUI(){const has=auKeys.has(auKey());if($("lvBox"))$("lvBox").style.opacity=trL()=="en"?1:.5;$("auDel").hidden=!has;if(!has){$("au").hidden=true;$("au").pause()}if(!tts.on)$("lsn").lastChild.textContent=has?"🎧 Аудіо":"Слухати";try{bbUI()}catch(e){}if($("auSrcI")){$("auSrcL").textContent="Джерело аудіо для «"+TR[pos.tr].n+"»:";if(document.activeElement!==$("auSrcI"))$("auSrcI").value=auTpl();$("auSrcI").placeholder=trL()=="en"?"LibriVox (галочка вище) або шаблон посилання":"https://…/{bb}_{cc}.mp3"}}
 async function auPlay(){const a=$("au");if(nat.has(auKey())){a.src="https://appassets.androidplatform.net/audio/"+auKey()+".mp3"}else{const blob=await idb("readonly",s=>s.get(auKey()),"audio");if(!blob)return false;if(a.src.startsWith("blob:"))URL.revokeObjectURL(a.src);a.src=URL.createObjectURL(blob)}a.hidden=false;a.playbackRate=+$("rate").value;await a.play().catch(()=>{});return true}
 /* notification player (Android): play/pause, next chapter, stop */
 const pl={paused:null};
@@ -657,6 +665,7 @@ if(tts.on){const cur=document.querySelector("#verses p.now");pl.paused=cur?+cur.
 else{const v=pl.paused??0;ttsPlay(v)}};
 $("au").onplay=()=>plShow(true);$("au").onpause=()=>{if(!$("au").ended)plShow(false)};
 $("au").onended=()=>{if(!$("autoNext").checked)return;step(1);setTimeout(()=>{if(auKeys.has(auKey()))auPlay();else if(!auFetch())ttsPlay(0)},400)};
+$("auCfg").onclick=()=>{$("auPanel").hidden=!$("auPanel").hidden;$("auCfg").classList.toggle("on",!$("auPanel").hidden)};
 $("auAdd").onclick=()=>$("auIn").click();
 $("auIn").onchange=async e=>{const fs=[...e.target.files];e.target.value="";let n=0;
 for(const f of fs){const nums=(f.name.replace(/\.[^.]+$/,"").match(/\d+/g)||[]).map(Number);let b=pos.b,c=pos.c+1;
@@ -1532,6 +1541,15 @@ catch(e){$("bbL").textContent="Помилка: "+e.message+". Перевірте
 async function bbFetch(){const o=bbSel()[pos.tr];if(!o||!bbKey()||!AB0)return false;const fs=pos.b<39?o.ot:o.nt;if(!fs)return false;const key=auKey(),b=pos.b;
 ttsNote("Завантажую главу з Bible Brain…");lvWant=key;
 try{const j=await bbGet(`bibles/filesets/${fs}/${BBC[pos.b]}/${pos.c+1}`);const f=(j.data||[]).find(x=>x.path);if(!f)throw new Error("розділ не знайдено");AB0.audioFromUrl(f.path,key,b)}catch(e){lvWant=null;ttsNote("Bible Brain: "+e.message)}return true}
+
+/* ---------- reading mode ---------- */
+const rdT=()=>{$("rdT").textContent=BN[trL()][pos.b]+" "+(pos.c+1)};
+const rdOn=on=>{document.body.classList.toggle("reading",on);localStorage.setItem("rdMode",on?"1":"");if(on){rdT();scrollTo(0,0)}};
+$("rdMode").onclick=()=>rdOn(true);$("rdX").onclick=()=>rdOn(false);
+$("rdPv").onclick=()=>{ttsStop();step(-1);rdT();scrollTo(0,0)};$("rdNx").onclick=()=>{ttsStop();step(1);rdT();scrollTo(0,0)};
+$("rdA").onclick=()=>$("fsP").click();$("rdAm").onclick=()=>$("fsM").click();
+{let x0=null;$("verses").addEventListener("touchstart",e=>{x0=document.body.classList.contains("reading")?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+$("verses").addEventListener("touchend",e=>{if(!x0)return;const dx=e.changedTouches[0].clientX-x0[0],dy=e.changedTouches[0].clientY-x0[1];if(Math.abs(dx)>80&&Math.abs(dy)<50)(dx<0?$("rdNx"):$("rdPv")).click();x0=null},{passive:true})}
 /* ---------- reading backgrounds & life spans ---------- */
 const BKP=[[-4174,-1805],[-1446,-1445],[-1445,-1444],[-1444,-1406],[-1406,-1406],[-1406,-1380],[-1380,-1050],[-1100,-1080],[-1105,-1010],[-1010,-970],[-970,-850],[-850,-586],[-1040,-970],[-970,-538],[-538,-450],[-445,-430],[-480,-473],[-1900,-1800],[-1000,-450],[-970,-931],[-935,-935],[-965,-965],[-740,-680],[-627,-580],[-586,-586],[-593,-571],[-605,-536],[-760,-715],[-835,-800],[-760,-750],[-586,-580],[-785,-760],[-740,-700],[-663,-612],[-608,-598],[-640,-621],[-520,-520],[-520,-480],[-433,-430],[0,33],[0,33],[0,33],[0,33],[33,62],[57,57],[55,55],[56,56],[49,49],[60,62],[61,61],[60,62],[51,51],[51,52],[63,64],[66,67],[63,64],[60,62],[64,68],[45,50],[62,64],[66,67],[85,95],[85,95],[85,95],[65,67],[90,96]];
 const bkPer=b=>{const[a,z]=BKP[b];const f=y=>y<0?(-y)+" р. до н.е.":y==0?"рік 0 (Різдво)":y+" р. н.е.";return a==z?"~"+f(a):"~"+(a<0&&z<0?(-a)+"–"+(-z)+" р. до н.е.":f(a)+" — "+f(z))};
