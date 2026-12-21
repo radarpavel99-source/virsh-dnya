@@ -102,10 +102,10 @@ public class VerseReceiver extends BroadcastReceiver {
             /* reading plan reminder */
             android.content.SharedPreferences pr = c.getSharedPreferences("votd", 0);
             JSONArray plan = new JSONArray(pr.getString("plan", "[]"));
-            if (plan.length() == 365) {
+            if (plan.length() > 0) {
                 Calendar d = Calendar.getInstance(); d.set(Calendar.HOUR_OF_DAY, 0); d.set(Calendar.MINUTE, 0); d.set(Calendar.SECOND, 0); d.set(Calendar.MILLISECOND, 0);
                 int i = (int) Math.round((d.getTimeInMillis() - pr.getLong("planStart", 0)) / 86400000.0);
-                if (i >= 0 && i < 365) nm.notify(9, new Notification.Builder(c, "votd").setSmallIcon(R.drawable.ic_note)
+                if (i >= 0 && i < plan.length()) nm.notify(9, new Notification.Builder(c, "votd").setSmallIcon(R.drawable.ic_note)
                     .setContentTitle("План читання · день " + (i + 1)).setContentText(plan.getString(i))
                     .setContentIntent(PendingIntent.getActivity(c, 7, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
                     .setAutoCancel(true).build());

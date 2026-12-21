@@ -35,6 +35,7 @@ nav button.on{background:linear-gradient(135deg,var(--acc2),var(--acc));color:va
 #tl .clip u{position:absolute;top:0;bottom:0;width:14px;cursor:ew-resize;background:#ffffff26}#tl .clip .lh{left:0}#tl .clip .rh{right:0}
 #ph{position:absolute;top:0;bottom:0;width:2px;background:var(--acc2);pointer-events:none;box-shadow:0 0 6px var(--acc2)}
 #edProps{display:flex;flex-direction:column;gap:8px}#edProps h3{margin:0;font-size:15px}
+.tl2{display:flex;flex-direction:column;border-left:3px solid var(--line);margin-left:8px}.tle{all:unset;cursor:pointer;position:relative;padding:8px 0 8px 18px;display:flex;flex-direction:column}.tle:before{content:"";position:absolute;left:-9px;top:14px;width:13px;height:13px;border-radius:50%;background:var(--c)}.tle small{color:var(--mut);font-size:12px}.tle b{font-size:16px}.tle i{color:var(--acc2);font-style:normal;font-size:13px}.gen{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.gen span,.gen .gk{padding:4px 9px;border-radius:999px;background:var(--field);font-size:14px;min-height:0}.gen .gk{background:linear-gradient(90deg,var(--acc2),var(--acc));color:var(--on);font-weight:700;border:0}.gen em{color:var(--mut);font-style:normal;font-size:12px}.dw{font-style:normal;text-decoration:underline dotted var(--acc2);text-underline-offset:3px;cursor:help}.fc{padding:22px;border-radius:18px;background:var(--field);text-align:center}.g4 button{flex:1;padding:0 4px;font-size:13px}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tiles div{background:var(--field);border-radius:14px;padding:10px;display:flex;flex-direction:column}.tiles b{font-size:20px}.tiles small{color:var(--mut);font-size:12px}.stc{width:100%;height:auto}.stc text{fill:var(--mut);font:10px Manrope,sans-serif}.colI{display:flex;flex-direction:column;gap:4px}#colF{display:flex;flex-direction:column;gap:10px}
 #mapBox{position:relative;padding:0!important;border-radius:16px;overflow:hidden;background:#cfd8c4}#mapImg{display:block;width:100%;height:auto}#mapSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #mapPins button{position:absolute;transform:translate(-50%,-50%);min-height:0;width:18px;height:18px;padding:0;border-radius:50%;background:var(--acc);border:2px solid #fff;box-shadow:0 1px 4px #0008}
 #mapPins span{position:absolute;transform:translate(-50%,-150%);font:700 11px Manrope,sans-serif;color:#1a0d12;text-shadow:0 0 3px #fff,0 0 3px #fff;white-space:nowrap;pointer-events:none}
@@ -169,8 +170,13 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <div class="card dayc"><p class="note" id="dayDate"></p><h2 id="dayTitle">Вірш дня</h2><blockquote id="dayTxt"></blockquote><p id="dayRef"></p>
 <div class="row"><button id="dayVid" class="main"><svg class="i"><use href="#i-film"/></svg>Зробити відео</button><button id="dayRead"><svg class="i"><use href="#i-book"/></svg>Читати розділ</button></div>
 <div class="row"><button id="dayCopy"><svg class="i"><use href="#i-copy"/></svg>Копіювати</button><button id="dayMemo"><svg class="i"><use href="#i-text"/></svg>Напам'ять</button><button id="dayMore"><svg class="i"><use href="#i-reset"/></svg>Інший</button></div>
+<button id="dayImg" style="width:100%"><svg class="i"><use href="#i-image"/></svg>Поділитися картинкою</button><p class="note" id="dayNote" style="text-align:center;margin:0"></p>
 <p class="streak" id="dayStreak"></p></div>
+<div class="card"><h2>✍️ Мій роздум</h2><textarea id="refl" rows="4" placeholder="Що цей вірш означає для мене сьогодні?"></textarea><div class="row" style="align-items:center"><span class="note" id="reflN"></span><button id="reflAll">Усі роздуми</button></div></div>
+<div class="card"><h2>🙏 Молитва дня</h2><p id="prayDay" style="font:500 20px/1.4 'Cormorant Garamond',serif;margin:0"></p><div class="row" style="align-items:center"><button id="prayCopy"><svg class="i"><use href="#i-copy"/></svg>Копіювати</button><select id="prayH" aria-label="Нагадування про молитву"></select></div><p class="note" id="prayN"></p></div>
+<div class="card"><h2>📊 Статистика</h2><div id="statBody"></div></div>
 <div class="card"><h2><svg class="i"><use href="#i-book"/></svg>Попередні дні</h2><div id="dayPast"></div></div>
+<div class="card"><h2>📱 Віджети</h2><p class="note">На головний екран і екран блокування можна додати два віджети: «Вірш дня» і «Молитва дня» (утримуйте палець на порожньому місці екрана → Віджети → Вірш дня).</p><div class="row" style="align-items:center"><label for="wTheme" style="margin:0;flex:0 0 auto">Тема</label><select id="wTheme"><option value="dark">Вишнева</option><option value="black">Темна (чорна)</option><option value="light">Світла</option></select></div><p class="note" id="wNote"></p></div>
 </main>
 <main id="tik" hidden>
 <section class="stage"><div class="card" style="width:100%"><h2><svg class="i"><use href="#i-film"/></svg>Готове відео</h2>
@@ -184,6 +190,7 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <h2><svg class="i"><use href="#i-share"/></svg>Поділитися</h2>
 <div class="shareGrid" id="shareGrid"></div>
 <button id="save" style="width:100%"><svg class="i"><use href="#i-save"/></svg>Зберегти відео в Галерею</button>
+<button id="colB" style="width:100%"><svg class="i"><use href="#i-image"/></svg>Колаж із 3 віршів (для закріплених)</button>
 <button id="coverB" style="width:100%"><svg class="i"><use href="#i-image"/></svg>Обкладинка для профілю (єдиний стиль)</button>
 <div class="row"><button id="imgSave"><svg class="i"><use href="#i-image"/></svg>Картинка / обкладинка</button><button id="imgShare" hidden><svg class="i"><use href="#i-share"/></svg>Надіслати картинку</button></div>
 <p class="note" id="capNote" style="text-align:center"></p>
@@ -202,7 +209,7 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;font-weight:400;margin:0"><input type="checkbox" id="ctaOn"> Заклик у кінці відео</label>
 <input id="ctaT" value="Підпишись — щодня новий вірш 🙏" aria-label="Текст заклику">
 </div>
-<div class="card"><h2><svg class="i"><use href="#i-spark"/></svg>Ідеї на тиждень</h2><div id="week"></div><button id="weekNew" style="width:100%"><svg class="i"><use href="#i-reset"/></svg>Інші ідеї</button></div>
+<div class="card"><h2><svg class="i"><use href="#i-spark"/></svg>Ідеї на тиждень</h2><div id="week"></div><button id="weekNew" style="width:100%"><svg class="i"><use href="#i-reset"/></svg>Інші ідеї</button><button id="weekAll" class="main" style="width:100%"><svg class="i"><use href="#i-film"/></svg>Зробити всі 7 відео</button><p class="note" id="weekNote"></p></div>
 <div class="card"><h2>📅 Календар публікацій</h2><p class="note">У вибрані дні програма нагадає: «Час викласти відео».</p><div class="chips" id="postDays"></div>
 <div class="row" style="align-items:center"><label for="postH" style="margin:0;flex:0 0 auto">О котрій</label><select id="postH"></select></div><p class="note" id="postNote"></p></div>
 </section>
@@ -221,6 +228,7 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <div class="card keep" id="edPanel" hidden>
 <h2><svg class="i"><use href="#i-film"/></svg>Монтаж <small id="edTime" style="margin-left:auto;font:600 14px Manrope,sans-serif;color:var(--mut)"></small></h2>
 <div class="edBar"><select id="edProj" aria-label="Монтаж" style="flex:2 1 140px"></select><button id="edNew">+ Новий</button><button id="edRen" aria-label="Перейменувати">✎</button><button id="edDelP" aria-label="Видалити монтаж"><svg class="i"><use href="#i-trash"/></svg></button></div>
+<div class="edBar"><select id="edTpl" aria-label="Шаблон монтажу" style="flex:2 1 140px"></select><button id="edTplA">Застосувати</button><button id="edTplS">💾 Як шаблон</button><button id="edTplD" aria-label="Видалити шаблон"><svg class="i"><use href="#i-trash"/></svg></button></div>
 <div class="edBar"><button id="edAddV"><svg class="i"><use href="#i-image"/></svg>Відео/фото</button><button id="edAddP"><svg class="i"><use href="#i-image"/></svg>Накладка</button><button id="edAddT"><svg class="i"><use href="#i-text"/></svg>Текст</button><button id="edAddVerse"><svg class="i"><use href="#i-text"/></svg>Вірш</button><button id="edAddM"><svg class="i"><use href="#i-music"/></svg>Мелодія</button><button id="edAddA"><svg class="i"><use href="#i-music"/></svg>Свій звук</button><button id="edAddS">✨ Наліпка</button><button id="edRec"><svg class="i"><use href="#i-mic"/></svg>Записати голос</button><button id="edSubs"><svg class="i"><use href="#i-text"/></svg>Субтитри з голосу</button><button id="edAddVo"><svg class="i"><use href="#i-mic"/></svg>Голос</button></div>
 <div id="tl"></div>
 <div class="edBar"><button id="edUndo" aria-label="Скасувати">↶</button><button id="edRedo" aria-label="Повторити">↷</button><button id="edZm" aria-label="Зменшити">−</button><button id="edZp" aria-label="Збільшити">+</button><label class="ck"><input type="checkbox" id="edSig" checked> Підпис</label><label class="ck"><input type="checkbox" id="edLoop"> Петля</label><button id="edClear"><svg class="i"><use href="#i-trash"/></svg>Очистити</button></div>
@@ -246,6 +254,7 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <div class="card">
 <h2><svg class="i"><use href="#i-spark"/></svg>Анімація</h2>
 <div class="chips" id="anims"></div>
+<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;font-weight:400;margin:0"><input type="checkbox" id="typeSnd" checked> Звук клавіш для «Друкарської машинки»</label>
 <div class="row">
 <div><label for="dur">Тривалість, с</label>
 <select id="dur"><option>8</option><option selected>12</option><option>15</option><option>20</option><option>30</option><option>45</option><option>60</option></select></div>
@@ -305,7 +314,7 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <audio id="au" controls hidden style="width:100%;margin-top:8px"></audio>
 <p class="note" id="lsnNote" hidden></p>
 <div class="tools">
-<button id="bmB"><svg class="i"><use href="#i-book"/></svg>Закладки</button><button id="planB"><svg class="i"><use href="#i-spark"/></svg>План</button><button id="prayB"><svg class="i"><use href="#i-heart"/></svg>Молитви</button><button id="mapB">🗺 Мапа</button><button id="quizB">❓ Тест</button><button id="memoB"><svg class="i"><use href="#i-text"/></svg>Напам'ять</button><span class="streak" id="streak"></span>
+<button id="bmB"><svg class="i"><use href="#i-book"/></svg>Закладки</button><button id="planB"><svg class="i"><use href="#i-spark"/></svg>План</button><button id="prayB"><svg class="i"><use href="#i-heart"/></svg>Молитви</button><button id="mapB">🗺 Мапа</button><button id="quizB">❓ Тест</button><button id="tlB">📜 Хронологія</button><button id="genB">🌳 Родовід</button><button id="dictB">📚 Словник</button><button id="memoB"><svg class="i"><use href="#i-text"/></svg>Напам'ять</button><span class="streak" id="streak"></span>
 <select id="tr2" aria-label="Другий переклад"></select>
 <button id="fsM" aria-label="Менший шрифт">A−</button><button id="fsP" aria-label="Більший шрифт">A+</button><button id="thB" aria-label="Світла або темна сторінка">☀</button>
 </div>
@@ -377,7 +386,7 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <div><h3>Позначки й нотатки</h3><div id="bmL"></div></div>
 </div></div>
 <div class="ov" id="plan" hidden><div class="sheet" role="dialog" aria-label="План читання">
-<h2>Біблія за рік <button id="planX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2>
+<h2>План читання <button id="planX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2>
 <div id="planBody"></div>
 </div></div>
 <div class="ov" id="pray" hidden><div class="sheet" role="dialog" aria-label="Молитви">
@@ -394,6 +403,11 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <div class="seg" style="max-width:none"><button id="mapA" class="on">Земля Ізраїлю</button><button id="mapP">Подорожі Павла</button></div>
 <div id="mapBox"><svg id="mapImg" role="img" aria-label="Мапа"></svg><svg id="mapSvg" preserveAspectRatio="none"></svg><div id="mapPins"></div></div>
 <div id="mapInfo" class="note">Торкніться точки на мапі.</div><p class="note" style="font-size:11px">Мапа працює без інтернету. Дані: Natural Earth (суспільне надбання).</p></div></div>
+<div class="ov" id="col" hidden><div class="sheet" role="dialog" aria-label="Колаж для профілю"><h2>Колаж для профілю <button id="colX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2><p class="note">Три вірші на одній картинці 9:16 — для закріплених відео чи сторіз. Текст можна змінити.</p><div id="colF"></div><canvas id="colP" style="width:100%;max-width:300px;align-self:center;border-radius:14px"></canvas><button id="colS" class="main" style="width:100%">Зберегти й поділитися</button><p class="note" id="colN"></p></div></div>
+<div class="ov" id="dict" hidden><div class="sheet" role="dialog" aria-label="Словник"><h2>Словник <button id="dictX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2><div id="dictBody"></div></div></div>
+<div class="ov" id="tline" hidden><div class="sheet" role="dialog" aria-label="Хронологія Біблії"><h2>Хронологія Біблії <button id="tlX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2><p class="note">Дати приблизні. Торкніться події, щоб прочитати.</p><div id="tlBody" class="tl2"></div></div></div>
+<div class="ov" id="gen" hidden><div class="sheet" role="dialog" aria-label="Родовід Ісуса"><h2>Родовід Ісуса <button id="genX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2><div id="genBody"></div></div></div>
+<div class="ov" id="reflS" hidden><div class="sheet" role="dialog" aria-label="Мої роздуми"><h2>Мої роздуми <button id="reflX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2><div id="reflBody"></div></div></div>
 <div class="ov" id="quiz" hidden><div class="sheet" role="dialog" aria-label="Тест"><h2>Тест за розділом <button id="quizX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2><div id="quizBody"></div></div></div>
 <div class="ov" id="par" hidden><div class="sheet" role="dialog" aria-label="Паралельні місця">
 <h2>Паралельні місця <button id="parX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2>
@@ -555,20 +569,22 @@ $("bm").addEventListener("click",e=>{const h=e.target.closest(".hit");if(!h)retu
 /* Bible in a year: 1189 chapters spread over 365 days */
 const CC=[50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22];
 const ALLC=CC.flatMap((n,b)=>Array.from({length:n},(_,c)=>[b,c]));
-const planDay=i=>ALLC.slice(Math.floor(i*ALLC.length/365),Math.floor((i+1)*ALLC.length/365));
+const PLANS={all:{n:365,ch:ALLC,t:"Уся Біблія за рік",d:"3–4 розділи на день"},nt:{n:90,ch:ALLC.filter(([b])=>b>=39),t:"Новий Заповіт за 90 днів",d:"близько 3 розділів на день"},gos:{n:30,ch:ALLC.filter(([b])=>b>=39&&b<=43),t:"Євангелія і Дії за 30 днів",d:"4 розділи на день"},ps:{n:30,ch:ALLC.filter(([b])=>b==18||b==19),t:"Псалми і Приповісті за 30 днів",d:"6 розділів на день"}};
+const PLc=()=>PLANS[(PLAN&&PLAN.k)||"all"]||PLANS.all;
+const planDay=i=>{const P=PLc(),L=P.ch;return L.slice(Math.floor(i*L.length/P.n),Math.floor((i+1)*L.length/P.n))};
 function planLabel(i,bn){const L=planDay(i),g=[];for(const [b,c] of L){const l=g[g.length-1];if(l&&l.b==b&&l.e==c-1)l.e=c;else g.push({b,s:c,e:c})}return g.map(x=>`${bn[x.b]} ${x.s+1}${x.e>x.s?"–"+(x.e+1):""}`).join(", ")}
 let PLAN=null;try{PLAN=JSON.parse(localStorage.getItem("plan")||"null")}catch(e){}
 const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
-function planToday(){return Math.min(364,Math.max(0,Math.round((today0()-PLAN.start)/864e5)))}
-function planSync(){const A=window.AndroidBridge;if(!A||!A.planSet)return;if(!PLAN)return A.planSet(0,"[]");const bn=BN.uk;A.planSet(PLAN.start,JSON.stringify(Array.from({length:365},(_,i)=>planLabel(i,bn))))}
-function planDraw(){const bn=BN[trL()];if(!PLAN){$("planBody").innerHTML=`<div><p>Щодня 3–4 розділи — і за рік уся Біблія. Нагадування приходитиме разом з віршем дня.</p><button id="planGo" class="main" style="width:100%;margin-top:10px">Почати сьогодні</button></div>`;return}
+function planToday(){return Math.min(PLc().n-1,Math.max(0,Math.round((today0()-PLAN.start)/864e5)))}
+function planSync(){const A=window.AndroidBridge;if(!A||!A.planSet)return;if(!PLAN)return A.planSet(0,"[]");const bn=BN.uk;A.planSet(PLAN.start,JSON.stringify(Array.from({length:PLc().n},(_,i)=>planLabel(i,bn))))}
+function planDraw(){const bn=BN[trL()];if(!PLAN){$("planBody").innerHTML=`<div><p>Оберіть план. Нагадування приходитиме разом з віршем дня.</p>${Object.entries(PLANS).map(([k,P])=>`<button id="planGo" data-k="${k}" style="width:100%;margin-top:8px;flex-direction:column;align-items:flex-start;height:auto;padding:10px 16px"><b>${P.t}</b><small style="color:var(--mut)">${P.d}</small></button>`).join("")}</div>`;return}
 const i=planToday(),done=PLAN.done||[],n=done.length;
-$("planBody").innerHTML=`<div><h3>День ${i+1} з 365</h3><p class="note">Прочитано днів: ${n} · ${Math.round(n/3.65)}%</p><div style="height:8px;border-radius:4px;background:var(--field);margin:10px 0"><div style="height:8px;border-radius:4px;width:${n/3.65}%;background:linear-gradient(90deg,var(--acc2),var(--acc))"></div></div>
+$("planBody").innerHTML=`<div><p class="note" style="margin:0">${PLc().t}</p><h3>День ${i+1} з ${PLc().n}</h3><p class="note">Прочитано днів: ${n} · ${Math.round(n*100/PLc().n)}%</p><div style="height:8px;border-radius:4px;background:var(--field);margin:10px 0"><div style="height:8px;border-radius:4px;width:${n*100/PLc().n}%;background:linear-gradient(90deg,var(--acc2),var(--acc))"></div></div>
 <p style="font-size:18px">${esc(planLabel(i,bn))}</p><div class="row"><button id="planOpen" class="main">Читати</button><button id="planDone">${done.includes(i)?"✓ Прочитано":"Позначити прочитаним"}</button></div></div>
-<div><h3>Наступні дні</h3>${[1,2,3].map(k=>i+k<365?`<p class="note" style="margin:4px 0">День ${i+k+1}: ${esc(planLabel(i+k,bn))}</p>`:"").join("")}<button id="planStop" style="width:100%;margin-top:12px">Скинути план</button></div>`}
+<div><h3>Наступні дні</h3>${[1,2,3].map(k=>i+k<PLc().n?`<p class="note" style="margin:4px 0">День ${i+k+1}: ${esc(planLabel(i+k,bn))}</p>`:"").join("")}<button id="planStop" style="width:100%;margin-top:12px">Скинути план</button></div>`}
 $("planB").onclick=()=>{planDraw();$("plan").hidden=false};$("planX").onclick=()=>$("plan").hidden=true;
 $("planBody").onclick=e=>{const id=e.target.closest("button")?.id;if(!id)return;
-if(id=="planGo"){PLAN={start:today0(),done:[]};}
+if(id=="planGo"){PLAN={start:today0(),done:[],k:e.target.closest("button").dataset.k||"all"};}
 if(id=="planStop"&&confirm("Скинути план читання?"))PLAN=null;
 if(id=="planDone"){const i=planToday();PLAN.done=PLAN.done.includes(i)?PLAN.done.filter(x=>x!=i):[...PLAN.done,i]}
 if(id=="planOpen"){const [b,c]=planDay(planToday())[0];$("plan").hidden=true;ttsStop();pos.b=b;pos.c=c;sel.clear();showChap(null);return}
@@ -576,8 +592,8 @@ localStorage.setItem("plan",JSON.stringify(PLAN));planSync();planDraw()};
 function upd(){const n=sel.size;$("mkAll").hidden=n<2;$("pickbar").hidden=!n;$("pickinfo").textContent=n?refOf()+(n>1?` · ${n} вірші`:""):"";document.querySelectorAll("#verses p[data-v]").forEach(p=>p.classList.toggle("sel",sel.has(+p.dataset.v)))}
 async function showChap(scrollTo){searchMode=false;const d=await loadTr(pos.tr);fillBooks();fillChaps();const ch=d[pos.b][pos.c];
 const d2=tr2&&TR[tr2]&&tr2!=pos.tr?await loadTr(tr2).catch(()=>null):null,c2=d2&&d2[pos.b]?d2[pos.b][pos.c]||[]:null;
-histAdd();dayMark();
-$("verses").innerHTML=`<h2>${esc(BN[trL()][pos.b])} ${pos.c+1}</h2>`+(ch.some(Boolean)?ch.map((t,i)=>{if(!t)return"";const m=MK[pos.b+"."+(pos.c+1)+"."+(i+1)];return`<p data-v="${i}" class="${m&&m.c?"m-"+m.c:""}"><sup>${i+1}</sup>${esc(t)}${c2&&c2[i]?`<span class="p2">${esc(c2[i])}</span>`:""}${m&&m.n?`<span class="nt">✎ ${esc(m.n)}</span>`:""}</p>`}).join(""):'<p class="note">У цьому перекладі немає тексту цієї книги чи розділу.</p>')+`<div class="chs"><button id="pv">‹ Назад</button><button id="nx">Далі ›</button></div>`;
+histAdd();dayMark();statAdd("c",pos.b+"."+pos.c);
+$("verses").innerHTML=`<h2>${esc(BN[trL()][pos.b])} ${pos.c+1}</h2>`+(ch.some(Boolean)?ch.map((t,i)=>{if(!t)return"";const m=MK[pos.b+"."+(pos.c+1)+"."+(i+1)];return`<p data-v="${i}" class="${m&&m.c?"m-"+m.c:""}"><sup>${i+1}</sup>${dictWrap(esc(t))}${c2&&c2[i]?`<span class="p2">${esc(c2[i])}</span>`:""}${m&&m.n?`<span class="nt">✎ ${esc(m.n)}</span>`:""}</p>`}).join(""):'<p class="note">У цьому перекладі немає тексту цієї книги чи розділу.</p>')+`<div class="chs"><button id="pv">‹ Назад</button><button id="nx">Далі ›</button></div>`;
 upd();auUI();rdApply();try{localStorage.setItem("bpos",JSON.stringify(pos))}catch(e){}
 if(scrollTo!=null){const el=document.querySelector(`#verses p[data-v="${scrollTo}"]`);el&&el.scrollIntoView({block:"center"})}else scrollTo===undefined&&$("bible").scrollIntoView()}
 /* ---------- listening (text-to-speech) ---------- */
@@ -696,7 +712,7 @@ const doy=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Dat
 let dayCur=null;
 async function dayUI(){const t=new Date();let v;try{v=await votdFor(t)}catch(e){$("dayTxt").textContent="Не вдалося завантажити вірш.";return}
 if(dayExtra){const w=VOTD[(VOTD.indexOf(VOTD.find(x=>x[1]==v[1]))+dayExtra*17+VOTD.length)%VOTD.length]||VOTD[dayExtra%VOTD.length];v=[w[0],w[1],"Ще один вірш"]}
-dayCur=v;$("dayDate").textContent=t.toLocaleDateString("uk-UA",{weekday:"long",day:"numeric",month:"long"});$("dayTitle").textContent=v[2];$("dayTxt").textContent="«"+v[0]+"»";$("dayRef").textContent=v[1];$("dayStreak").textContent=$("streak").textContent;
+dayCur=v;$("prayDay").textContent=prayDay();reflUI();statUI();$("dayDate").textContent=t.toLocaleDateString("uk-UA",{weekday:"long",day:"numeric",month:"long"});$("dayTitle").textContent=v[2];$("dayTxt").textContent="«"+v[0]+"»";$("dayRef").textContent=v[1];$("dayStreak").textContent=$("streak").textContent;
 let h="";for(let i=1;i<=6;i++){const d=new Date();d.setDate(d.getDate()-i);const p=await votdFor(d);h+=`<div class="hit" data-t="${esc(p[0])}" data-r="${esc(p[1])}"><b>${d.toLocaleDateString("uk-UA",{day:"numeric",month:"long"})} · ${esc(p[1])}</b>${esc(p[0])}</div>`}$("dayPast").innerHTML=h}
 $("dayPast").onclick=e=>{const h=e.target.closest(".hit");if(!h)return;dayCur=[h.dataset.t,h.dataset.r,"Вірш"];$("dayTxt").textContent="«"+dayCur[0]+"»";$("dayRef").textContent=dayCur[1];$("dayTitle").textContent="Вірш за "+h.querySelector("b").textContent.split(" · ")[0];scrollTo(0,0)};
 $("dayVid").onclick=()=>{if(!dayCur)return;$("txt").value=dayCur[0];$("ref").value=dayCur[1];tab("studio");restart();capEdited=false;refreshCap();scrollTo(0,0)};
@@ -786,7 +802,7 @@ $("votdH").innerHTML=Array.from({length:18},(_,i)=>`<option value="${i+5}">${Str
 const save=()=>A.votdSet($("votdOn").checked,+$("votdH").value);$("votdOn").onchange=save;$("votdH").onchange=save})();
 window.openVotd=()=>{const A=window.AndroidBridge;const v=A&&A.takeVotd?A.takeVotd():"";if(!v)return;const [t,r]=v.split("|");$("txt").value=t;$("ref").value=r;tab("studio");restart();capEdited=false;refreshCap();scrollTo(0,0)};
 setTimeout(()=>window.openVotd(),300);
-const BK=["settings","marks","hist","plan","read","tr2","capTitle","bpos","avatar","photo","lv","prayers","memo","days","post"];
+const BK=["settings","marks","hist","plan","read","tr2","capTitle","bpos","avatar","photo","lv","prayers","memo","days","post","stat","refl","edTpl","praySet"];
 $("bkOut").onclick=()=>{const o={app:"virsh-dnya",v:1,date:new Date().toISOString(),data:{}};for(const k of BK){const v=localStorage.getItem(k);if(v!=null)o.data[k]=v}
 const txt=JSON.stringify(o),name="virsh-dnya-backup-"+new Date().toLocaleDateString("uk-UA").replace(/\./g,"-")+".json",A=window.AndroidBridge;
 if(A&&A.saveText){const r=A.saveText(txt,name);$("bkNote").textContent=r=="ok"?`Копію збережено в «Завантаження»: ${name}`:"Не вдалося зберегти: "+r;return}
@@ -968,8 +984,8 @@ rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
 rec.onstop=()=>{recording=false;const out=new Blob(ch,{type:mt||"video/webm"});
 /* some devices claim MP4 support but write an empty file: then retry with the next format */
 if(out.size<20000&&mt&&!badTypes.has(mt)){badTypes.add(mt);making=null;$("status").textContent="Пробую інший формат відео…";return makeVideo().then(done)}
-blob=out;blobKey=key;const v=$("out");v.src=URL.createObjectURL(blob);v.style.display="block";savedOk=false;making=null;done(true)};
-recording=true;restart();if(ED.on){edPause();ED.t=0}if(withA){ED.on?edAudio(0):playMusic(+$("dur").value)}rec.start();
+blob=out;blobKey=key;statAdd("v");const v=$("out");v.src=URL.createObjectURL(blob);v.style.display="block";savedOk=false;making=null;done(true)};
+recording=true;restart();if(ED.on){edPause();ED.t=0}if(withA){ED.on?edAudio(0):playMusic(+$("dur").value)}if(!ED.on)typeClicks(+$("dur").value);rec.start();
 const D=vDur();const iv=setInterval(()=>{const left=Math.ceil(D-(performance.now()-t0)/1000);$("status").textContent=`Створюю відео… ${Math.max(0,left)} с`},250);
 setTimeout(()=>{clearInterval(iv);rec.stop()},D*1000+300);
 });return making}
@@ -984,7 +1000,7 @@ let capEdited=false;
 function chanLink(){const h=$("handle").value.trim().replace(/^@+/,"").replace(/\s+/g,"");return h?"https://www.tiktok.com/@"+h:""}
 function autoCap(){const ref=$("ref").value.trim(),txt=$("txt").value.trim(),nm=$("tag").value.trim(),hd=$("handle").value.trim(),lk=chanLink(),ti=($("capTitle").value.trim()||"Вірш дня");
 const tagW=nm?"#"+nm.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,""):"";const cr=bg=="photo"&&set.credit?`\nФото: ${set.credit}`:"";
-return [`✝️ ${ti}${ref?" · "+ref:""}`,txt?`«${txt}»${ref?"\n— "+ref:""}`:"",`🙏 ${nm}${hd?" "+hd:""}`.trim()+(lk?"\n👉 "+lk:""),`#біблія #віра #Бог #християни #віршдня ${tagW}`.trim()+cr].filter(Boolean).join("\n\n")}
+return [`✝️ ${ti}${ref?" · "+ref:""}`,txt?`«${txt}»${ref?"\n— "+ref:""}`:"",`🙏 ${nm}${hd?" "+hd:""}`.trim()+(lk?"\n👉 "+lk:""),`#біблія #віра #Бог #християни #віршдня ${verseTags(txt)} ${tagW}`.trim()+cr].filter(Boolean).join("\n\n")}
 function refreshCap(){if(!capEdited)$("cap").value=autoCap()}
 function caption(){refreshCap();return $("cap").value.trim()}
 $("cap").addEventListener("input",()=>{capEdited=true});
@@ -1045,10 +1061,10 @@ $("prayL").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.data
 /* ---------- memorise: words disappear step by step ---------- */
 let MEM=[];try{MEM=JSON.parse(localStorage.getItem("memo")||"[]")}catch(e){}let mi=0,lvl=1,shown=new Set();
 function memSave(){try{localStorage.setItem("memo",JSON.stringify(MEM))}catch(e){}}
-function memUI(){if(!MEM.length){$("memoBody").innerHTML='<p class="note">Виділіть вірш у Біблії і натисніть «Напам\'ять», або додайте вірш зі студії.</p><button id="memoCur" style="width:100%">Додати вірш зі студії</button>';return}
+function memUI(){if(cardM)return cardUI();if(!MEM.length){$("memoBody").innerHTML='<p class="note">Виділіть вірш у Біблії і натисніть «Напам\'ять», або додайте вірш зі студії.</p><button id="memoCur" style="width:100%">Додати вірш зі студії</button>';return}
 mi=Math.min(mi,MEM.length-1);const m=MEM[mi],w=m.t.split(/\s+/),hide=new Set();let seed=mi*7+3;const want=Math.round(w.length*[0,.25,.5,.75,1][lvl]);
 const order=w.map((_,i)=>i).sort((a,b)=>((a*31+seed)%17)-((b*31+seed)%17));order.slice(0,want).forEach(i=>hide.add(i));
-$("memoBody").innerHTML=`<h3>${esc(m.r)} <small style="color:var(--mut)">(${mi+1} з ${MEM.length})</small></h3><div class="memo">${w.map((x,i)=>hide.has(i)&&!shown.has(i)?`<span class="h" data-w="${i}">${esc(x)}</span>`:esc(x)).join(" ")}</div>
+$("memoBody").innerHTML=`<h3>${esc(m.r)} <small style="color:var(--mut)">(${mi+1} з ${MEM.length})</small></h3><button id="mCards" class="main" style="width:100%">🃏 Картки на повторення: ${cardsDue().length}</button><div class="memo">${w.map((x,i)=>hide.has(i)&&!shown.has(i)?`<span class="h" data-w="${i}">${esc(x)}</span>`:esc(x)).join(" ")}</div>
 <p class="note">Рівень ${lvl} з 4 — проговоріть вірш вголос, торкніться приховане слово, щоб підглянути.</p>
 <div class="row"><button id="mLess">Легше</button><button id="mMore" class="main">Складніше</button></div>
 <div class="row"><button id="mPrev">← Попередній</button><button id="mNext">Наступний →</button></div>
@@ -1056,7 +1072,7 @@ $("memoBody").innerHTML=`<h3>${esc(m.r)} <small style="color:var(--mut)">(${mi+1
 function memAdd(t,r){if(!t)return;if(!MEM.some(m=>m.r==r))MEM.push({t,r});memSave();mi=MEM.findIndex(m=>m.r==r);lvl=1;shown.clear()}
 $("memoB").onclick=()=>{memUI();$("memo").hidden=false};$("memoX").onclick=()=>$("memo").hidden=true;
 $("memoAdd").onclick=()=>{const ch=BIB[pos.tr][pos.b][pos.c];memAdd([...sel].sort((a,b)=>a-b).map(v=>ch[v]).join(" "),refOf());sel.clear();upd();memUI();$("memo").hidden=false};
-$("memoBody").onclick=e=>{const h=e.target.closest("[data-w]");if(h){shown.add(+h.dataset.w);return memUI()}const b=e.target.closest("button");if(!b)return;shown.clear();
+$("memoBody").onclick=e=>{if(cardClick(e))return;const h=e.target.closest("[data-w]");if(h){shown.add(+h.dataset.w);return memUI()}const b=e.target.closest("button");if(!b)return;shown.clear();
 if(b.id=="memoCur"){memAdd($("txt").value.trim(),$("ref").value.trim())}
 if(b.id=="mLess")lvl=Math.max(0,lvl-1);if(b.id=="mMore")lvl=Math.min(4,lvl+1);if(b.id=="mPrev")mi=(mi-1+MEM.length)%MEM.length,lvl=1;if(b.id=="mNext")mi=(mi+1)%MEM.length,lvl=1;
 if(b.id=="mDel"){MEM.splice(mi,1);memSave();lvl=1}
@@ -1256,8 +1272,8 @@ $("edAddP").onclick=()=>{edTr="v2";$("edIn").accept="video/*,image/*";$("edIn").
 $("edAddA").onclick=()=>{edTr="a1";$("edIn").accept="audio/*";$("edIn").click()};
 $("edAddT").onclick=()=>edAdd({tr:"t",kind:"text",name:"Ваш текст",text:"Ваш текст",start:ED.t,len:4,anim:"words",font:"sans",size:80,y:.5,col:"#ffffff",band:false});
 $("edAddVerse").onclick=()=>{const txt=$("txt").value.trim(),ref=$("ref").value.trim(),st=ED.t,len=Math.max(5,Math.min(20,txt.split(/\s+/).length*.45+2));
-edAdd({tr:"t",kind:"text",name:txt.slice(0,30),text:"«"+txt+"»",start:st,len,anim:"words",font:$("font").value,size:txt.length>200?52:txt.length>100?66:84,y:.42,col:"#ffffff",band:false});
-if(ref)edAdd({tr:"t",kind:"text",name:ref,text:ref,start:st+1,len:len-1,anim:"fade",font:"sans",size:50,y:.66,col:"#ffd27f",band:false})};
+edAdd({tr:"t",kind:"text",role:"verse",name:txt.slice(0,30),text:"«"+txt+"»",start:st,len,anim:"words",font:$("font").value,size:txt.length>200?52:txt.length>100?66:84,y:.42,col:"#ffffff",band:false});
+if(ref)edAdd({tr:"t",kind:"text",role:"ref",name:ref,text:ref,start:st+1,len:len-1,anim:"fade",font:"sans",size:50,y:.66,col:"#ffd27f",band:false})};
 $("edAddM").onclick=async()=>{const kind=mus=="none"||mus=="own"?"calm":mus,D=Math.max(8,Math.ceil(edDur()));$("edInfo").textContent="Створюю мелодію…";try{const buf=await renderMusic(kind,D),mk=await edPut(wavOf(buf),{buf});edAdd({tr:"a1",kind:"audio",buf,media:mk,name:"Мелодія: "+(MUS.find(m=>m[0]==kind)||[0,kind])[1],start:0,len:D,in:0,srcLen:buf.duration,vol:60,fade:true})}catch(e){$("edInfo").textContent="Не вдалося: "+e.message}};
 $("edAddVo").onclick=()=>{if(!voiceBuf){$("edInfo").textContent="Спершу запишіть озвучку в простому режимі («Озвучка своїм голосом») або додайте аудіофайл.";edTr="a2";$("edIn").accept="audio/*";$("edIn").click();return}edPut(wavOf(voiceBuf),{buf:voiceBuf}).then(mk=>edAdd({tr:"a2",kind:"audio",buf:voiceBuf,media:mk,name:"Озвучка",start:ED.t,len:voiceBuf.duration,in:0,srcLen:voiceBuf.duration,vol:115,fade:false}))};
 $("edPlay").onclick=edPlay;$("edZm").onclick=()=>{ED.z=Math.max(8,ED.z/1.5);edTL()};$("edZp").onclick=()=>{ED.z=Math.min(200,ED.z*1.5);edTL()};
@@ -1321,6 +1337,112 @@ let WK=[];
 $("week").onclick=e=>{const b=e.target.closest("[data-w]");if(!b)return;const w=WK[+b.dataset.w],t=w.t;$("txt").value=w.v;$("ref").value=w.ref;$("qText").value=w.q;bg=t[1];mus=t[2];anim=t[3];$("font").value=t[4];set.bg=bg;set.mus=mus;saveSet();
 if(ED.on)edMode(false);tab("studio");mark();restart();capEdited=false;refreshCap();scrollTo(0,0)};
 $("weekNew").onclick=()=>{try{localStorage.setItem("wkSeed",(+localStorage.getItem("wkSeed")||0)+1)}catch(e){}weekUI()};
+/* ---------- v1.33: helpers ---------- */
+async function openRef(s){await loadTr(pos.tr);const r=findRef(s);if(!r||!BIB[pos.tr][r.b]||!BIB[pos.tr][r.b][r.c])return false;document.querySelectorAll(".ov").forEach(o=>o.hidden=true);tab("bible");ttsStop();pos.b=r.b;pos.c=r.c;sel=new Set(r.v!=null?[r.v]:[]);showChap(r.v);return true}
+let STAT={v:{},c:{}};try{Object.assign(STAT,JSON.parse(localStorage.getItem("stat")||"{}"))}catch(e){}
+function statAdd(k,id){const d=dkey(new Date());if(k=="v")STAT.v[d]=(STAT.v[d]||0)+1;else{const a=STAT.c[d]||(STAT.c[d]=[]);if(a.includes(id))return;a.push(id)}try{localStorage.setItem("stat",JSON.stringify(STAT))}catch(e){}}
+function shareCanvas(cv2,name,text){const u=cv2.toDataURL("image/png"),A=window.AndroidBridge;if(A&&A.saveImage){const r=A.saveImage(u.slice(u.indexOf(",")+1),name);if(r!="ok")return"Не вдалося зберегти: "+r;if(A.shareTo){A.shareTo("other",text||"");return"Картинку збережено в Галерею — оберіть, куди надіслати."}return"Картинку збережено в Галерею."}
+const a=document.createElement("a");a.href=u;a.download=name;a.click();return"Картинку збережено."}
+/* verse card picture (1 verse) and profile collage (3 verses) */
+function cardDraw(items,Wc,Hc){const c2=document.createElement("canvas");c2.width=Wc;c2.height=Hc;const g=c2.getContext("2d");
+const gr=g.createLinearGradient(0,0,Wc*.4,Hc);gr.addColorStop(0,"#5a1834");gr.addColorStop(.55,"#2a0f22");gr.addColorStop(1,"#120810");g.fillStyle=gr;g.fillRect(0,0,Wc,Hc);
+for(let i=0;i<40;i++){g.globalAlpha=.05+((i*37)%10)/100;g.fillStyle=i%3?"#ffb08a":"#ff8597";g.beginPath();g.arc((i*197)%Wc,(i*331)%Hc,2+(i*7)%5,0,7);g.fill()}g.globalAlpha=1;
+const wr=(t,mw)=>{const w=t.split(/\s+/),L=[];let l="";for(const s of w){const tr=l?l+" "+s:s;if(g.measureText(tr).width>mw&&l){L.push(l);l=s}else l=tr}if(l)L.push(l);return L};
+const n=items.length,pad=70,top=110,bot=150,cellH=(Hc-top-bot)/n;g.textAlign="center";g.textBaseline="middle";
+items.forEach((it,i)=>{const cy=top+cellH*i+cellH/2;if(n>1){g.fillStyle="rgba(255,255,255,.06)";g.beginPath();g.roundRect(pad-20,top+cellH*i+14,Wc-2*pad+40,cellH-28,36);g.fill()}
+let fs=n>1?58:78,L;for(;fs>26;fs-=2){g.font=`600 ${fs}px "Cormorant Garamond",serif`;L=wr("«"+it.t+"»",Wc-2*pad-(n>1?40:0));if(L.length*fs*1.2<cellH-fs*2.6)break}
+const lh=fs*1.2,y0=cy-(L.length*lh)/2-fs*.4;g.fillStyle="#fff3f0";g.shadowColor="#ff8597";g.shadowBlur=18;L.forEach((l,j)=>g.fillText(l,Wc/2,y0+j*lh+lh/2));g.shadowBlur=0;
+g.font=`700 ${Math.round(fs*.62)}px Manrope,sans-serif`;g.fillStyle="#ffb08a";g.fillText(it.r||"",Wc/2,y0+L.length*lh+fs*.75)});
+g.font="700 34px Manrope,sans-serif";g.fillStyle="#ff8597";g.fillText("🙏 "+$("tag").value.trim(),Wc/2,Hc-bot/2-18);g.font="500 28px Manrope,sans-serif";g.fillStyle="#c8a8b5";g.fillText($("handle").value.trim(),Wc/2,Hc-bot/2+24);return c2}
+$("dayImg").onclick=()=>{const t=$("dayTxt").textContent.replace(/^«|»$/g,""),r=$("dayRef").textContent;$("dayNote").textContent=shareCanvas(cardDraw([{t,r}],1080,1350),"virsh-dnya.png",`«${t}»\n— ${r}`)};
+$("colB").onclick=async()=>{let v={t:"",r:""};try{const q=await votdFor(new Date());v={t:q.t||q.text||q[0]||"",r:q.r||q.ref||q[1]||""}}catch(e){}
+const it=[{t:$("txt").value.trim(),r:$("ref").value.trim()},v,{t:WK[1]?.v||"",r:WK[1]?.ref||""}];$("colF").innerHTML=it.map((x,i)=>`<div class="colI"><textarea data-c="${i}" rows="3">${esc(x.t)}</textarea><input data-r="${i}" value="${esc(x.r)}"></div>`).join("");colPrev();$("col").hidden=false};
+function colItems(){return[0,1,2].map(i=>({t:document.querySelector(`[data-c="${i}"]`).value.trim(),r:document.querySelector(`[data-r="${i}"]`).value.trim()})).filter(x=>x.t)}
+function colPrev(){const c2=cardDraw(colItems(),1080,1920);const p=$("colP");p.width=540;p.height=960;p.getContext("2d").drawImage(c2,0,0,540,960)}
+$("colF").addEventListener("input",colPrev);$("colX").onclick=()=>$("col").hidden=true;
+$("colS").onclick=()=>{$("colN").textContent=shareCanvas(cardDraw(colItems(),1080,1920),"kolazh.png","")};
+/* hashtags from the verse */
+const HT=[[/любов|любить|полюбив|любиш/i,"#любов"],[/наді/i,"#надія"],[/мир |мир,|миру|спок/i,"#спокій"],[/не бійся|страх|боятися/i,"#небійся"],[/сил[аиуо]|кріпост/i,"#сила"],[/молит/i,"#молитва"],[/дяку|хвал/i,"#подяка"],[/прощ/i,"#прощення"],[/світл/i,"#світло"],[/радій|радіс|радуй/i,"#радість"],[/мудр/i,"#мудрість"],[/життя/i,"#життя"],[/благослов/i,"#благословення"],[/Христ|Ісус/,"#Ісус"],[/Дух/,"#СвятийДух"],[/дит|діт|сім'|батьк/i,"#сімя"],[/пастир|веде мене/i,"#Псалом23"]];
+function verseTags(t){return HT.filter(([r])=>r.test(t)).slice(0,4).map(x=>x[1]).join(" ")}
+/* batch: all 7 ideas of the week */
+function applyIdea(i){const w=WK[i],t=w.t;$("txt").value=w.v;$("ref").value=w.ref;$("qText").value=w.q;bg=t[1];mus=t[2];anim=t[3];$("font").value=t[4];set.bg=bg;set.mus=mus;saveSet();if(ED.on)edMode(false);mark();restart();capEdited=false;refreshCap()}
+$("weekAll").onclick=async()=>{if(making||!WK.length)return;const b=$("weekAll");b.disabled=true;let ok=0;
+for(let i=0;i<WK.length;i++){applyIdea(i);b.textContent=`Створюю ${i+1} з ${WK.length}…`;if(!await makeVideo())break;
+if(dl){try{await dl.save({filename:(i+1)+". "+fileName(),data:blob});savedOk=true;ok++}catch(e){}}else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(i+1)+". "+fileName();a.click();ok++}}
+b.disabled=false;b.innerHTML=I("film")+"Зробити всі 7 відео";$("weekNote").textContent=`Готово: ${ok} відео збережено${AB?" в Галерею (Movies/BibleVerses)":""}. Опис до кожного можна взяти з «Ідей».`};
+/* typewriter: key clicks */
+function typeClicks(D){if(anim!="type"||!$("typeSnd").checked)return;const c=audio();if(!c)return;const t0=c.currentTime+.05,txt=$("txt").value.trim(),len=txt.length,Q=$("qText").value.trim(),qd=Q?Math.min(3.5,D*.3):0,D2=D-qd,span=Math.max(2,D2*.55);
+const nb=c.createBuffer(1,c.sampleRate*.03,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(c.sampleRate*.004));
+let prev=0,last=-1;for(let t=.5;t<D2;t+=1/60){const ch=Math.min(len,Math.floor(ease((t-.5)/span)*len*1.05));if(ch>prev){if(t-last>.045&&txt[ch-1]!=" "){const s=c.createBufferSource();s.buffer=nb;s.playbackRate.value=.8+Math.random()*.5;const f=c.createBiquadFilter();f.type="highpass";f.frequency.value=1800;const gg=c.createGain();gg.gain.value=.35;s.connect(f);f.connect(gg);gg.connect(master);s.start(t0+qd+t);last=t}prev=ch}}}
+/* editor templates */
+let ETPL=[];try{ETPL=JSON.parse(localStorage.getItem("edTpl")||"[]")}catch(e){}
+function etplUI(){$("edTpl").innerHTML=ETPL.length?ETPL.map((t,i)=>`<option value="${i}">${esc(t.n)}</option>`).join(""):'<option value="">— немає шаблонів —</option>'}
+$("edTplS").onclick=()=>{if(!ED.clips.length)return;const n=prompt("Назва шаблону:","Шаблон "+(ETPL.length+1));if(!n)return;
+ETPL.push({n,tt:"«"+$("txt").value.trim()+"»",tr:$("ref").value.trim(),z:ED.z,sig:ED.sig,loop:ED.loop,clips:ED.clips.map(edPlain)});try{localStorage.setItem("edTpl",JSON.stringify(ETPL))}catch(e){}etplUI();$("edTpl").value=ETPL.length-1};
+$("edTplA").onclick=()=>{const T=ETPL[+$("edTpl").value];if(!T)return;if(ED.clips.length&&!confirm("Замінити поточний монтаж шаблоном з новим віршем?"))return;
+const nt="«"+$("txt").value.trim()+"»",nr=$("ref").value.trim();let id=1;ED.clips=T.clips.map(c=>{c=JSON.parse(JSON.stringify(c));c.id=id++;if(c.kind=="text"){if(c.role=="verse"||c.text==T.tt){c.text=nt;c.name=nt.slice(1,31)}else if(c.role=="ref"||(T.tr&&c.text==T.tr)){c.text=nr;c.name=nr}}return edAttach(c)});
+ED.id=id;ED.sig=T.sig;ED.loop=T.loop;ED.t=0;Promise.all(ED.clips.map(c=>edCache(c.media,true).then(()=>edAttach(c)))).then(()=>edChanged())};
+$("edTplD").onclick=()=>{const i=+$("edTpl").value;if(!ETPL[i]||!confirm("Видалити шаблон «"+ETPL[i].n+"»?"))return;ETPL.splice(i,1);try{localStorage.setItem("edTpl",JSON.stringify(ETPL))}catch(e){}etplUI()};
+etplUI();
+/* dictionary of names and places */
+const DICT=[["Авраам","Авраам","Батько віри. Бог покликав його з Ура до Ханаану й пообіцяв: від тебе будуть благословенні всі народи.","Буття 12:2"],["Сара","Сар[аиуо]","Дружина Авраама; в 90 років народила Ісака.","Буття 21:2"],["Ісак","Ісак","Син обітниці, син Авраама й Сари, батько Якова та Ісава.","Буття 22:2"],["Яків","Яків|Якова|Якову","Син Ісака, названий Ізраїлем; батько 12 родоначальників.","Буття 32:28"],["Мойсей","Мойсе","Вивів Ізраїль з Єгипту, отримав Закон на Синаї.","Вихід 3:10"],["Аарон","Аарон","Брат Мойсея, перший первосвященик.","Вихід 28:1"],["Давид","Давид","Пастух, що переміг Голіята; цар Ізраїлю й автор багатьох псалмів.","1 Самуїлова 16:13"],["Соломон","Соломон","Син Давида, наймудріший цар, збудував Храм.","1 Царів 3:12"],["Ілля","Ілл[яіею]","Пророк вогню: на Кармелі Бог відповів йому вогнем з неба.","1 Царів 18:38"],["Єлисей","Єлисе","Учень Іллі, пророк чудес.","2 Царів 2:9"],["Ісая","Ісаї|Ісая","Пророк, що найясніше передрік Месію.","Ісаї 53:5"],["Єремія","Єремі","«Плачучий пророк» часів падіння Єрусалиму.","Єремії 29:11"],["Даниїл","Даниїл","Вірний Богові в Вавилоні; врятований з лев'ячої ями.","Даниїла 6:22"],["Йона","Йон[аиуі]","Пророк, якого проковтнула велика риба; проповідував у Ніневії.","Йони 2:1"],["Ной","Ной|Ною|Ноя","Збудував ковчег і врятувався з родиною від потопу.","Буття 6:14"],["Адам","Адам","Перша людина, створена Богом.","Буття 2:7"],["Єва","Єв[аиуі]\\b","Перша жінка, мати всіх живих.","Буття 3:20"],["Рут","Рут[иі]?\\b","Моавітянка, вірна свекрусі; прабабуся царя Давида.","Рут 1:16"],["Естер","Естер","Цариця, що врятувала свій народ.","Естер 4:14"],["Йов","Йов[аиуі]?\\b","Праведник, що зберіг віру в стражданнях.","Йова 19:25"],["Самуїл","Самуїл","Останній суддя й пророк; помазав Саула і Давида.","1 Самуїлова 3:10"],["Гедеон","Гедеон","Суддя, що з 300 воїнами переміг мідіянітян.","Суддів 7:7"],["Самсон","Самсон","Суддя дивовижної сили.","Суддів 16:28"],["Марія","Марі[яїю]","Мати Ісуса.","Луки 1:38"],["Петро","Петр[оау]","Рибалка, апостол; сказав: «Ти — Христос».","Матвія 16:16"],["Павло","Павл[оау]","Колишній гонитель Савл, апостол народів, автор 13 послань.","Дії 9:15"],["Савл","Савл","Ім'я Павла до навернення.","Дії 9:4"],["Іван Хреститель","Іван Хреститель|Івана Хрестителя","Предтеча, що охрестив Ісуса в Йордані.","Матвія 3:11"],["Андрій","Андрі[йяю]","Брат Петра, перший покликаний апостол.","Івана 1:41"],["Юда","Юд[аиуі]\\b","Ім'я племені й країни; також Юда Іскаріот, що зрадив Ісуса.","Матвія 26:14"],["Пилат","Пилат","Римський намісник, що засудив Ісуса.","Івана 19:19"],["Ірод","Ірод","Царі з роду Ірода: Великий (часи Різдва) і Антипа.","Матвія 2:16"],["Лазар","Лазар","Друг Ісуса, воскрешений з мертвих.","Івана 11:43"],["Марта","Март[аиуі]","Сестра Лазаря й Марії.","Луки 10:41"],["Закхей","Закхе","Начальник митників, що виліз на дерево, щоб побачити Ісуса.","Луки 19:5"],["Тимофій","Тимофі","Учень і помічник Павла.","2 Тимофія 1:7"],["Варнава","Варнав","«Син утіхи», супутник Павла.","Дії 11:24"],["Єрусалим","Єрусалим","Святе місто: Храм, розп'яття і воскресіння Ісуса.","Луки 24:6"],["Віфлеєм","Віфлеєм|Вифлеє|Вифлеє","Місто Давида, де народився Ісус.","Матвія 2:1"],["Назарет","Назарет","Місто, де виріс Ісус.","Луки 2:51"],["Капернаум","Капернаум","Місто на Галилейському морі, дім Ісуса під час служіння.","Матвія 4:13"],["Кана","Кан[аіу]\\b","Тут Ісус перетворив воду на вино.","Івана 2:11"],["Галилея","Галиле","Північна область, де Ісус найбільше проповідував.","Матвія 4:23"],["Йордан","Йордан","Ріка, де Іван хрестив Ісуса.","Матвія 3:16"],["Єрихон","Єрихон","Місто, стіни якого впали; тут жив Закхей.","Ісуса Навина 6:20"],["Самарія","Самарі","Область між Юдеєю й Галилеєю.","Івана 4:9"],["Кармел","Кармел","Гора, де Ілля переміг пророків Ваала.","1 Царів 18:38"],["Хеврон","Хеврон","Місто Авраама; перша столиця Давида.","2 Самуїлова 5:3"],["Єгипет","Єгипт|Єгипет","Країна, де Ізраїль був у рабстві і звідки Бог його вивів.","Вихід 20:2"],["Вавилон","Вавилон","Імперія, що забрала юдеїв у полон.","Псалом 137:1"],["Ніневія","Ніневі","Столиця Ассирії, що покаялася після проповіді Йони.","Йони 3:5"],["Синай","Сина[йї]","Гора, де Бог дав Мойсею Закон.","Вихід 19:20"],["Сіон","Сіон","Гора й поетична назва Єрусалиму.","Псалом 48:3"],["Рим","Рим[уі]?\\b","Столиця імперії; тут Павло проповідував під вартою.","Дії 28:30"],["Дамаск","Дамаск","На дорозі до Дамаску Савл зустрів воскреслого Ісуса.","Дії 9:3"],["Антіохія","Антіохі","Тут учнів уперше назвали християнами.","Дії 11:26"],["Ефес","Ефес","Великий порт Азії; Павло прожив тут понад 2 роки.","Ефесян 2:8"],["Коринт","Коринт","Грецьке місто, куди Павло написав два послання.","1 Коринтян 13:4"],["Афіни","Атен|Афін","Павло проповідував на Ареопазі про «невідомого Бога».","Дії 17:23"],["Тарс","Тарс","Рідне місто Павла.","Дії 22:3"],["Мальта","Мельті|Мальт","Острів, де Павло зазнав корабельної аварії.","Дії 28:1"],["Кесарія","Кесарі","Порт, де Корнилій прийняв Духа; Павло тут був під вартою.","Дії 10:44"]];
+const DRX=new RegExp(`(^|[^\\p{L}'’])(${DICT.map(d=>"(?:"+d[1]+")").join("|")})(\\p{L}{0,3})(?![\\p{L}])`,"gu");
+function dictWrap(h){if(trL()!="uk"||!RD.dict)return h;return h.replace(DRX,(m,a,w,e)=>{const i=DICT.findIndex(d=>new RegExp("^(?:"+d[1]+")","u").test(w));return i<0?m:`${a}<i class="dw" data-d="${i}">${w}${e}</i>`})}
+if(RD.dict==null)RD.dict=true;
+function dictShow(i){const d=DICT[i];let mp=null;for(const k of ["a","p"]){const j=MAPS[k].pts.findIndex(p=>p[0].startsWith(d[0].slice(0,5)));if(j>=0){mp=[k,j];break}}
+$("dictBody").innerHTML=`<h3>${esc(d[0])}</h3><p>${esc(d[2])}</p><div class="row"><button id="dictGo">${I("book")}${esc(d[3])}</button>${mp?`<button id="dictMap">🗺 На мапі</button>`:""}</div>`;$("dict").hidden=false;
+$("dictGo").onclick=()=>openRef(d[3]);if(mp)$("dictMap").onclick=()=>{$("dict").hidden=true;mapK=mp[0];$("map").hidden=false;mapUI();const b=document.querySelector(`#mapPins button[data-i="${mp[1]}"]`);b&&b.click()}}
+$("verses").addEventListener("click",e=>{const w=e.target.closest(".dw");if(w){e.stopImmediatePropagation();dictShow(+w.dataset.d)}},true);
+$("dictX").onclick=()=>$("dict").hidden=true;
+$("dictB").onclick=()=>{$("dictBody").innerHTML=`<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-weight:400;margin:0 0 8px"><input type="checkbox" id="dictOn" ${RD.dict?"checked":""}> Підкреслювати імена й місця в тексті</label>`+DICT.map((d,i)=>`<div class="hit" data-di="${i}"><b>${esc(d[0])}</b>${esc(d[2])}</div>`).join("");$("dict").hidden=false;
+$("dictOn").onchange=()=>{RD.dict=$("dictOn").checked;rdApply();showChap(null)}};
+$("dictBody").addEventListener("click",e=>{const h=e.target.closest("[data-di]");if(h)dictShow(+h.dataset.di)});
+/* timeline */
+const TLN=[["Початок","Створення світу","Буття 1:1","#8a6fd1"],["~2000 до Р.Х.","Бог кличе Авраама","Буття 12:1","#8a6fd1"],["~1900","Йосип у Єгипті","Буття 41:41","#8a6fd1"],["~1450 або ~1270","Вихід з Єгипту, Мойсей","Вихід 14:21","#2a7de1"],["","Закон на горі Синай","Вихід 20:2","#2a7de1"],["~1400–1050","Ісус Навин і судді","Ісуса Навина 1:9","#2a7de1"],["~1010","Давид — цар","2 Самуїлова 5:4","#2f9e5b"],["~960","Соломон будує Храм","1 Царів 6:14","#2f9e5b"],["~930","Царство ділиться на Ізраїль та Юду","1 Царів 12:20","#2f9e5b"],["~860","Пророк Ілля","1 Царів 18:38","#2f9e5b"],["~740–700","Пророк Ісая","Ісаї 9:5","#2f9e5b"],["722","Ассирія захоплює Ізраїль","2 Царів 17:6","#e07b39"],["586","Вавилон руйнує Єрусалим, полон","2 Царів 25:9","#e07b39"],["539","Повернення з полону","Ездри 1:3","#e07b39"],["~516","Другий Храм","Ездри 6:15","#e07b39"],["~445","Неемія відбудовує мури","Неемії 6:15","#e07b39"],["~5 до Р.Х.","Народження Ісуса","Луки 2:11","#ff8597"],["~27 по Р.Х.","Хрещення, початок служіння","Матвія 3:16","#ff8597"],["~30–33","Розп'яття і воскресіння","Луки 24:6","#ff8597"],["","П'ятидесятниця, народження Церкви","Дії 2:4","#ff8597"],["~34","Навернення Савла","Дії 9:3","#c2185b"],["~46–57","Подорожі Павла","Дії 13:2","#c2185b"],["~60–62","Павло в Римі","Дії 28:30","#c2185b"],["70","Римляни руйнують Храм","Луки 21:6","#c2185b"],["~95","Іван пише Об'явлення","Об'явлення 21:4","#c2185b"]];
+$("tlB").onclick=()=>{$("tlBody").innerHTML=TLN.map(([y,t,r,c],i)=>`<button class="tle" data-i="${i}" style="--c:${c}"><small>${esc(y)}</small><b>${esc(t)}</b><i>${esc(r)}</i></button>`).join("");$("tline").hidden=false};
+$("tlBody").onclick=e=>{const b=e.target.closest("[data-i]");if(b)openRef(TLN[+b.dataset.i][2])};$("tlX").onclick=()=>$("tline").hidden=true;
+/* genealogy Adam → Jesus (Matthew 1 and Luke 3) */
+const GEN=[["Від Адама до Авраама","Луки 3:34–38",["Адам","Сет","Енош","Кенан","Магалал'їл","Яред","Енох","Метушелах","Ламех","Ной","Сим","Арпахшад","Шелах","Евер","Пелег","Реу","Серуг","Нахор","Терах","Авраам"]],["Від Авраама до Давида","Матвія 1:2–6",["Авраам","Ісак","Яків","Юда","Перец","Хецрон","Рам","Аммінадав","Нахшон","Салмон","Боаз","Овид","Єссей","Давид"]],["Від Давида до полону","Матвія 1:6–11",["Давид","Соломон","Ровоам","Авія","Аса","Йосафат","Йорам","Уззія","Йотам","Ахаз","Єзекія","Манасія","Амон","Йосія","Єхонія"]],["Від полону до Христа","Матвія 1:12–16",["Єхонія","Шеалтіїл","Зоровавель","Авіуд","Еліяким","Азор","Садок","Ахім","Еліуд","Елеазар","Маттан","Яків","Йосип","Ісус Христос"]]];
+const GENK={"Адам":"Буття 2:7","Ной":"Буття 6:14","Авраам":"Буття 12:2","Ісак":"Буття 22:2","Яків":"Буття 32:28","Юда":"Буття 49:10","Боаз":"Рут 4:13","Давид":"1 Самуїлова 16:13","Соломон":"1 Царів 3:12","Єзекія":"2 Царів 18:5","Йосія":"2 Царів 22:2","Зоровавель":"Огія 2:23","Енох":"Буття 5:24","Йосип":"Матвія 1:20","Ісус Христос":"Луки 2:11"};
+$("genB").onclick=()=>{$("genBody").innerHTML=GEN.map(([h,r,L])=>`<h3>${esc(h)} <small style="color:var(--mut)">${esc(r)}</small></h3><div class="gen">${L.map(n=>GENK[n]?`<button data-g="${esc(n)}" class="gk">${esc(n)}</button>`:`<span>${esc(n)}</span>`).join("<em>→</em>")}</div>`).join("")+'<p class="note">Виділені імена — ключові люди; торкніться, щоб прочитати про них. Матвій пропускає деяких царів; Лука веде лінію через Натана (Луки 3:23–31).</p>';$("gen").hidden=false};
+$("genBody").onclick=e=>{const b=e.target.closest("[data-g]");if(b)openRef(GENK[b.dataset.g])};$("genX").onclick=()=>$("gen").hidden=true;
+/* flash cards with spaced repetition (memorise list) */
+let cardM=false,cardShow=false;
+const cardsDue=()=>MEM.filter(m=>(m.due||0)<=today0()+864e5-1);
+function cardUI(){const D=cardsDue();if(!D.length){$("memoBody").innerHTML=`<div class="fc"><h3>На сьогодні все! 🎉</h3><p class="note">Наступне повторення: ${MEM.length?new Date(Math.min(...MEM.map(m=>m.due||0))).toLocaleDateString("uk-UA"):"—"}</p></div><button id="cExit" style="width:100%">← До списку</button>`;return}
+const m=D[0];$("memoBody").innerHTML=`<p class="note">Карток на сьогодні: ${D.length}</p><div class="fc"><h3>${esc(m.r)}</h3>${cardShow?`<p class="memo">${esc(m.t)}</p>`:`<p class="note">Згадайте вірш і проговоріть уголос. Підказка: «${esc(m.t.split(/\s+/).slice(0,3).join(" "))}…»</p>`}</div>
+${cardShow?`<div class="row g4"><button data-q="0">Не пам'ятаю</button><button data-q="1">Важко</button><button data-q="2" class="main">Добре</button><button data-q="3">Легко</button></div>`:`<button id="cShow" class="main" style="width:100%">Показати відповідь</button>`}<button id="cExit" style="width:100%">← До списку</button>`}
+function cardClick(e){const b=e.target.closest("button");if(!b)return false;
+if(b.id=="mCards"){cardM=true;cardShow=false;cardUI();return true}if(!cardM)return false;
+if(b.id=="cExit"){cardM=false;memUI();return true}if(b.id=="cShow"){cardShow=true;cardUI();return true}
+if(b.dataset.q!=null){const q=+b.dataset.q,m=cardsDue()[0];if(m){const iv=m.iv||0;m.iv=q==0?0:iv?Math.round(iv*[0,1.3,2.5,3.5][q]):[0,1,2,4][q];m.due=today0()+(m.iv||0)*864e5+(q==0?0:0);if(q==0){MEM.splice(MEM.indexOf(m),1);MEM.push(m)}memSave()}cardShow=false;cardUI();return true}return false}
+/* prayer of the day */
+const PRAY=["Господи, дякую Тобі за новий день. Веди мене сьогодні Своєю дорогою, а мої слова й думки нехай будуть Тобі до вподоби. Амінь.","Отче, дай мені мир, який перевищує всякий розум. Я віддаю Тобі свої тривоги й довіряю Тобі завтрашній день. Амінь.","Ісусе, навчи мене любити людей так, як Ти любиш мене: терпляче, щиро й без умов. Амінь.","Господи, дай мені мудрість у рішеннях, які я сьогодні маю прийняти. Нехай буде воля Твоя, а не моя. Амінь.","Отче, благослови мою родину. Збережи нас у здоров'ї, у мирі та в любові один до одного. Амінь.","Святий Духу, наповни мене радістю і силою. Там, де я слабкий, будь Ти моєю силою. Амінь.","Господи, прости мені мої гріхи, і навчи мене прощати тих, хто скривдив мене. Амінь.","Отче, дякую за хліб на моєму столі, за дах над головою і за людей, яких Ти мені дав. Амінь.","Господи, бережи нашу землю й наш народ. Даруй мир, захисти тих, хто в небезпеці, і втіш тих, хто втратив рідних. Амінь.","Ісусе, будь світлом для мене там, де темно. Я вірю, що Ти поруч навіть тоді, коли я Тебе не відчуваю. Амінь.","Господи, дай мені смирення слухати більше, ніж говорити, і терпіння в усьому. Амінь.","Отче, зціли хворих, яких я знаю, і дай силу тим, хто за ними доглядає. Амінь.","Господи, нехай моя праця сьогодні буде чесною й корисною, і нехай через неї прославиться Твоє ім'я. Амінь.","Ісусе, я віддаю Тобі свій страх. Ти сказав: «Не бійся, тільки віруй». Я вірю Тобі. Амінь.","Отче, дякую, що Твоя милість нова щоранку. Допоможи мені сьогодні бути вдячним у всьому. Амінь.","Господи, відкрий мені Своє Слово. Нехай воно буде світильником для моїх ніг. Амінь.","Святий Боже, очисти моє серце від заздрощів, гніву й гордості. Створи в мені серце чисте. Амінь.","Господи, навчи мене бачити потреби інших і бути готовим допомогти. Амінь.","Отче, благослови тих, хто сьогодні почує про Тебе вперше. Нехай вони пізнають Твою любов. Амінь.","Ісусе, дякую за хрест і за воскресіння. Через Тебе я маю надію і вічне життя. Амінь.","Господи, коли я втомлений, дай мені відпочинок у Тобі. Ти — мій Пастир, і я не буду мати нестачі. Амінь.","Отче, захисти дітей і молодь. Нехай вони ростуть у вірі, мудрості та любові. Амінь.","Господи, дай мені сміливість говорити правду з любов'ю. Амінь.","Отче, я довіряю Тобі свої плани. Ти знаєш думки, які маєш про мене, — думки про мир і надію. Амінь.","Господи, нехай моя вечірня молитва буде як кадило перед Тобою. Дякую за цей день. Збережи мене цієї ночі. Амінь.","Ісусе, навчи мене радіти завжди, молитися без перестанку і за все дякувати. Амінь.","Отче, дай мені віру, яка не залежить від обставин. Ти вірний учора, сьогодні й навіки. Амінь.","Господи, прийми мою подяку за друзів і за Церкву. Об'єднай нас у любові. Амінь.","Святий Духу, веди мене в усю правду і нагадуй мені слова Ісуса. Амінь.","Господи, нехай світло Твого обличчя сяє наді мною, і нехай Твій мир буде зі мною сьогодні. Амінь.","Отче, я Твоя дитина. Дякую, що Ти ніколи мене не залишиш і не покинеш. Амінь."];
+const doy=()=>{const d=new Date();return Math.floor((today0()-new Date(d.getFullYear(),0,1))/864e5)};
+function prayDay(){return PRAY[doy()%PRAY.length]}
+let PRS={hour:-1,wt:"dark"};try{Object.assign(PRS,JSON.parse(localStorage.getItem("praySet")||"{}"))}catch(e){}
+function praySync(){try{localStorage.setItem("praySet",JSON.stringify(PRS))}catch(e){}const A=window.AndroidBridge;if(A&&A.prayList){A.prayList(JSON.stringify(PRAY));A.praySet(PRS.hour);A.widgetTheme(PRS.wt)}}
+$("prayH").innerHTML='<option value="-1">Не нагадувати</option>'+Array.from({length:18},(_,i)=>i+5).map(h=>`<option value="${h}">о ${h}:00</option>`).join("");
+$("prayH").value=PRS.hour;$("wTheme").value=PRS.wt;
+$("prayH").onchange=()=>{PRS.hour=+$("prayH").value;praySync();$("prayN").textContent=PRS.hour<0?"":window.AndroidBridge?`Щодня о ${PRS.hour}:00 прийде нагадування з молитвою дня.`:"Нагадування працює в застосунку для Android."};
+$("wTheme").onchange=()=>{PRS.wt=$("wTheme").value;praySync();$("wNote").textContent=window.AndroidBridge?"Віджети оновлено.":"Віджети є в застосунку для Android."};
+$("prayCopy").onclick=async()=>{await copyOut(prayDay());$("prayN").textContent="Молитву скопійовано."};
+praySync();
+/* reflections journal */
+let REFL={};try{REFL=JSON.parse(localStorage.getItem("refl")||"{}")}catch(e){}
+function reflSave(){try{localStorage.setItem("refl",JSON.stringify(REFL))}catch(e){}}
+$("refl").addEventListener("input",()=>{const k=dkey(new Date()),t=$("refl").value;if(t.trim())REFL[k]={t,r:$("dayRef").textContent};else delete REFL[k];reflSave();$("reflN").textContent="Збережено ✓";$("reflAll").textContent=`Усі роздуми (${Object.keys(REFL).length})`});
+$("reflAll").onclick=()=>{const ks=Object.keys(REFL).sort().reverse();$("reflBody").innerHTML=ks.length?ks.map(k=>`<div class="pr"><p><b style="color:var(--acc)">${esc(REFL[k].r||"")}</b> ${esc(REFL[k].t)}<small>${new Date(k).toLocaleDateString("uk-UA",{day:"numeric",month:"long",year:"numeric"})}</small></p></div>`).join(""):'<p class="note">Поки що немає записів. Напишіть кілька речень про вірш дня — що він означає для вас сьогодні.</p>';$("reflS").hidden=false};
+$("reflX").onclick=()=>$("reflS").hidden=true;
+function reflUI(){$("refl").value=(REFL[dkey(new Date())]||{}).t||"";$("reflN").textContent="";$("reflAll").textContent=`Усі роздуми (${Object.keys(REFL).length})`}
+/* statistics */
+function statUI(){let D=[];try{D=JSON.parse(localStorage.getItem("days")||"[]")}catch(e){}const S=new Set(D);let st=0,d=new Date();if(!S.has(dkey(d)))d.setDate(d.getDate()-1);while(S.has(dkey(d))){st++;d.setDate(d.getDate()-1)}
+const ch=Object.values(STAT.c).reduce((a,x)=>a+x.length,0),vv=Object.values(STAT.v).reduce((a,x)=>a+x,0);
+const tiles=[["🔥",st,"днів поспіль"],["📖",ch,"розділів прочитано"],["🎬",vv,"відео створено"],["🧠",MEM.length,"віршів напам'ять"],["🙏",PR.length,"молитов"],["✍️",Object.keys(REFL).length,"роздумів"]];
+const days=Array.from({length:14},(_,i)=>{const x=new Date();x.setDate(x.getDate()-13+i);const k=dkey(x);return{k,l:x.getDate(),c:(STAT.c[k]||[]).length,v:STAT.v[k]||0,a:S.has(k)}});const mx=Math.max(3,...days.map(x=>x.c+x.v));
+const bw=20,gap=6,Hh=110;let svg=`<svg viewBox="0 0 ${14*(bw+gap)} ${Hh+22}" class="stc" role="img" aria-label="Активність за 14 днів">`;
+days.forEach((x,i)=>{const X=i*(bw+gap),hc=x.c/mx*Hh,hv=x.v/mx*Hh;svg+=`<rect x="${X}" y="${Hh-hc}" width="${bw}" height="${hc}" rx="3" fill="#ffb08a"/><rect x="${X}" y="${Hh-hc-hv-(hv&&hc?2:0)}" width="${bw}" height="${hv}" rx="3" fill="#ff8597"/>${x.a&&!x.c&&!x.v?`<circle cx="${X+bw/2}" cy="${Hh-4}" r="3" fill="#c8a8b5"/>`:""}<text x="${X+bw/2}" y="${Hh+16}" text-anchor="middle">${x.l}</text>`});svg+="</svg>";
+$("statBody").innerHTML=`<div class="tiles">${tiles.map(([i,n,l])=>`<div><b>${i} ${n}</b><small>${l}</small></div>`).join("")}</div><p class="note" style="margin:4px 0">Останні 14 днів: <span style="color:#ffb08a">■</span> розділи <span style="color:#ff8597">■</span> відео</p>${svg}`}
 /* ---------- publishing calendar ---------- */
 const DN=["Пн","Вт","Ср","Чт","Пт","Сб","Нд"];let POST={days:0,hour:18};try{Object.assign(POST,JSON.parse(localStorage.getItem("post")||"{}"))}catch(e){}
 $("postH").innerHTML=[...Array(17)].map((_,i)=>`<option value="${i+6}">${i+6}:00</option>`).join("");

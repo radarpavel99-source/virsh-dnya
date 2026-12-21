@@ -302,6 +302,25 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void prayList(String json) {
+            getSharedPreferences("pray", 0).edit().putString("list", json).apply();
+            PrayWidget.updateAll(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void praySet(int hour) {
+            getSharedPreferences("pray", 0).edit().putInt("hour", hour).apply();
+            PrayReceiver.schedule(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void widgetTheme(String t) {
+            getSharedPreferences("pray", 0).edit().putString("theme", t).apply();
+            VerseWidget.updateAll(MainActivity.this);
+            PrayWidget.updateAll(MainActivity.this);
+        }
+
+        @JavascriptInterface
         public void planSet(long start, String labels) {
             getSharedPreferences("votd", 0).edit().putLong("planStart", start).putString("plan", labels).apply();
         }

@@ -18,6 +18,16 @@ public class VerseWidget extends AppWidgetProvider {
         if (ids.length > 0) draw(c, m, ids);
     }
 
+    /** Widget colours: "dark" (cherry), "black" or "light", chosen in the app. */
+    static void theme(Context c, RemoteViews r) {
+        String t = c.getSharedPreferences("pray", 0).getString("theme", "dark");
+        boolean light = "light".equals(t);
+        r.setInt(R.id.w_root, "setBackgroundResource", light ? R.drawable.widget_bg_light : "black".equals(t) ? R.drawable.widget_bg_black : R.drawable.widget_bg);
+        r.setTextColor(R.id.w_title, light ? 0xffb3542f : 0xffffb08a);
+        r.setTextColor(R.id.w_text, light ? 0xff2a1520 : 0xfffff3f0);
+        r.setTextColor(R.id.w_ref, light ? 0xffc2185b : 0xffff8597);
+    }
+
     private static void draw(Context c, AppWidgetManager m, int[] ids) {
         String[] v;
         try { v = VerseReceiver.today(c); } catch (Exception e) { return; }
@@ -29,6 +39,7 @@ public class VerseWidget extends AppWidgetProvider {
             r.setTextViewText(R.id.w_text, "«" + v[0] + "»");
             r.setTextViewText(R.id.w_ref, v[1]);
             r.setOnClickPendingIntent(R.id.w_root, open);
+            theme(c, r);
             m.updateAppWidget(id, r);
         }
     }
