@@ -172,7 +172,7 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></symbol>
 </svg>
 <header>
-<img id="hAva" src="img/avatar.png" alt="">
+<img id="hAva" alt="">
 <div><h1>Вірш дня</h1>
 <p>Студія відео з біблійними віршами для TikTok</p></div>
 </header>
@@ -749,11 +749,13 @@ $("dayRead").onclick=async()=>{if(!dayCur)return;pos.tr=pos.tr||"uk";await loadT
 $("play").onclick=()=>{restart();playMusic(+$("dur").value)};
 
 /* ---------- settings ---------- */
-let photo=null;const set={tr:"uk",tag:"дорога до мрії",handle:"@road__to__dream",ava:true,dim:45,bg:"night",mus:"calm"};
+let photo=null;const OLDU=!localStorage.getItem("settings")&&["hist","days","stat","bpos","capTitle","wkVids"].some(k=>localStorage.getItem(k)!=null);
+const set={tr:"uk",tag:"",handle:"",ava:false,dim:45,bg:"night",mus:"calm"};
+if(OLDU){Object.assign(set,{tag:"дорога до мрії",handle:"@road__to__dream",ava:true});try{localStorage.setItem("settings",JSON.stringify(set))}catch(e){}}
 try{Object.assign(set,JSON.parse(localStorage.getItem("settings")||"{}"))}catch(e){}
 if(set.tag=="@vira.shchodnia")set.tag="дорога до мрії";
 const avaImg=new Image();const AVA0="img/avatar.png";avaImg.addEventListener("load",()=>{$("hAva").src=avaImg.src});
-try{avaImg.src=localStorage.getItem("avatar")||AVA0}catch(e){avaImg.src=AVA0}
+{const a=localStorage.getItem("avatar");if(a)avaImg.src=a;else if(OLDU||set.ava){const t=new Image();t.onload=()=>{try{const c=document.createElement("canvas");c.width=t.naturalWidth;c.height=t.naturalHeight;c.getContext("2d").drawImage(t,0,0);const d=c.toDataURL("image/png");localStorage.setItem("avatar",d);avaImg.src=d}catch(e){}};t.src=AVA0}}
 const saveSet=()=>{try{localStorage.setItem("settings",JSON.stringify(set))}catch(e){}};
 const PHOTO=["photo","Моє фото",["#000000","#000000","#ffffff"],"dust"];
 function setPhoto(url,save,select=true){const im=new Image();im.onload=()=>{photo=im;if(!BG.find(b=>b[0]=="photo"))BG.push(PHOTO);
@@ -802,7 +804,7 @@ $("handle").addEventListener("input",()=>{set.handle=$("handle").value;saveSet()
 $("sAva").onchange=()=>{set.ava=$("sAva").checked;saveSet();restart()};
 $("avaBtn").onclick=()=>$("avaIn").click();
 $("avaIn").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const z=Math.min(im.width,im.height),c2=document.createElement("canvas");c2.width=c2.height=320;c2.getContext("2d").drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,320,320);URL.revokeObjectURL(u);const d=c2.toDataURL("image/jpeg",.9);avaImg.src=d;$("avaPrev").src=d;set.ava=true;$("sAva").checked=true;saveSet();try{localStorage.setItem("avatar",d)}catch(err){}restart()};im.src=u};
-$("avaReset").onclick=()=>{try{localStorage.removeItem("avatar")}catch(e){}avaImg.src=AVA0;$("avaPrev").src=AVA0;restart()};
+$("avaReset").onclick=()=>{try{localStorage.removeItem("avatar")}catch(e){}avaImg.removeAttribute("src");$("avaPrev").removeAttribute("src");set.ava=false;$("sAva").checked=false;saveSet();restart()};
 $("tag").addEventListener("input",()=>{set.tag=$("tag").value;saveSet()});
 function openSet(){$("webH").after($("webBox"));$("webSlot").hidden=true;$("sTr").value=set.tr;$("sTag").value=set.tag;$("sHandle").value=set.handle;$("sAva").checked=set.ava;$("avaPrev").src=avaImg.src;$("dim").value=set.dim;drawBgs();
 const AB=window.AndroidBridge;if(AB&&AB.version){$("verTxt").textContent="Встановлена версія "+AB.version()+". Нові версії перевіряються під час кожного запуску.";$("updBtn").hidden=false}
