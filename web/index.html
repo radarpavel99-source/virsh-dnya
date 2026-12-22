@@ -458,7 +458,15 @@ const V=[
 const ANIM=[["karaoke","Субтитри під голос"],["words","Слово за словом"],["type","Друкарська машинка"],["glow","Сяйво"],["rise","Рядки знизу"]];
 const BG=[["night","Нічне небо",["#0b0a1f","#2a1b4d","#f2c14e"],"dust"],["dawn","Світанок",["#2b1055","#d16ba5","#ffd27f"],"dust"],["sea","Море",["#021b2e","#0e6b8a","#bff3ff"],"waves"],["gold","Золото",["#1a0f00","#6b4300","#ffe08a"],"dust"],["forest","Ліс",["#06140d","#1d4a34","#d8ffb0"],"dust"],
 ["heaven","Небесне світло",["#071a33","#3d7fc4","#fff6d6"],"rays"],["desert","Пустеля",["#2a1406","#b5652a","#ffd9a0"],"rays"],["lavender","Лаванда",["#1d1330","#7a5ca8","#f3e6ff"],"bokeh"],["rose","Троянда",["#1f0610","#8a1c3d","#ffd1dc"],"bokeh"],["candle","Свічка",["#0a0603","#3b1d08","#ffb347"],"embers"],["winter","Зима",["#0b1726","#4a6a8a","#ffffff"],"snow"],["stars","Зорепад",["#02030a","#131a3a","#e8f0ff"],"meteors"],["orbs","Живе світло",["#120a24","#3a1f5c","#ffc9e8"],"orbs"],["pulse","Хвилі звуку",["#050d1a","#14325a","#7fe0ff"],"eq"]];
-const MUS=[["calm","Спокій"],["hope","Надія"],["prayer","Молитва"],["piano","Піаніно"],["choir","Хорал"],["strings","Струни"],["musicbox","Скринька"],["harp","Арфа"],["own","Своя пісня"],["none","Без музики"]];
+const MUS=[["calm","Спокій"],["hope","Надія"],["prayer","Молитва"],["piano","Піаніно"],["choir","Хорал"],["strings","Струни"],["musicbox","Скринька"],["harp","Арфа"],["w:w1","🌐 Ноктюрн ніжний"],["w:w2","🌐 Краплі дощу"],["w:w3","🌐 Ноктюрн світлий"],["w:w4","🌐 Ноктюрн вечірній"],["w:w5","🌐 Ноктюрн ранковий"],["w:w6","🌐 Прелюдія смутку"],["w:w7","🌐 Прелюдія спокою"],["w:w8","🌐 Прелюдія надії"],["w:w9","🌐 Вальс прощальний"],["w:w10","🌐 Ноктюрн мінорний"],["w:w11","🌐 Ларго (віолончель)"],["own","Своя пісня"],["none","Без музики"]];
+const WMUS={"w:w1":"https://archive.org/download/musopen-chopin/Nocturne%20Op.%209%20no.%202%20in%20E%20flat%20major.mp3","w:w2":"https://archive.org/download/musopen-chopin/Prelude%20Op.%2028%20no.%2015.mp3","w:w3":"https://archive.org/download/musopen-chopin/Nocturne%20Op.%2015%20no.%201%20In%20F%20major.mp3","w:w4":"https://archive.org/download/musopen-chopin/Nocturne%20Op.%2055%20no.%202%20in%20E%20flat%20major.mp3","w:w5":"https://archive.org/download/musopen-chopin/Nocturne%20Op.%2062%20no.%202%20in%20E%20major.mp3","w:w6":"https://archive.org/download/musopen-chopin/Prelude%20Op.%2028%20no.%206.mp3","w:w7":"https://archive.org/download/musopen-chopin/Prelude%20Op.%2028%20no.%2013.mp3","w:w8":"https://archive.org/download/musopen-chopin/Prelude%20Op.%2028%20no.%2017.mp3","w:w9":"https://archive.org/download/musopen-chopin/Waltz%20Op.%2069%20no.%201%20in%20A%20flat%20major.mp3","w:w10":"https://archive.org/download/musopen-chopin/NocturneOp.72No.1InEMinor.mp3","w:w11":"https://archive.org/download/musopen-chopin/Sonata%20for%20Piano%20and%20Cello%20in%20G%20Minor%2C%20Op.%2065%20-%20III.%20Largo.mp3"};
+/* real recordings (Chopin, Musopen, CC0) — downloaded once, kept on the phone */
+const webBuf={},webWait={};
+function webMus(k){if(webBuf[k])return Promise.resolve(webBuf[k]);if(webWait[k])return webWait[k];const n=k.slice(2),A=window.AndroidBridge;
+return webWait[k]=new Promise(async(res,rej)=>{const dec=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return audio().decodeAudioData(await r.arrayBuffer())};
+const fin=b=>{webBuf[k]=b;delete webWait[k];res(b)},bad=e=>{delete webWait[k];rej(e)};
+if(A&&A.musicGet){const local="https://appassets.androidplatform.net/audio/music/"+n+".mp3";const prev=window.musDone;window.musDone=(nm,r)=>{if(nm!=n){prev&&prev(nm,r);return}window.musDone=prev;r=="ok"?dec(local).then(fin,bad):bad(r)};A.musicGet(n,WMUS[k])}
+else dec(WMUS[k]).then(fin,bad)})}
 const I=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const $=i=>document.getElementById(i),cv=$("cv"),x=cv.getContext("2d");let W=1080,H=1920,coverMode=false;
 let anim="words",bg="night",mus="calm",ownBuf=null,t0=performance.now(),parts=[];
@@ -879,13 +887,13 @@ if(kind=="musicbox"){const ch=[[74,78,81,86],[71,74,78,83],[67,71,74,79],[69,73,
 if(kind=="harp"){const ch=[[48,55,60,64,67,72],[45,52,57,60,64,69],[41,48,53,57,60,65],[43,50,55,59,62,67]],bar=3.6;for(let i=0;i*bar<D;i++){const t=t0+i*bar,c6=ch[i%4];c6.forEach((m,k)=>pluck(c,o,m+12,t+k*.11,.05));[...c6].reverse().slice(1,5).forEach((m,k)=>pluck(c,o,m+12,t+bar/2+k*.16,.035));pad(c,o,c6[0],t,bar,.015)}}
 if(kind=="prayer"){const sc=[62,64,66,69,71,74,76];pad(c,o,38,t0,D,.035);pad(c,o,45,t0,D,.022);let t=t0+.6,k=3;while(t<t0+D-1.5){k=Math.max(0,Math.min(6,k+[-2,-1,1,2,0][Math.floor(Math.random()*5)]));bell(c,o,sc[k],t,.07);t+=[1.6,2.4,3.2][Math.floor(Math.random()*3)]}}}
 let voiceBuf=null;
-const musicOn=()=>mus!="none"&&!(mus=="own"&&!ownBuf);
+const musicOn=()=>mus!="none"&&!(mus=="own"&&!ownBuf)&&!(mus.startsWith("w:")&&!webBuf[mus]);
 function playMusic(D,opt={}){stopMusic();stopMusic=()=>{};const withMusic=!opt.noMusic&&musicOn(),withVoice=!opt.noVoice&&voiceBuf;
 if(!opt.noMusic&&mus=="own"&&!ownBuf&&!withVoice){$("own").click();return}
 if(!withMusic&&!withVoice)return;const c=audio();if(!c)return;c.resume();
 const t0=c.currentTime+.05,nodes=[];let g=null,src=null,vs=null;
 if(withMusic){g=c.createGain();const v=$("vol").value/100*(withVoice?.35:1);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+1);g.gain.setValueAtTime(v,t0+D-1.6);g.gain.linearRampToValueAtTime(0,t0+D);g.connect(master);nodes.push(g);
-if(mus=="own"){src=c.createBufferSource();src.buffer=ownBuf;src.connect(g);src.start(t0);src.stop(t0+D+.1)}
+if(mus=="own"||mus.startsWith("w:")){src=c.createBufferSource();src.buffer=mus=="own"?ownBuf:webBuf[mus];src.connect(g);src.start(t0);src.stop(t0+D+.1)}
 else{const dry=c.createGain();dry.connect(g);const rv=reverb(c,g);dry.connect(rv);compose(c,dry,mus,t0,D)}}
 if(withVoice){const vg=c.createGain();vg.gain.value=1.15;vg.gain.setValueAtTime(1.15,t0+D-.4);vg.gain.linearRampToValueAtTime(0,t0+D);vs=c.createBufferSource();vs.buffer=voiceBuf;vs.connect(vg);vg.connect(master);vs.start(t0);vs.stop(t0+D+.05);nodes.push(vg)}
 stopMusic=()=>{try{for(const n of nodes){n.gain.cancelScheduledValues(c.currentTime);n.gain.setTargetAtTime(0,c.currentTime,.08)}src&&src.stop(c.currentTime+.4);vs&&vs.stop(c.currentTime+.4);setTimeout(()=>nodes.forEach(n=>n.disconnect()),600)}catch(e){}}}
@@ -916,7 +924,8 @@ catch(e){$("vNote").textContent="Не вдалося відкрити озвуч
 $("vIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("vNote").textContent="Відкриваю запис…";try{voiceBuf=await audio().decodeAudioData(await f.arrayBuffer());voiceTts=false;const D=+$("dur").value;$("vNote").textContent=`Озвучка: ${f.name} (${voiceBuf.duration.toFixed(1)} с).`+(voiceBuf.duration>D+.5?` Запис довший за відео — збільште «Тривалість» до ${Math.ceil(voiceBuf.duration)} с або більше.`:"");vUI()}catch(err){$("vNote").textContent="Не вдалося відкрити цей файл. Спробуйте MP3 або M4A."}e.target.value=""};
 $("vPlay").onclick=()=>{restart();playMusic(+$("dur").value)};
 $("vDel").onclick=()=>{voiceBuf=null;voiceTts=false;vidSpeech=null;stopMusic();$("vNote").textContent="Озвучку видалено.";vUI()};
-$("mus").onclick=e=>{const b=e.target.closest("button");if(!b)return;mus=b.dataset.m;if(mus!="own"){set.mus=mus;saveSet()}mark();if(mus=="own"&&!ownBuf)$("own").click();else playMusic(Math.min(8,+$("dur").value))};
+$("mus").onclick=e=>{const b=e.target.closest("button");if(!b)return;mus=b.dataset.m;if(mus!="own"){set.mus=mus;saveSet()}mark();if(mus=="own"&&!ownBuf)$("own").click();else if(mus.startsWith("w:")&&!webBuf[mus]){const k=mus;$("musnote").textContent="🌐 Завантажую мелодію з інтернету (один раз)…";webMus(k).then(()=>{$("musnote").textContent="🌐 Мелодія завантажена: Ф. Шопен, запис Musopen (суспільне надбання, без авторських прав).";if(mus==k)playMusic(Math.min(8,+$("dur").value))},()=>{$("musnote").textContent="Не вдалося завантажити мелодію. Перевірте інтернет."})}else playMusic(Math.min(8,+$("dur").value))};
+if(mus.startsWith("w:"))webMus(mus).catch(()=>{});
 $("hear").onclick=()=>{restart();playMusic(+$("dur").value)};
 $("own").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("musnote").textContent="Завантажую пісню…";try{const c=audio();ownBuf=await c.decodeAudioData(await f.arrayBuffer());mus="own";mark();$("musnote").textContent="Своя пісня: "+f.name+". Пам'ятайте: TikTok може заглушити чужу пісню через авторські права.";playMusic(Math.min(8,+$("dur").value))}catch(err){$("musnote").textContent="Не вдалося відкрити цей файл. Спробуйте MP3."}};
 
@@ -1192,7 +1201,7 @@ for(const cl of ED.clips){if(!(cl.tr=="a1"||cl.tr=="a2")||!cl.buf)continue;const
 const s=c.createBufferSource(),g=c.createGain();s.buffer=cl.buf;const off=Math.max(0,from-cl.start),when=t0+Math.max(0,cl.start-from),v=cl.vol/100;
 g.gain.setValueAtTime(cl.fade&&off<1?0:v,when);if(cl.fade){g.gain.linearRampToValueAtTime(v,when+Math.max(.01,1-off));g.gain.setValueAtTime(v,t0+end-from-1.2);g.gain.linearRampToValueAtTime(0,t0+end-from)}
 s.connect(g);g.connect(master);s.start(when,cl.in+off);s.stop(t0+end-from+.02);ED.nodes.push(s)}}
-async function renderMusic(kind,D){const sr=44100,c=new OfflineAudioContext(2,Math.ceil(sr*(D+1)),sr),g=c.createGain();g.gain.value=1;g.connect(c.destination);const dry=c.createGain();dry.connect(g);dry.connect(reverb(c,g));compose(c,dry,kind,0,D);return c.startRendering()}
+async function renderMusic(kind,D){if(kind.startsWith("w:"))return webMus(kind);const sr=44100,c=new OfflineAudioContext(2,Math.ceil(sr*(D+1)),sr),g=c.createGain();g.gain.value=1;g.connect(c.destination);const dry=c.createGain();dry.connect(g);dry.connect(reverb(c,g));compose(c,dry,kind,0,D);return c.startRendering()}
 /* ---- play / pause ---- */
 function edPlay(){if(ED.playing)return edPause();if(ED.t>=edDur()-.05)ED.t=0;ED.playing=true;t0=performance.now()-ED.t*1000;edAudio(ED.t);$("edPlay").innerHTML=I("stop")+"Пауза"}
 function edPause(){ED.playing=false;edStopAudio();$("edPlay").innerHTML=I("play")+"Відтворити"}
@@ -1691,7 +1700,7 @@ tVoice=[];for(let i=0;i<TOON.length;i++){$("tnT").textContent=`🎙 Озвучу
 tSave();tVoKey=key;return tVoice}
 async function tStartSound(rec){const c=audio();if(!c)return null;if(c.state=="suspended")await c.resume();const tot=TOON.reduce((a,s)=>a+s.d,0),out=c.createGain();out.connect(c.destination);if(rec&&dest)out.connect(dest);
 const now=c.currentTime+.05,mk=$("tnMus").value,hasV=tVoice.some(Boolean);tSrc=[];
-if(mk!="none"){try{const mb=await renderMusic(mk,tot),s=c.createBufferSource(),g=c.createGain();s.buffer=mb;g.gain.setValueAtTime(hasV?.35:.8,now);g.gain.setValueAtTime(hasV?.35:.8,now+tot-1.2);g.gain.linearRampToValueAtTime(0,now+tot);s.connect(g).connect(out);s.start(now);tSrc.push(s)}catch(e){}}
+if(mk!="none"){try{$("tnT").textContent=mk.startsWith("w:")&&!webBuf[mk]?"🌐 Завантажую мелодію…":"";const mb=await renderMusic(mk,tot),s=c.createBufferSource(),g=c.createGain();s.buffer=mb;g.gain.setValueAtTime(hasV?.35:.8,now);g.gain.setValueAtTime(hasV?.35:.8,now+tot-1.2);g.gain.linearRampToValueAtTime(0,now+tot);s.connect(g).connect(out);s.start(now);s.stop(now+tot+.1);tSrc.push(s)}catch(e){}}
 let off=0;TOON.forEach((S,i)=>{const b=tVoice[i];if(b){const s=c.createBufferSource();s.buffer=b;s.connect(out);s.start(now+off+.5);tSrc.push(s)}off+=S.d});return now}
 const tStopSound=()=>{tSrc.forEach(s=>{try{s.stop()}catch(e){}});tSrc=[]};
 /* cartoon from the selected verse(s) */

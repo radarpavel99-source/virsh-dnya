@@ -458,6 +458,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String httpGet(String url) { return url.startsWith("https://4.dbt.io/") ? AudioStore.get(url) : "ERR:host"; }
         @JavascriptInterface
+        public void musicGet(String name, String url) {
+            if (!name.matches("[a-z0-9]{1,40}") || !url.startsWith("https://archive.org/download/")) return;
+            audio.music(name, url, (n, r) -> web.post(() -> web.evaluateJavascript("window.musDone&&musDone(" + org.json.JSONObject.quote(n) + "," + org.json.JSONObject.quote(r) + ")", null)));
+        }
+
+        @JavascriptInterface
         public String audioList() { return audio.list(); }
 
         @JavascriptInterface

@@ -30,6 +30,22 @@ class AudioStore {
 
     void delete(String key) { new File(dir, key + ".mp3").delete(); }
 
+    /** background music track from archive.org into audio/music/<name>.mp3 */
+    void music(String name, String url, Cb cb) {
+        new Thread(() -> {
+            File md = new File(dir, "music"); md.mkdirs();
+            File f = new File(md, name + ".mp3"), tmp = new File(md, name + ".part");
+            try {
+                if (!f.exists()) {
+                    HttpURLConnection c = open(url);
+                    try (InputStream in = c.getInputStream(); OutputStream o = new java.io.FileOutputStream(tmp)) { copy(in, o); }
+                    if (!tmp.renameTo(f)) throw new Exception("rename");
+                }
+                cb.on(name, "ok");
+            } catch (Exception e) { tmp.delete(); cb.on(name, "ERR:" + e.getMessage()); }
+        }).start();
+    }
+
     /** small GET for JSON APIs (Bible Brain); returns body or "ERR:..." */
     static String get(String url) {
         try {
