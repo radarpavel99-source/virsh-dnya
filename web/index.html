@@ -90,6 +90,7 @@ video{width:min(100%,240px);border-radius:16px;display:none}
 #rdBar{display:none}body.reading>header,body.reading>nav,body.reading #bible>*:not(#verses):not(#rdBar){display:none!important}body.reading #verses{margin:0 0 70px;border:0;border-radius:0;padding:18px 16px 30px}
 body.reading #rdBar{display:flex;position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:50;gap:6px;align-items:center;background:#1a0f16ee;backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:999px;padding:6px}#rdBar b{flex:1;text-align:center;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rdBar button{min-height:42px;min-width:40px;padding:0 8px;border-radius:999px}
 body>header{display:none!important}
+body.big .rdRow,body.big #sf{flex-wrap:wrap!important}body.big #q{flex:1 1 100%;order:-1}body.big{font-size:18px}body.big #verses{font-weight:600;color:#fff!important}body.big button,body.big select,body.big input{font-size:17px!important}body.big .note,body.big small{font-size:15px!important;color:#eee}body.big.light .note,body.big.light small{color:#222}body.big #verses.light{color:#000!important}
 #verses{margin-top:14px;font:21px/1.6 "Cormorant Garamond",Georgia,serif;background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:22px;padding:20px 10px 16px}
 #verses h2{font:600 34px/1.1 "Cormorant Garamond",serif;margin:0 10px 14px}
 #verses>.note{margin:0 10px}
@@ -178,6 +179,7 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 </header>
 <nav><button id="tDay"><svg class="i"><use href="#i-spark"/></svg>Вірш дня</button><button id="tBible"><svg class="i"><use href="#i-book"/></svg>Біблія</button><button id="tStudio" class="on"><svg class="i"><use href="#i-film"/></svg>Відео</button><button id="tTik"><svg class="i"><use href="#i-share"/></svg>TikTok</button><button id="tSet" aria-label="Налаштування"><svg class="i"><use href="#i-gear"/></svg></button></nav>
 <main id="day" class="one" hidden>
+<div class="card" id="hisCard"></div>
 <div class="card dayc"><p class="note" id="dayDate"></p><h2 id="dayTitle">Вірш дня</h2><blockquote id="dayTxt"></blockquote><p id="dayRef"></p>
 <div class="row"><button id="dayVid" class="main"><svg class="i"><use href="#i-film"/></svg>Зробити відео</button><button id="dayRead"><svg class="i"><use href="#i-book"/></svg>Читати розділ</button></div>
 <div class="row"><button id="dayCopy"><svg class="i"><use href="#i-copy"/></svg>Копіювати</button><button id="dayMemo"><svg class="i"><use href="#i-text"/></svg>Напам'ять</button><button id="dayMore"><svg class="i"><use href="#i-reset"/></svg>Інший</button></div>
@@ -313,7 +315,7 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <select id="book" aria-label="Книга"></select>
 <select id="chap" aria-label="Розділ"></select>
 </div>
-<form class="nav2" id="sf"><input id="q" type="search" placeholder="Слово або місце: Івана 3:16" aria-label="Пошук"><button type="button" id="micB" aria-label="Голосовий пошук"><svg class="i"><use href="#i-mic"/></svg></button><button>Знайти</button></form>
+<form class="nav2" id="sf"><select id="qF" aria-label="Де шукати" style="flex:0 0 auto;max-width:92px"><option value="">Усе</option><option value="ot">СЗ</option><option value="nt">НЗ</option><option value="gos">Єванг.</option><option value="ps">Псалми</option><option value="pr">Притчі</option></select><input id="q" type="search" placeholder="Слово або місце: Івана 3:16" aria-label="Пошук"><button type="button" id="micB" aria-label="Голосовий пошук"><svg class="i"><use href="#i-mic"/></svg></button><button>Знайти</button></form>
 <div class="listen">
 <button id="lsn" class="main"><svg class="i"><use href="#i-sound"/></svg>Слухати</button>
 <select id="rate" aria-label="Швидкість читання"><option value="0.8">0.8×</option><option value="0.9" selected>0.9×</option><option value="1">1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
@@ -330,7 +332,7 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <p class="note" id="lsnNote" hidden></p>
 <div class="tools chipsRow"><span class="streak" id="streak" style="flex:0 0 auto;align-self:center;white-space:nowrap"></span>
 <button id="bmB"><svg class="i"><use href="#i-book"/></svg>Закладки</button><button id="planB"><svg class="i"><use href="#i-spark"/></svg>План</button><button id="prayB"><svg class="i"><use href="#i-heart"/></svg>Молитви</button><button id="mapB">🗺 Мапа</button><button id="quizB">❓ Тест</button><button id="tlB">📜 Хронологія</button><button id="lifeB">⏳ Шкала життя</button><button id="mirB">✨ Чуда й події</button><button id="genB">🌳 Родовід</button><button id="dictB">📚 Словник</button><button id="memoB"><svg class="i"><use href="#i-text"/></svg>Напам'ять</button></div>
-<div class="rdRow"><button id="rdMode" aria-label="Режим читання" title="Режим читання">📖</button>
+<div class="rdRow"><select id="slp" aria-label="Таймер сну" style="flex:0 0 auto;max-width:70px"><option value="0">⏲</option><option value="15">15 хв</option><option value="30">30 хв</option><option value="60">60 хв</option></select><button id="rdMode" aria-label="Режим читання" title="Режим читання">📖</button>
 <select id="tr2" aria-label="Другий переклад"></select>
 <button id="fsM" aria-label="Менший шрифт">A−</button><button id="fsP" aria-label="Більший шрифт">A+</button><button id="thB" aria-label="Світла або темна сторінка">☀</button><select id="rdBg" aria-label="Фон читання"><option value="">Фон: стандарт</option><option value="parch">Пергамент</option><option value="sepia">Сепія</option><option value="paper">Папір</option><option value="night">Нічне небо</option><option value="sky">Світанок</option><option value="forest">Ліс</option><option value="sea">Море</option><option value="oled">Чорний</option></select>
 </div>
@@ -380,7 +382,7 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;font-weight:400"><input type="checkbox" id="votdOn"> Щодня показувати вірш у сповіщеннях</label>
 <div class="row" style="align-items:center;margin-top:8px"><label for="votdH" style="margin:0;flex:0 0 auto">Коли</label><select id="votdH"></select></div>
 <p class="note" style="margin-top:8px">Вірш з'являється в сповіщеннях і на екрані блокування. Торкніться його, щоб одразу зробити з ним відео.</p></div>
-<div><h3>Вигляд</h3><label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;font-weight:400"><input type="checkbox" id="uiLight"> Світла тема всієї програми</label></div>
+<div><h3>Вигляд</h3><label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;font-weight:400"><input type="checkbox" id="uiLight"> Світла тема всієї програми</label><label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;font-weight:400;margin-top:8px"><input type="checkbox" id="uiAuto"> Автоматично: світла вдень, темна ввечері</label><label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;font-weight:400;margin-top:8px"><input type="checkbox" id="uiBig"> Великий шрифт і високий контраст</label></div>
 <div><h3>Резервна копія</h3>
 <div class="row"><button id="bkOut"><svg class="i"><use href="#i-save"/></svg>Зберегти копію</button><button id="bkIn"><svg class="i"><use href="#i-folder"/></svg>Відновити</button></div>
 <button id="bkSync" style="width:100%;margin-top:8px"><svg class="i"><use href="#i-share"/></svg>Синхронізувати через Google Диск</button>
@@ -689,7 +691,7 @@ function findRef(q){const m=q.trim().match(/^(.+?)[\s.]*(\d+)(?:\s*[:.,]\s*(\d+)
 for(const lg of [trL(),"uk","ru","en"]){const names=BN[lg].map(n=>n.toLowerCase().replace(/[.'’ʼ]/g,""));let b=names.findIndex(n=>n==name);if(b<0)b=names.findIndex(n=>n.startsWith(name)||name.startsWith(n));if(b<0&&/^псал/.test(name))b=18;if(b>=0)return{b,c:+m[2]-1,v:m[3]?+m[3]-1:null}}return null}
 $("sf").onsubmit=async e=>{e.preventDefault();const q=$("q").value.trim().toLowerCase();if(q.length<2)return showChap();const d=await loadTr(pos.tr),res=[];
 const fr=findRef(q);if(fr&&d[fr.b]&&d[fr.b][fr.c]){ttsStop();pos.b=fr.b;pos.c=fr.c;sel=new Set(fr.v!=null&&fr.v<d[fr.b][fr.c].length?[fr.v]:[]);return showChap(fr.v)}
-for(let b=0;b<d.length&&res.length<200;b++)for(let c=0;c<d[b].length&&res.length<200;c++)d[b][c].forEach((t,v)=>{if(res.length<200&&t.toLowerCase().includes(q))res.push([b,c,v,t])});
+const QF={ot:[0,39],nt:[39,66],gos:[39,43],ps:[18,19],pr:[19,20]}[$("qF").value]||[0,d.length];for(let b=QF[0];b<Math.min(QF[1],d.length)&&res.length<200;b++)for(let c=0;c<d[b].length&&res.length<200;c++)d[b][c].forEach((t,v)=>{if(res.length<200&&t.toLowerCase().includes(q))res.push([b,c,v,t])});
 searchMode=true;sel.clear();upd();
 $("verses").innerHTML=`<h2>Знайдено: ${res.length}${res.length==200?"+":""}</h2>`+res.map(([b,c,v,t])=>`<div class="hit" data-b="${b}" data-c="${c}" data-v="${v}"><b>${esc(BN[trL()][b])} ${c+1}:${v+1}</b>${hl(esc(t),q)}</div>`).join("")};
 function hl(h,q){const e=esc(q).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return h.replace(new RegExp(e,"gi"),m=>`<mark>${m}</mark>`)}
@@ -1118,7 +1120,8 @@ if(b.id=="mLess")lvl=Math.max(0,lvl-1);if(b.id=="mMore")lvl=Math.min(4,lvl+1);if
 if(b.id=="mDel"){MEM.splice(mi,1);memSave();lvl=1}
 if(b.id=="mVid"){const m=MEM[mi];$("txt").value=m.t;$("ref").value=m.r;$("memo").hidden=true;tab("studio");restart();capEdited=false;refreshCap();scrollTo(0,0);return}memUI()};
 /* ---------- light theme for the whole app ---------- */
-function uiTheme(){document.body.classList.toggle("light",!!set.light);$("uiLight").checked=!!set.light}
+function uiTheme(){const h=new Date().getHours(),L=set.autoTh?h>=7&&h<20:!!set.light;document.body.classList.toggle("light",L);document.body.classList.toggle("big",!!set.big);$("uiLight").checked=L;$("uiLight").disabled=!!set.autoTh;$("uiAuto").checked=!!set.autoTh;$("uiBig").checked=!!set.big}
+$("uiAuto").onchange=()=>{set.autoTh=$("uiAuto").checked;saveSet();uiTheme()};$("uiBig").onchange=()=>{set.big=$("uiBig").checked;saveSet();uiTheme()};setInterval(()=>{if(set.autoTh)uiTheme()},300000);
 $("uiLight").onchange=()=>{set.light=$("uiLight").checked;saveSet();uiTheme()};uiTheme();
 /* ---------- sync: backup file to Google Drive (or anywhere) through the share sheet ---------- */
 $("bkSync").onclick=async()=>{const o={app:"virsh-dnya",v:1,date:new Date().toISOString(),data:{}};for(const k of BK){const v=localStorage.getItem(k);if(v!=null)o.data[k]=v}
@@ -1553,6 +1556,14 @@ $("rdPv").onclick=()=>{ttsStop();step(-1);rdT();scrollTo(0,0)};$("rdNx").onclick
 $("rdA").onclick=()=>$("fsP").click();$("rdAm").onclick=()=>$("fsM").click();
 {let x0=null;$("verses").addEventListener("touchstart",e=>{x0=document.body.classList.contains("reading")?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
 $("verses").addEventListener("touchend",e=>{if(!x0)return;const dx=e.changedTouches[0].clientX-x0[0],dy=e.changedTouches[0].clientY-x0[1];if(Math.abs(dx)>80&&Math.abs(dy)<50)(dx<0?$("rdNx"):$("rdPv")).click();x0=null},{passive:true})}
+
+/* ---------- sleep timer, resume verse, this day in Bible history ---------- */
+let slpT=null;$("slp").onchange=()=>{clearTimeout(slpT);const m=+$("slp").value;if(!m)return ttsNote("");ttsNote("⏲ Читання зупиниться через "+m+" хв.");slpT=setTimeout(()=>{ttsStop();$("au").pause();$("slp").value="0";ttsNote("⏲ Таймер сну: читання зупинено. На добраніч!")},m*60000)};
+{let svT=null;addEventListener("scroll",()=>{if($("bible").hidden)return;clearTimeout(svT);svT=setTimeout(()=>{const ps=[...document.querySelectorAll("#verses p[data-v]")],t=ps.find(p=>p.getBoundingClientRect().bottom>90);if(t)localStorage.setItem("bvs",JSON.stringify({b:pos.b,c:pos.c,v:+t.dataset.v}))},400)},{passive:true});
+let done=false;$("tBible").addEventListener("click",()=>{if(done)return;done=true;setTimeout(()=>{try{const o=JSON.parse(localStorage.getItem("bvs")||"null");if(o&&o.b==pos.b&&o.c==pos.c&&o.v>0){const p=document.querySelector(`#verses p[data-v="${o.v}"]`);if(p){p.scrollIntoView({block:"start"});scrollBy(0,-80);ttsNote("📍 Продовжуєте з вірша "+(o.v+1))}}}catch(e){}},500)})}
+function hisUI(){const all=MIR.flatMap(g=>g[1].map(e=>[g[0],...e]));const d=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5),e=all[d%all.length];
+$("hisCard").innerHTML=`<p class="note">📜 Цей день в історії Біблії · ${esc(e[0])}</p><h3 style="margin:4px 0">✨ ${esc(e[1])}</h3><p class="note">📍 ${esc(e[2])} · ${mYr(e[4])}</p><button id="hisGo" style="width:100%">Читати: ${esc(e[3])}</button>`;$("hisGo").onclick=()=>openRef(e[3])}
+try{hisUI()}catch(e){}
 /* ---------- reading backgrounds & life spans ---------- */
 const BKP=[[-4174,-1805],[-1446,-1445],[-1445,-1444],[-1444,-1406],[-1406,-1406],[-1406,-1380],[-1380,-1050],[-1100,-1080],[-1105,-1010],[-1010,-970],[-970,-850],[-850,-586],[-1040,-970],[-970,-538],[-538,-450],[-445,-430],[-480,-473],[-1900,-1800],[-1000,-450],[-970,-931],[-935,-935],[-965,-965],[-740,-680],[-627,-580],[-586,-586],[-593,-571],[-605,-536],[-760,-715],[-835,-800],[-760,-750],[-586,-580],[-785,-760],[-740,-700],[-663,-612],[-608,-598],[-640,-621],[-520,-520],[-520,-480],[-433,-430],[0,33],[0,33],[0,33],[0,33],[33,62],[57,57],[55,55],[56,56],[49,49],[60,62],[61,61],[60,62],[51,51],[51,52],[63,64],[66,67],[63,64],[60,62],[64,68],[45,50],[62,64],[66,67],[85,95],[85,95],[85,95],[65,67],[90,96]];
 const bkPer=b=>{const[a,z]=BKP[b];const f=y=>y<0?(-y)+" р. до н.е.":y==0?"рік 0 (Різдво)":y+" р. н.е.";return a==z?"~"+f(a):"~"+(a<0&&z<0?(-a)+"–"+(-z)+" р. до н.е.":f(a)+" — "+f(z))};
