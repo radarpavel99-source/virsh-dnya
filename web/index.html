@@ -393,7 +393,7 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <p class="note" id="verTxt">Оновлення працюють у застосунку для Android.</p>
 <button id="updBtn" hidden>Перевірити оновлення</button> <button id="shApk">Поділитися додатком (APK)</button></div>
 </div></div>
-<div class="pickbar" id="pickbar" hidden><span id="pickinfo"></span><div class="pbtn"><button id="unpick" aria-label="Зняти виділення"><svg class="i"><use href="#i-x"/></svg></button><button id="mkB"><svg class="i"><use href="#i-spark"/></svg>Позначка</button><button id="cp"><svg class="i"><use href="#i-copy"/></svg>Копіювати</button><button id="cmpB"><svg class="i"><use href="#i-book"/></svg>Порівняти</button><button id="parB"><svg class="i"><use href="#i-link"/></svg>Паралельні</button><button id="memoAdd"><svg class="i"><use href="#i-text"/></svg>Напам'ять</button><button id="mkAll" hidden><svg class="i"><use href="#i-film"/></svg>Серія</button><button id="mk" class="main"><svg class="i"><use href="#i-film"/></svg>Відео</button></div></div>
+<div class="pickbar" id="pickbar" hidden><span id="pickinfo"></span><div class="pbtn"><button id="unpick" aria-label="Зняти виділення"><svg class="i"><use href="#i-x"/></svg></button><button id="mkB"><svg class="i"><use href="#i-spark"/></svg>Позначка</button><button id="cp"><svg class="i"><use href="#i-copy"/></svg>Копіювати</button><button id="cmpB"><svg class="i"><use href="#i-book"/></svg>Порівняти</button><button id="parB"><svg class="i"><use href="#i-link"/></svg>Паралельні</button><button id="memoAdd"><svg class="i"><use href="#i-text"/></svg>Напам'ять</button><button id="mkAll" hidden><svg class="i"><use href="#i-film"/></svg>Серія</button><button id="mkToon">🎬 Мультик</button><button id="mk" class="main"><svg class="i"><use href="#i-film"/></svg>Відео</button></div></div>
 <div class="ov" id="mark" hidden><div class="sheet" role="dialog" aria-label="Позначка">
 <h2>Позначка <button id="markX" aria-label="Закрити"><svg class="i"><use href="#i-x"/></svg></button></h2>
 <div><h3 id="markRef"></h3><div class="dots" id="dots"><button data-c="y" style="background:#f5c954" aria-label="Жовтий"></button><button data-c="g" style="background:#5fd39a" aria-label="Зелений"></button><button data-c="b" style="background:#6aa8ff" aria-label="Синій"></button><button data-c="p" style="background:#ff8597" aria-label="Рожевий"></button><button data-c="" aria-label="Без кольору"><svg class="i"><use href="#i-x"/></svg></button></div>
@@ -1641,6 +1641,22 @@ const tot=TOON.reduce((a,s)=>a+s.d,0);rec.onstop=async()=>{st.getTracks().forEac
 const fn="multik-"+Date.now()+".webm";try{if(dl){await dl.save({filename:fn,data:blob});$("tnT").textContent="✅ Мультик збережено"}else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;a.click();$("tnT").textContent="✅ Завантажено"}}catch(e){$("tnT").textContent="Помилка: "+e.message}};
 rec.start(500);tPlayAll(cv,()=>setTimeout(()=>rec.stop(),200))};
 
+
+/* cartoon from the selected verse(s) */
+function toonFromVerse(txt,ref){const T=txt.toLowerCase(),has=r=>r.test(T);
+let bg=has(/ноч|зор|темр/)?"night":has(/мор|вод|хвил|рік|йордан/)?"sea":has(/пустин|спрага/)?"desert":has(/міст|єрусалим|храм|сіон/)?"city":has(/народ.*(дит|син)|вифлеєм|ясл/)?"stable":has(/гор|пол|пасовис|трав|отар/)?"hills":has(/вечір|захід/)?"sunset":"day";
+const ch=[];const add=(t,a,b)=>{if(ch.length<3&&!ch.some(c=>c.t==t))ch.push({t,a,b,say:""})};
+if(has(/пастир|пастух/))add("shepherd","off_l","l");if(has(/ісус|христ|син люд|учител|господь|бог|отець/))add("jesus","off_l","c");if(has(/анг[еоі]л|херувим/))add("angel","off_r","r");
+if(has(/цар|давид|соломон/))add("king","off_r","r");if(has(/овец|вівц|ягн|отар/))add("sheep","off_r","r");if(has(/голуб|дух/))add("dove","off_r","c");if(has(/риб/))add("fish","off_l","c");
+if(has(/лев/))add("lion","off_r","r");if(has(/зір|світл/))add("star","c","c");if(has(/ковчег|ной/))add("ark","off_l","c");if(has(/жінк|мат|марі/))add("woman","off_r","r");if(has(/дит|діт/))add("child","off_r","r");
+if(!ch.length)add("man","off_l","c");
+const ws=txt.replace(/\s+/g," ").trim().split(" "),n=ws.length>36?3:ws.length>14?2:1,parts=[...Array(n)].map((_,i)=>ws.slice(Math.round(i*ws.length/n),Math.round((i+1)*ws.length/n)).join(" "));
+const sp=ch.find(c=>/jesus|shepherd|king|angel|man|woman/.test(c.t));
+const sc=parts.map((p,i)=>({bg,d:Math.min(10,Math.max(4,Math.ceil(p.split(" ").length/2.6))),cap:"",ch:ch.map((c,j)=>({...c,a:i?c.b:c.a,say:c===sp?p:""})),glow:0}));
+if(!sp)sc.forEach((s,i)=>s.cap=parts[i]);
+sc.push({bg:bg=="night"?"night":"sunset",d:4,cap:ref,ch:ch.filter(c=>c===sp).map(c=>({...c,a:c.b,say:""})),glow:1});return sc}
+$("mkToon").onclick=()=>{const vs=[...sel].sort((a,b)=>a-b);if(!vs.length)return;const ch=BIB[pos.tr][pos.b][pos.c],txt=vs.map(v=>ch[v]).join(" "),ref=BN[trL()][pos.b]+" "+(pos.c+1)+":"+(vs.length>1?(vs[0]+1)+"–"+(vs[vs.length-1]+1):vs[0]+1);
+TOON=toonFromVerse(txt,ref);tSc=0;tSave();tab("studio");$("toon").hidden=false;toonUI();$("tnT").textContent="Мультик з «"+ref+"» — натисніть ▶ або змініть сцени"};
 /* ---------- reading backgrounds & life spans ---------- */
 const BKP=[[-4174,-1805],[-1446,-1445],[-1445,-1444],[-1444,-1406],[-1406,-1406],[-1406,-1380],[-1380,-1050],[-1100,-1080],[-1105,-1010],[-1010,-970],[-970,-850],[-850,-586],[-1040,-970],[-970,-538],[-538,-450],[-445,-430],[-480,-473],[-1900,-1800],[-1000,-450],[-970,-931],[-935,-935],[-965,-965],[-740,-680],[-627,-580],[-586,-586],[-593,-571],[-605,-536],[-760,-715],[-835,-800],[-760,-750],[-586,-580],[-785,-760],[-740,-700],[-663,-612],[-608,-598],[-640,-621],[-520,-520],[-520,-480],[-433,-430],[0,33],[0,33],[0,33],[0,33],[33,62],[57,57],[55,55],[56,56],[49,49],[60,62],[61,61],[60,62],[51,51],[51,52],[63,64],[66,67],[63,64],[60,62],[64,68],[45,50],[62,64],[66,67],[85,95],[85,95],[85,95],[65,67],[90,96]];
 const bkPer=b=>{const[a,z]=BKP[b];const f=y=>y<0?(-y)+" р. до н.е.":y==0?"рік 0 (Різдво)":y+" р. н.е.";return a==z?"~"+f(a):"~"+(a<0&&z<0?(-a)+"–"+(-z)+" р. до н.е.":f(a)+" — "+f(z))};
