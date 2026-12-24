@@ -1588,15 +1588,16 @@ let TOON;try{TOON=JSON.parse(localStorage.getItem("toon")||"null")}catch(e){}if(
 let tSc=0,tPlay=null;const tSave=()=>localStorage.setItem("toon",JSON.stringify(TOON));
 const TW=720,TH=1280;
 /* realistic photo backdrops from Wikimedia Commons (CORS-enabled, free licences) */
-const TPHQ={day:"Galilee landscape",sunset:"sunset desert",night:"milky way night sky",desert:"Negev desert",sea:"Sea of Galilee",hills:"Judean hills",city:"Jerusalem old city",stable:"cave interior"},tPh={},tPhW={};
+const TPHQ={day:"Galilee landscape",sunset:"sunset desert",night:"milky way night sky",desert:"Negev desert",sea:"Sea of Galilee",hills:"Judean hills",city:"Jerusalem old city",stable:"cave interior",a_lion:"lion",a_sheep:"sheep flock",a_dove:"white dove",a_fish:"fish underwater",a_star:"starry sky",a_ark:"stormy sea waves"},tPh={},tPhW={};
+const tPK=S=>{const a=(S.ch||[]).find(c=>TPHQ["a_"+c.t]&&c.t!="star"&&c.t!="ark");return a?"a_"+a.t:S.bg};
 const tPhOn=()=>localStorage.getItem("tnPh")!="0";
 function tPhoto(k){if(!tPhOn()||!TPHQ[k])return null;if(tPh[k])return tPh[k];if(tPhW[k])return null;tPhW[k]=1;
 (async()=>{let u=localStorage.getItem("tph_"+k);if(!u){for(const extra of [" incategory:Featured_pictures_on_Wikimedia_Commons"," incategory:Quality_images",""]){try{const r=await fetch("https://commons.wikimedia.org/w/api.php?"+new URLSearchParams({action:"query",format:"json",formatversion:"2",origin:"*",generator:"search",gsrnamespace:"6",gsrlimit:"6",gsrsearch:TPHQ[k]+" filetype:bitmap"+extra,prop:"imageinfo",iiprop:"url|size",iiurlwidth:"960"}));const d=await r.json();
 const pg=(d.query?.pages||[]).sort((a,b)=>(a.index||0)-(b.index||0)).map(p=>p.imageinfo?.[0]).filter(i=>i&&i.thumburl);if(pg.length){u=pg[0].thumburl;break}}catch(e){}}if(u)try{localStorage.setItem("tph_"+k,u)}catch(e){}}
 if(!u){tPhW[k]=0;return}const im=new Image();im.crossOrigin="anonymous";im.referrerPolicy="no-referrer";im.onload=()=>{tPh[k]=im};im.onerror=()=>{localStorage.removeItem("tph_"+k);tPhW[k]=0};im.src=u})();return null}
-async function tPhReady(){const ks=[...new Set(TOON.map(S=>S.bg))];ks.forEach(tPhoto);for(let i=0;i<40&&tPhOn()&&ks.some(k=>TPHQ[k]&&!tPh[k]&&tPhW[k]);i++)await new Promise(r=>setTimeout(r,200))}
+async function tPhReady(){const ks=[...new Set(TOON.flatMap(S=>[S.bg,tPK(S)]))];ks.forEach(tPhoto);for(let i=0;i<40&&tPhOn()&&ks.some(k=>TPHQ[k]&&!tPh[k]&&tPhW[k]);i++)await new Promise(r=>setTimeout(r,200))}
 let tGrain=null;function grain(){if(tGrain)return tGrain;const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d"),d=g.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=22}g.putImageData(d,0,0);return tGrain=c}
-function tBg(x,k,t){const im=tPhoto(k);if(im){/* slow Ken Burns push-in */const z=1.06+t*.012,sc=Math.max(TW/im.width,TH/im.height)*z,w=im.width*sc,h=im.height*sc;x.drawImage(im,(TW-w)/2+Math.sin(t*.2)*12,(TH-h)/2,w,h);
+function tBg(x,k,t,pk){const im=tPhoto(pk||k)||tPhoto(k);if(im){/* slow Ken Burns push-in */const z=1.06+t*.012,sc=Math.max(TW/im.width,TH/im.height)*z,w=im.width*sc,h=im.height*sc;x.drawImage(im,(TW-w)/2+Math.sin(t*.2)*12,(TH-h)/2,w,h);
 const gy=TH*.7,g=x.createLinearGradient(0,gy-140,0,TH);g.addColorStop(0,"#0000");g.addColorStop(1,"#000a");x.fillStyle=g;x.fillRect(0,gy-140,TW,TH);return gy}const G=(a,b)=>{const g=x.createLinearGradient(0,0,0,TH);g.addColorStop(0,a);g.addColorStop(1,b);return g};
 const sky={day:["#6ec3ff","#d8f1ff"],sunset:["#ff8a5c","#ffd59a"],night:["#0b1030","#2a2060"],desert:["#ffcf7a","#ffeec2"],sea:["#5fb3ea","#cdeeff"],hills:["#7cc8ff","#e0f6ff"],city:["#ffb27a","#ffe7c4"],stable:["#1a1238","#3a2a5a"]}[k]||["#6ec3ff","#d8f1ff"];
 x.fillStyle=G(...sky);x.fillRect(0,0,TW,TH);
@@ -1662,9 +1663,9 @@ else if(t=="star"){x.translate(0,-700);x.fillStyle="#fff3a0";x.shadowColor="#fff
 else if(t=="ark"){x.translate(0,-20);x.fillStyle="#7a4a24";x.beginPath();x.moveTo(-200,-80);x.lineTo(200,-80);x.lineTo(150,20);x.lineTo(-150,20);x.fill();x.fillStyle="#9a6a34";x.fillRect(-110,-180,220,100);x.fillStyle="#5a3414";x.beginPath();x.moveTo(-130,-180);x.lineTo(0,-240);x.lineTo(130,-180);x.fill()}
 x.restore()}
 function tWrap(x,s,w){const ws=s.split(/\s+/),L=[];let l="";for(const q of ws){const t2=l?l+" "+q:q;if(x.measureText(t2).width>w&&l){L.push(l);l=q}else l=t2}if(l)L.push(l);return L}
-function tFrame(x,si,tm){const S=TOON[si];if(!S)return;const gy=tBg(x,S.bg,tm),p=Math.min(1,tm/Math.max(1,S.d*.6)),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+function tFrame(x,si,tm){const S=TOON[si];if(!S)return;const pk=tPK(S),real=pk!=S.bg&&!!tPh[pk],gy=tBg(x,S.bg,tm,pk),p=Math.min(1,tm/Math.max(1,S.d*.6)),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
 if(S.glow){const g=x.createRadialGradient(TW/2,TH*.3,10,TW/2,TH*.3,TW*.8);g.addColorStop(0,"#fff6c0aa");g.addColorStop(1,"#fff6c000");x.fillStyle=g;x.fillRect(0,0,TW,TH)}
-(S.ch||[]).forEach((c,i)=>{const a=TPX[c.a]*TW,b=TPX[c.b]*TW,px=a+(b-a)*e,mv=Math.abs(b-a)>1&&p<1;tFig(x,c.t,px,gy+i*14,tm,b<a||(a==b&&px>TW/2),(!!c.say||(!!S.sub&&i==0))&&tm>.6,mv);
+(S.ch||[]).forEach((c,i)=>{if(real&&"a_"+c.t==pk)return;const a=TPX[c.a]*TW,b=TPX[c.b]*TW,px=a+(b-a)*e,mv=Math.abs(b-a)>1&&p<1;tFig(x,c.t,px,gy+i*14,tm,b<a||(a==b&&px>TW/2),(!!c.say||(!!S.sub&&i==0))&&tm>.6,mv);
 if(c.say&&tm>.6){x.font="600 34px Manrope,sans-serif";const L=tWrap(x,c.say,380),bw=Math.max(...L.map(l=>x.measureText(l).width))+40,bh=L.length*42+26;let bx=Math.min(Math.max(px-bw/2,16),TW-bw-16);const by=gy-(c.t=="giant"?470:330)-bh-i*30;
 x.fillStyle="#fff";x.strokeStyle="#222";x.lineWidth=4;x.beginPath();x.roundRect(bx,by,bw,bh,22);x.fill();x.stroke();x.beginPath();x.moveTo(px-12,by+bh-2);x.lineTo(px,by+bh+26);x.lineTo(px+14,by+bh-2);x.fill();x.fillStyle="#222";x.textAlign="left";L.forEach((l,j)=>x.fillText(l,bx+20,by+46+j*42))}});
 if(S.sub){const w=S.sub.split(/\s+/),k=Math.min(w.length,Math.floor(w.length*Math.min(1,tm/Math.max(1,S.d-.8)))+1);x.font="700 42px Manrope,sans-serif";const L=[];let l=[];for(const q of w){const t2=[...l,q].join(" ");if(x.measureText(t2).width>TW-110&&l.length){L.push(l);l=[q]}else l.push(q)}if(l.length)L.push(l);
