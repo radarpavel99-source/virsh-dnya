@@ -47,6 +47,12 @@ jobs:
         working-directory: android
         run: gradle assembleRelease --no-daemon
 
+      - name: Build Google Play bundle
+        working-directory: android
+        env:
+          PLAY: '1'
+        run: gradle bundleRelease --no-daemon
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -54,4 +60,5 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk VirshDnya.apk
           NAME="Вірш дня 1.$(( VERSION_CODE - 1 ))"
           NOTES="$(git log -1 --pretty=%B)"
-          gh release create "v$VERSION_CODE" VirshDnya.apk --title "$NAME" --notes "$NOTES"
+          cp android/app/build/outputs/bundle/release/app-release.aab VirshDnya-GooglePlay.aab
+          gh release create "v$VERSION_CODE" VirshDnya.apk VirshDnya-GooglePlay.aab --title "$NAME" --notes "$NOTES"

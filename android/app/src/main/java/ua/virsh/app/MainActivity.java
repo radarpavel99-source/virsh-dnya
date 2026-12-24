@@ -106,8 +106,7 @@ public class MainActivity extends Activity {
             @Override public void onDone(String id) { if (id.equals("tofile")) fileDone(true); else js("done", id); }
             @Override public void onError(String id) { if (id.equals("tofile")) fileDone(false); else js("error", id); }
         });
-        updater = new Updater(this);
-        updater.check(false);
+        if (!BuildConfig.PLAY) { updater = new Updater(this); updater.check(false); }
     }
 
     @Override
@@ -378,6 +377,7 @@ public class MainActivity extends Activity {
         /* share this app's own APK file (copied to cache so FileProvider can serve it) */
         @JavascriptInterface
         public void shareApk() {
+            if (BuildConfig.PLAY) return;
             new Thread(() -> {
                 try {
                     java.io.File dir = new java.io.File(getCacheDir(), "updates");
@@ -487,7 +487,10 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void checkUpdates() { updater.check(true); }
+        public void checkUpdates() { if (updater != null) updater.check(true); }
+
+        @JavascriptInterface
+        public boolean isPlay() { return BuildConfig.PLAY; }
 
         @JavascriptInterface
         public String version() {

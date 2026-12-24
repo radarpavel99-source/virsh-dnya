@@ -393,6 +393,7 @@ mark{background:#ffd76a66;color:inherit;border-radius:3px;padding:0 1px}
 <div><h3>Оновлення програми</h3>
 <p class="note" id="verTxt">Оновлення працюють у застосунку для Android.</p>
 <button id="updBtn" hidden>Перевірити оновлення</button> <button id="shApk">Поділитися додатком (APK)</button></div>
+<script>/* Google Play build: updates come from the Play Store */try{if(window.AndroidBridge&&AndroidBridge.isPlay&&AndroidBridge.isPlay()){document.getElementById("updBtn").remove();document.getElementById("shApk").remove();document.getElementById("verTxt").textContent="Оновлення приходять через Google Play."}}catch(e){}</script>
 </div></div>
 <div class="pickbar" id="pickbar" hidden><span id="pickinfo"></span><div class="pbtn"><button id="unpick" aria-label="Зняти виділення"><svg class="i"><use href="#i-x"/></svg></button><button id="mkB"><svg class="i"><use href="#i-spark"/></svg>Позначка</button><button id="cp"><svg class="i"><use href="#i-copy"/></svg>Копіювати</button><button id="cmpB"><svg class="i"><use href="#i-book"/></svg>Порівняти</button><button id="parB"><svg class="i"><use href="#i-link"/></svg>Паралельні</button><button id="memoAdd"><svg class="i"><use href="#i-text"/></svg>Напам'ять</button><button id="mkAll" hidden><svg class="i"><use href="#i-film"/></svg>Серія</button><button id="mkToon">🎬 Мультик</button><button id="mk" class="main"><svg class="i"><use href="#i-film"/></svg>Відео</button></div></div>
 <div class="ov" id="mark" hidden><div class="sheet" role="dialog" aria-label="Позначка">

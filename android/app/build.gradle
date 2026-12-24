@@ -1,6 +1,8 @@
 plugins { id 'com.android.application' }
 
 // CI passes VERSION_CODE; local builds fall back to 3.
+// PLAY=1 builds the Google Play bundle: no self-update, no APK sharing, no install permission.
+def play = System.getenv('PLAY') == '1'
 def vcode = (System.getenv('VERSION_CODE') ?: '3') as int
 
 android {
@@ -12,7 +14,10 @@ android {
         targetSdk 35
         versionCode vcode
         versionName "1.${vcode - 1}"
+        buildConfigField 'boolean', 'PLAY', play ? 'true' : 'false'
     }
+    buildFeatures { buildConfig true }
+    sourceSets { release { if (play) manifest.srcFile 'src/play/AndroidManifest.xml' } }
     signingConfigs {
         release {
             def ks = System.getenv('KEYSTORE_FILE')
